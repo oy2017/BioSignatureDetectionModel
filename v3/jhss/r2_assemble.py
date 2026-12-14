@@ -82,6 +82,7 @@ def main():
         if r is None: missing.append(key); r = f"[[TODO: reference for {key}]]"
         R.append(f"{k + 1}. {r}")
     doc = f"# {TITLE}\n\n{front}\n\n{text}\n\n## Abbreviations and notation\n\n{abbr}\n\n## References\n\n" + "\n".join(R) + "\n"; open("manuscript_r2.md", "w").write(doc)
+    import json; json.dump({"title": TITLE, "Table": num["Table"], "Figure": num["Figure"]}, open("r2_numbers.json", "w"), indent=1)
     prose = [l for l in text.split("\n") if l.strip() and not l.startswith("|") and not l.startswith("#") and not re.match(r"^\*\*(Table|Figure) \d+\.\*\*", l) and not l.startswith("![")]
     words = sum(len(l.split()) for l in prose); todos = re.findall(r"\[\[TODO:[^\]]*\]\]", doc)
     print(f"manuscript_r2.md: {words} words of text (tables, captions and references excluded); {len(num['Table'])} tables, {len(num['Figure'])} figures; {len(order)} references")

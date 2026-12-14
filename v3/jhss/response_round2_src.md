@@ -1,0 +1,152 @@
+# Response to the reviewer's comments (second revision)
+
+Manuscript: "Separating recoverable from irrecoverable errors in Ariel Tier-1 molecular classification: a new design tested on model grids and James Webb Space Telescope spectra" (JHSS; revise and resubmit, 13 December 2026). Resubmitted under the title "{{TITLE}}".
+
+As the editor's message asks, this file lists verbatim each comment of the reviewer's report, with how and where the revised manuscript addresses it. The report is quoted in full and in its own order; its paragraphs are numbered here as Comments 1 to 12, with its opening and closing paragraphs. Section, table and figure numbers refer to the revised manuscript; "Supplementary" refers to the Supplementary Material submitted with it. Three things changed throughout and are referred to below instead of being repeated: the terminology (Comment 1), the organisation of the paper around three sources of error (Comment 12), and the length (Comment 11).
+
+Two new experiments were run for this revision, the factorial of Comment 3 and the retrieval study of Comment 2, and two re-analyses of existing results, the threshold curves of Comment 1 and the baselines of Comment 4. For each, the expected outcome was recorded in the public repository before the run, and the outcomes are reported whether or not they matched: of the 19 expectations recorded for this revision, [[TODO: totals]].
+
+---
+
+## Opening paragraph
+
+*"{{R0}}"*
+
+**Response.** I thank the reviewer for the careful reading and for recommendations that changed what the paper is about. Each remaining issue is answered below.
+
+## Comment 1. Recoverable and irrecoverable errors
+
+*"{{R1}}"*
+
+**Response.** Accepted in full. The reviewer's reading is correct: the analysis measures posterior assurance under a stated model and prior, and the manuscript's own result, that a reference rule removes 38-48 % of the classifier's error on the same noisy spectra, contradicts the word irrecoverable.
+
+1. *Terminology.* The words recoverable, irrecoverable, decidable, undecidable and misled no longer describe labels or errors anywhere in the manuscript or the supplement. A label is now confidently recoverable (the posterior probability of its true class, p_true, exceeds a threshold q), unresolved (p_true between 1 − q and q) or confidently misclassified (p_true below 1 − q), always "under the stated model and prior". The title no longer names the old distinction.
+2. *Continuous threshold.* The prevalence of the three categories is now shown as a function of q from 0.5 to 0.999 for every population and prior that was retrieved: the test population under the training prior on noise-free and on noisy spectra, the same under the test population's own prior, the Mission Candidate Sample under equilibrium chemistry, the free-radius retrieval and the hazed population ({{Figure:threshold}}), with the shares at q = 0.80 and 0.95 tabulated ({{Table:categories}}) and the full curves in the supplement. The curves are steep: for H₂O the unresolved share is 54 % at q = 0.95, 23 % at 0.80 and 15 % at 0.70. The distribution of p_true itself is shown, so that a label at 0.94 and a label at 0.50 are no longer counted alike. The classifier's errors are split by category at every q as well: about four fifths fall on unresolved labels at q = 0.95 and 35-40 % at q = 0.70.
+3. *Claims withdrawn.* The statements that the retrieval "set the limit" and the Conclusion's "limit set by the spectra" are removed. The retrieval is described as a reference rule under a stated model and prior, and Section 2.3 says in so many words that it is not an information limit. The classifier's excess error over that rule is presented as the measure of inference inefficiency.
+
+One result of the new curves is reported although it went against the recorded expectation: on noisy spectra up to 8 % of H₂O labels are confidently misclassified at q = 0.80, where under 6 % was expected.
+
+**Where.** Title; Abstract; Section 1; Section 2.3; Section 3.2 with {{Figure:threshold}} and {{Table:categories}}; Section 3.3; Sections 4 and 5; Supplementary Section S3.
+
+## Comment 2. The reference retrieval on real spectra
+
+*"{{R2}}"*
+
+**Response.** Done as a new experiment, described in Section 2.7 and reported in Section 3.4. [[TODO: after the ladder runs: (a) the baseline's posterior on WASP-39 b is narrow at H₂O = 10⁻⁵·⁰ and its fit at JWST precision is poor (log-evidence −1,015): the retrieval detects water and misplaces its abundance; (b) the rungs: radius, abundance prior, temperature prior, aerosols, absorbers, all together, on WASP-39 b, TOI-270 d, K2-18 b and GJ 1214 b, at JWST precision and at the Tier-1 σ; which rung moved the posterior and the fit; (c) comparison with published constraints; (d) the contrast with Radica et al.: their retrieval uses the model that generated their spectra, frees the radius, the aerosols and nine gases, and counts a molecule as constrained when its posterior is bounded; by that criterion our baseline also constrains water on WASP-39 b, and by the abundance-class criterion it is confidently wrong; their Tier 1 for WASP-39 b is about 0.3 of a transit and ours is one transit; (e) the simulated-spectrum test and the verdict among misspecification, prior and information; (f) outcomes of expectations AG9 to AG15.]]
+
+**Where.** Sections 2.7 and 3.4; [[TODO: table and figure]]; Section 4; Supplementary Section [[TODO]].
+
+## Comment 3. The source of the matched ensemble's improvement
+
+*"{{R3}}"*
+
+*"{{R4}}"*
+
+**Response.** Done as specified. All sixteen configurations were trained and scored by one script on identical held-out spectra (Section 2.6; Section 3.5; {{Table:factorial}}; {{Figure:factorial}}).
+
+1. *Design.* The four factors are the reviewer's: the original against the broader chemically correlated population, fixed against observation-matched inputs and noise, original against calibrated thresholds, and the four conventional learners against the network ensemble. Thresholds are applied after training, so eight trained configurations give the sixteen cells. Every configuration trains on the same 85 % of its population and reads the same grid spectra with the same noise draws. To keep computational budgets comparable, the broader population was subsampled to the 3,809 spectra of the original one; a full-size run is reported beside it and reproduces the frozen matched ensemble exactly. Each configuration was trained with three seeds.
+2. *Metric.* Performance is reported for each molecule, and the primary aggregate is the mean of the per-molecule balanced scores, as requested. This metric replaces the pooled score of the previous version throughout.
+3. *Main effects* (the four held-out cases: two grids at two precisions). Population +0.064 to +0.086, the largest in every case; input matching +0.022 to +0.040; architecture −0.000 to +0.018; thresholds +0.004 to +0.012. All intervals for population and matching exclude zero.
+4. *Interactions.* Population realism and instrumental matching do not interact synergistically overall (−0.016 to +0.004). By molecule they do interact, with opposite signs: they are partly redundant for CH₄ (−0.036 to −0.076 in every case) and complementary for H₂O and CO₂ at JWST precision. The population and the thresholds interact negatively in every case (−0.011 to −0.014), because calibration raises recall on the original population and lowers the false-present rate on the broader one. No three- or four-factor interaction exceeds 0.009.
+5. *By molecule.* The population dominates for CH₄, CO₂ and NH₃ in every case; for H₂O the population, the matching and the architecture are of similar size; matching adds nothing for NH₃.
+6. *The simpler classifier.* The reviewer's reading is confirmed and quantified: a four-learner classifier on the broader population with matched inputs captures about four fifths of the gain over the original design. At full training size the frozen ensemble leads it by 0.000 to 0.035 and is distinguishable from it in three of the four cases.
+
+The manuscript now presents the matched ensemble as this decomposition, not as a new method whose parts are new. Of the eight expectations recorded before the factorial ran, three were met, three in part and two were not; the misses, an overestimate of the thresholds' effect and of the synergy, are reported in the text.
+
+**Where.** Sections 2.5, 2.6 and 3.5; {{Table:factorial}}; {{Figure:factorial}}; Section 4; Supplementary Section [[TODO: factorial tables]].
+
+## Comment 4. Comparators, significance, baselines and per-molecule rates
+
+*"{{R5}}"*
+
+**Response.** Each of the five requests was carried out.
+
+1. *Principal baselines.* The matched ensemble is now compared first with the haze+deck-retrained design and with the four-learner classifier on the broader population. The routing method is no longer a principal comparator and has moved to the supplement.
+2. *Statistical separation.* On the held-out grids the ensemble leads the haze+deck-retrained design by 0.089 to 0.130 and the four-learner vote on the broad population by 0.031 to 0.054 on the primary metric, every interval above zero; against the four-learner classifier on the full broader population with matched inputs the lead is 0.000 to 0.035, above zero in three of four cases (Comment 3). On the real spectra the ensemble is not separated from either simple baseline at JWST precision (84.0 of 105 labels, against 83.0 and 86.0); at Tier-1 noise it leads the haze+deck-retrained design by 5.4 of 88 (0.3 to 10.5) and is level with the vote (+0.5; −2.0 to +3.2). The manuscript states both results.
+3. *All-absent baseline.* Every real-label score is now given beside the score of calling every label absent ({{Table:real}}): 64 of 105 at JWST precision and 54 of 88 at Tier-1 noise.
+4. *Per-molecule rates.* Sensitivity, specificity and false-present rate per molecule, and the positive predictive value expected at prevalences of 2, 10, 30 and 50 %, are tabulated for each design on each grid and precision (Supplementary [[TODO: table]]), with the main text giving the consequence: at 2 % prevalence a present call from the ensemble is right in 5-11 % of cases, and at 10 % in 21-40 %.
+5. *Column headings.* The reviewer is right about the repository. The file `results/round3/ablation_vote.txt` printed its per-molecule values in the order routing method, matched ensemble, vote, under a heading that read routing method, vote, matched ensemble. The manuscript's per-molecule values were the ensemble's and were correct. The script and the file are corrected, and the file now states the order it prints. Checking it also showed two rounding slips in the former Table 13 (0.45 for 0.44 and 0.24 for 0.23, both in the present-credit column), now corrected in the supplement.
+
+**Where.** Sections 3.5 and 3.6; {{Table:real}}; Supplementary Sections S8 and [[TODO]]; repository files `checks/ablation_vote.py`, `checks/r2_baselines.py`.
+
+## Comment 5. The diagnostic objective
+
+*"{{R6}}"*
+
+**Response.** Accepted, and now stated explicitly in the Abstract, in Section 3.7 and in the Discussion under its own heading: the diagnostic objective of the first review was only partly achieved. The three pieces of evidence the reviewer lists are given together in Section 3.7: the routing method gained nothing on 12 new planets when frozen; declining on the matched ensemble's confidence added 0.007 to 0.045 of balanced credit within a molecule; and the optical-excess flag lost the same number of targets as the Mahalanobis rule in the retrieval-budget experiment.
+
+The manuscript takes up the reviewer's suggested framing and supports it with the factorial: changing the training population alone added 0.064 to 0.086, and the full redesign 0.108 to 0.143, against at most 0.045 from recognising and declining unreliable verdicts.
+
+**Where.** Abstract; Section 3.7; Section 4, "The diagnostic objective was only partly achieved".
+
+## Comment 6. The comparison with the four-gas retrieval
+
+*"{{R7}}"*
+
+**Response.** The comparison is removed from the Abstract and the Conclusion and is no longer presented as a result about classifiers and retrievals. It is kept, as the reviewer allows, as an illustration of misspecification in the Discussion: a four-gas hydrogen-helium retrieval misfits a photochemical grid that contains other absorbers and higher mean molecular weights, and a more expensive method then does worse than a cheaper one that was trained on a broader population. [[TODO: one sentence if a relaxed retrieval is run on a subset of the grid.]] The full comparison, with its operating points, is in the supplement.
+
+**Where.** Abstract and Section 5 (claim removed); Section 4, "Finding unreliable predictions and correcting them are separate problems"; Supplementary Section S8.
+
+## Comment 7. Limits of the observational validation
+
+*"{{R8}}"*
+
+**Response.** Each point is now stated where the real-spectrum results are reported, not only among the limitations.
+
+1. Section 2.4 states that WASP-39 b's two scored labels were fixed after the classifier's predictions were known and that the water label rests on a judgement between published constraints.
+2. Sections 2.5 and 3.6 state that the matched ensemble was developed after the real labels were available and that its scores on them are descriptive. The word confirm is not used of any real-label result.
+3. The comparison with the strongest simple retraining baseline is given in {{Table:real}} and in the text whichever way it falls: the ensemble is not separated from the haze+deck-retrained design at JWST precision, and the vote on the broad population scores two labels higher than the ensemble there.
+4. The Abstract no longer cites the labels outside the routing method's panel. That split is described as post hoc and is reported only in the supplement.
+5. Section 2.4 states that CO₂ was not scored on WASP-39 b, with the reason, and that SO₂ is outside the classifier's four labels.
+6. A prospective evaluation was not added. [[TODO: confirm at submission.]] The frozen design and its thresholds are in the repository, so the test can be run on each newly published spectrum.
+
+**Where.** Abstract; Sections 2.4, 2.5, 3.4 and 3.6; {{Table:real}}; Section 4, "Limitations".
+
+## Comment 8. Causal language
+
+*"{{R9}}"*
+
+**Response.** Accepted.
+
+1. The Abstract no longer says that the classifier misses present molecules "because" real giant planets are more muted. Section 3.4 now grades each candidate cause by its evidence in a table ({{Table:causes}}): incomplete wavelength coverage with the flat fill and the inputs below 1.95 µm are demonstrated by controlled comparisons; muting is an association at JWST precision and a plausible explanation at Tier-1 noise; misspecification shared with the retrieval is an association; abundances above the training range and stellar contamination are plausible explanations.
+2. The same three grades, demonstrated mechanism, association and plausible explanation, are used for causal statements elsewhere, including the haze mechanism of Section 3.3, which is a demonstrated mechanism because identical classifiers with and without the optical inputs were compared.
+3. Errors under a departure are no longer classed as recoverable from the clean spectrum's posterior. The row of the former Table 16 that did so is removed from the main text; in the supplement it is relabelled "on labels resolved on the clean spectrum" with the statement that a departure can remove the information. Section 3.3 reports instead what was measured under the departure itself.
+
+**Where.** Abstract; Section 3.3; Section 3.4 with {{Table:causes}}; Supplementary Sections S2 and S8.
+
+## Comment 9. A flag routed to a fallback that shares the misspecification
+
+*"{{R10}}"*
+
+**Response.** The finding now has the prominence the reviewer asks for. It is the central result of Section 3.7, it appears in the Abstract, and it opens a Discussion subsection, "Finding unreliable predictions and correcting them are separate problems", which states the general point: a flag that is right about the shift helps only if the method it routes to does not share the assumption that failed, and a more expensive method does not improve inference while that assumption stands.
+
+**Where.** Abstract; Section 3.7; Section 4.
+
+## Comment 10. The related workshop paper, and the word preregistration
+
+*"{{R11}}"*
+
+**Response.**
+
+1. *The workshop paper.* "Did your model learn the physics or the simulator?" was accepted at the Machine Learning and the Physical Sciences workshop (ML4PS 2026), which is non-archival. [[TODO: the author to confirm the venue wording and whether any other related manuscript must be named.]] It is now disclosed at the end of the Introduction, cited, and distinguished there. It studies seven generic pipelines for one synthetic label under 48 shifted cases on 9,072 simulated test planets, with no retrieval and no real spectrum. The present manuscript studies a re-implementation of the Ariel consortium's four-molecule classifiers with a reference retrieval, real JWST spectra, a factorial decomposition and a selection simulation. An audit of the two papers found no shared spectra, labels, trained models, figures, tables or numerical results. It found three overlaps, each now stated in the text: the two studies share forward-model and departure code; the second classifier of the supplement reuses the workshop paper's pipeline code and its planets' bulk parameters with another chemistry and label; and both papers find that retraining recovers most of the loss from aerosols and spots and little of the loss from noise, which Section 3.3 now says with a citation.
+2. *Preregistration.* The manuscript does not use the word, but a file in the repository did, and the manuscript's "expectations committed before the runs" could be read as more than it is. Section 2.9 now says that the expectations were recorded by the author before each run in timestamped public commits and that this is not a registration with an independent registry. The repository files carry the same note.
+
+**Where.** Section 1, last paragraph; Section 2.9; Section 3.3; Data and Code Availability; Supplementary Sections S9 and S10; the cover letter.
+
+## Comment 11. Restructuring and condensation
+
+*"{{R12}}"*
+
+**Response.** The manuscript was rebuilt. The main text is now [[TODO: pages]] pages ([[TODO: words]] words) with [[TODO: n]] tables and [[TODO: n]] figures, and follows the narrative the reviewer sets out: atmospheric identifiability (Section 3.2), the origins of classifier error (3.3), real spectra and the reference retrieval (3.4), the factorial decomposition (3.5), observational performance (3.6) and the consequences for target selection (3.7). The Abstract is [[TODO: words]] words, against 460, and states findings.
+
+Everything else moved to the Supplementary Material, and nothing was deleted: the reproduction tables, the forward model and the stress test in detail, the detailed sensitivity analyses of the retrieval, the JWST conversion and label audit, the routing method and its independent test, the flags and decline rules, the selection simulation in detail, the development and checks of the matched ensemble, the second classifier, and the audit records with the complete list of recorded expectations. A table in the supplement maps every section, table and figure of the previous version to its new place.
+
+**Where.** Whole manuscript; Supplementary Material, with its map of the previous version.
+
+## Comment 12. What the remaining work should be, and closing paragraph
+
+*"{{R13}}"*
+
+**Response.** The revision follows this guidance. No generic sensitivity analysis was added. The new work is the two targeted experiments the reviewer specified, and the paper is now organised around the three roles named here. Observational uncertainty is measured by the share of labels a reference retrieval leaves unresolved, as a function of the threshold and the population. Computational inference inefficiency is measured by the classifier's excess error over the reference rule on the same spectra, and by the architecture and threshold factors of the factorial. Atmospheric population misspecification is measured by the population factor of the factorial, by the classifier and the retrieval on real spectra, by the relaxation of the retrieval's assumptions, and by the fallback that shares the classifier's assumption. Their interactions are reported: the unresolved share depends on the population; population realism and input matching are redundant for one molecule and complementary for two; and a retrieval serves as a reference for the first two sources only where its own model is adequate [[TODO: ladder result]].
+
+**Where.** Section 1; Sections 3.2 to 3.7; Section 4, "Three sources of error" and "How the sources interact".
