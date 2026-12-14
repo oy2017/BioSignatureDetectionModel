@@ -1,5 +1,7 @@
 # Expectations for the revision, written before any run
 
+> Note added 14 December 2026. "Pre-registered" and "committed" in this file mean that the author recorded these expectations in a timestamped public commit of this repository before the runs. They were not registered with an independent registry.
+
 Written 2026-10-16, before the JWST spectra were downloaded and before any identifiability or
 diagnostic code existed. Companion to `REVISION_PLAN.md`; same practice as
 `alfnoor_trust_expectations.md` and `PREREGISTERED_PREDICTIONS.md`: each expectation is scored
