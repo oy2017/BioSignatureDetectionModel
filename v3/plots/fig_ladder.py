@@ -17,7 +17,7 @@ PUB = (-3.69, -1.13)      # published log H2O of WASP-39 b from retrievals whose
 
 
 def main():
-    R = pd.read_csv(os.path.join(V3, "results", "ladder", "ladder.csv")); R = R[R["sim"].fillna(-1) < 0]
+    R = pd.read_csv(os.path.join(V3, "results", "ladder", "ladder.csv")); R = R[(R["sim"].fillna(-1) < 0) & R.logz.notna()]
     def row(pl, prec, g):
         r = R[(R.planet == pl) & (R.precision == prec) & (R.rung == g)]; return None if r.empty else r.iloc[-1]
     fig = plt.figure(figsize=(WIDTH, WIDTH * 0.92), constrained_layout=True); gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], width_ratios=[1.25, 1])

@@ -92,11 +92,18 @@ def spectrum(tm, put, x, k_off, edges):
     y = bin_native(d[m][None, :], w[m], edges)[0] + x[k_off]; return y if np.all(np.isfinite(y)) else None
 
 
-def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None):
+class Deadline:
+    """Passed to nestle as maxiter. Its loop condition, `it < maxiter`, then holds until the deadline, and nestle ends as it does at maxcall:
+    it adds the live points and returns a valid, if unconverged, result (the first ladder run lost a six-hour retrieval to a hard timeout)."""
+    def __init__(self, t): self.t = t
+    def __gt__(self, it): return time.time() < self.t
+
+
+def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix=""):
     import signal
     import nestle
-    def _alarm(signum, frame): raise TimeoutError(f"timeout after {timeout} s")
-    signal.signal(signal.SIGALRM, _alarm); signal.alarm(int(timeout)); t0 = time.time(); tag = f"{pl}_{prec}_{rung}" + (f"_sim{sim[0]}" if sim else ""); out = dict(planet=pl, precision=prec, rung=rung, sim=sim[0] if sim else -1, npoints=npoints)
+    def _alarm(signum, frame): raise TimeoutError(f"timeout after {timeout + 3600} s")
+    signal.signal(signal.SIGALRM, _alarm); signal.alarm(int(timeout) + 3600); t0 = time.time(); tag = f"{pl}_{prec}_{rung}" + (f"_sim{sim[0]}" if sim else "") + suffix; out = dict(planet=pl, precision=prec, rung=rung, sim=sim[0] if sim else -1, npoints=npoints)
     try:
         r, obs, sig, meas, edges = target(pl, prec)
         if sim: obs = sim[1]
@@ -111,9 +118,9 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None):
             if not np.isfinite(ll): return -1e10
             if ll > best[0]: best[0], best[1] = ll, np.array(x)
             return ll
-        res = nestle.sample(loglike, lambda u: lo + u * (hi - lo), len(lo), method="multi", npoints=npoints, maxcall=maxcall, rstate=np.random.RandomState(seed)); signal.alarm(0)
+        res = nestle.sample(loglike, lambda u: lo + u * (hi - lo), len(lo), method="multi", npoints=npoints, maxcall=maxcall, maxiter=Deadline(t0 + timeout), rstate=np.random.RandomState(seed)); signal.alarm(0)
         w = res.weights / res.weights.sum(); yb = spectrum(tm, put, best[1], k_off, edges); chi2 = float(np.sum(((obs - yb)[meas] / sig[meas]) ** 2))
-        out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60, logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=int(res.ncall >= maxcall))
+        out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60, logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=1 if res.ncall >= maxcall else (2 if time.time() - t0 >= timeout else 0))      # 1: call cap; 2: time cap (not converged)
         for k, n in enumerate(names):
             s = res.samples[:, k]; q = lambda f: float(np.interp(f, np.cumsum(w[np.argsort(s)]), np.sort(s))); out.update({f"{n}_med": q(0.5), f"{n}_lo": q(0.16), f"{n}_hi": q(0.84), f"{n}_best": float(best[1][k])})
             if n in free: out[f"{n}_p_present"] = float(w[s > THRESH].sum())
@@ -134,18 +141,22 @@ def simulated(pl, src_rung, src_prec, n):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--planets", nargs="*", default=["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]); ap.add_argument("--rungs", nargs="*", default=["L0", "L1", "L2", "L3", "L4", "L5"]); ap.add_argument("--prec", nargs="*", default=["tier1", "jwst"])
     ap.add_argument("--jobs", type=int, default=9); ap.add_argument("--npoints", type=int, default=200); ap.add_argument("--maxcall", type=int, default=60000); ap.add_argument("--timeout", type=int, default=6 * 3600)
+    ap.add_argument("--npoints-combined", type=int, default=0, help="live points for L5 and L6 (0: as --npoints)"); ap.add_argument("--suffix", default="", help="added to the sample file names (tests)"); ap.add_argument("--order", default="quick", choices=["quick", "given", "priority"])
     ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
-    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))
-    jobs = []
+    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
+    jobs = []; NP = lambda rung: a.npoints_combined if (a.npoints_combined and rung in ("L5", "L6")) else a.npoints
     for pl in a.planets:
         sims = simulated(pl, a.sim_from, "jwst", a.sim) if a.sim else [None]
         for prec in (["tier1"] if a.sim else a.prec):
             for rung in a.rungs:
                 for s in sims:
-                    if (pl, prec, rung, s[0] if s else -1, a.npoints) not in done: jobs.append((pl, prec, rung, s))
-    jobs.sort(key=lambda j: (j[1] != "tier1", len(RUNGS[j[2]])))            # the quick runs first
+                    if (pl, prec, rung, s[0] if s else -1, NP(rung)) not in done: jobs.append((pl, prec, rung, s))
+    def prio(j):          # WASP-39 b first, its combined rungs (the longest) before its single ones; then the other planets' single rungs, their combined rungs at Tier-1, and those at JWST errors
+        comb = j[2] in ("L5", "L6"); return (0, 0 if comb else 1) if j[0] == "WASP-39b" else (1, 0 if not comb else (1 if j[1] == "tier1" else 2))
+    if a.order == "priority": jobs.sort(key=prio)
+    if a.order == "quick": jobs.sort(key=lambda j: (j[1] != "tier1", len(RUNGS[j[2]])))            # the quick runs first; "given": planets, then precisions, then rungs as listed
     print(len(jobs), "runs", flush=True)
-    for res in Parallel(n_jobs=a.jobs, return_as="generator_unordered")(delayed(retrieve)(pl, prec, rung, a.npoints, a.maxcall, SEED + zlib.crc32(f"{pl}|{prec}|{rung}|{s[0] if s else -1}".encode()) % 100000, a.timeout, s) for pl, prec, rung, s in jobs):
+    for res in Parallel(n_jobs=a.jobs, return_as="generator_unordered")(delayed(retrieve)(pl, prec, rung, NP(rung), a.maxcall, SEED + zlib.crc32(f"{pl}|{prec}|{rung}|{s[0] if s else -1}".encode()) % 100000, a.timeout, s, a.suffix) for pl, prec, rung, s in jobs):
         old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(); pd.concat([old, pd.DataFrame([res])], ignore_index=True).to_csv(out, index=False)
         print(res["planet"], res["precision"], res["rung"], res.get("sim"), round(res.get("minutes", 0), 1), res.get("logz"), res.get("chi2_per_bin"), res.get("H2O_med"), res.get("error", ""), flush=True)
 

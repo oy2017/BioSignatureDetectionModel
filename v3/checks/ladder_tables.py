@@ -37,7 +37,7 @@ def category(p_true, q=Q):
 
 
 def load():
-    R = pd.read_csv(os.path.join(OUT, "ladder.csv")); R["sim"] = R["sim"].fillna(-1).astype(int)
+    R = pd.read_csv(os.path.join(OUT, "ladder.csv")); R["sim"] = R["sim"].fillna(-1).astype(int); R = R[R.logz.notna()]      # a run that ended in an error has no result and is listed as missing
     L = pd.read_csv(os.path.join(V3, "results", "jwst_panel", "label_sources.csv")); L = L[L.reduction.isin(PLANETS)]
     lab = {(r.reduction, r.molecule): r.label_in_code for r in L.itertuples()}
     return R, lab
@@ -51,8 +51,8 @@ def main():
     T = []; rows_long = []
     T.append(f"Retrieval ladder: {len(real)} runs on the real spectra and {len(sim)} on simulated spectra in results/ladder/ladder.csv. A label's category at q = {Q}: p_true > q confidently recoverable, p_true < 1 - q confidently misclassified, otherwise unresolved; p_true is P(log abundance > -4) for a label scored present and 1 minus it for one scored absent.")
     missing = [(pl, p, g) for pl in PLANETS for p, _ in PREC for g in ["L0", "L1", "L2", "L2t", "L3", "L4", "L5", "L6"] if row(pl, p, g) is None] + [("WASP-39b", p, g) for p, _ in PREC for g in ("L3a", "L3m") if row("WASP-39b", p, g) is None]
-    T.append(f"Missing runs ({len(missing)}): " + (", ".join(f"{a} {b} {c}" for a, b, c in missing) if missing else "none")); capped = real[real.capped == 1]
-    T.append(f"Runs that reached the call cap ({len(capped)}): " + (", ".join(f"{r.planet} {r.precision} {r.rung}" for r in capped.itertuples()) if len(capped) else "none")); T.append("")
+    T.append(f"Missing runs ({len(missing)}): " + (", ".join(f"{a} {b} {c}" for a, b, c in missing) if missing else "none")); capped = real[real.capped > 0]
+    T.append(f"Runs that stopped at the call cap (1) or the time cap (2), not converged ({len(capped)}): " + (", ".join(f"{r.planet} {r.precision} {r.rung} ({int(r.capped)})" for r in capped.itertuples()) if len(capped) else "none")); T.append("")
     for pl in PLANETS:
         scored = [(m, lab[(pl, m)]) for m in MOLS if lab.get((pl, m)) in ("present", "absent")]
         for prec, pname in PREC:

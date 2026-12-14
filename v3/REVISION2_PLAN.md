@@ -184,3 +184,11 @@ Optional, R8(f): a prospective test. The frozen ensemble can be applied to JWST 
 - Wording to use: 9,072 simulated test planets (18,156 for training); 48 shifted cases on seven axes; this manuscript studies a re-implementation of the consortium's classifiers; `v3/` reuses modules of `v2/`. Paired re-rendering and augmentation are methods of both papers and cannot be offered as the difference.
 - To check before the reviewer next reads the repository: `v2/results/ariel_transfer.txt` on this branch holds a six-pipeline analysis, and the camera-ready reports seven; the default branch should match the camera-ready or say which branch does.
 - Not confirmed from the PDF: the host conference, date, a public URL, and the words accepted and non-archival, which rest on the repository's own notes.
+
+**14 December, 08:15: the ladder was stopped and restarted.**
+- What happened: the combined rung L5 on WASP-39 b at the Tier-1 σ reached the six-hour limit, which was a hard timeout, so nothing of that run was saved. The other combined rungs in flight, and the slower single rungs at JWST errors, would have ended the same way.
+- Change to `ladder_retrieval.py`: the time limit now ends the sampler as its call cap does (class `Deadline`), so a run that reaches it returns its posterior and is marked `capped = 2` (time cap, not converged; 1 is the call cap). The limit is ten hours and the call cap 200,000. The combined rungs L5 and L6 use 100 live points, the single rungs 200. A run that ended in an error is run again. Runs go in a set order: WASP-39 b first.
+- Kept from the first run: all 28 finished single-rung runs at the Tier-1 σ, the two combined rungs of GJ 1214 b at the Tier-1 σ (200 live points; they are rerun at 100 for consistency) and the four baselines at JWST errors. Lost: about two hours each of four single rungs of WASP-39 b at JWST errors, and the combined rungs in flight.
+- Consequence for AG13: twenty simulated spectra retrieved with the combined model are out of reach at several hours a run. The test will be run in a reduced form and reported as such.
+- The machine has four performance and six efficiency cores (Apple M5), so nine parallel runs proceed at about a third of the single-run speed each.
+
