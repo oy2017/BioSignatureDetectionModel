@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 V3 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(V3)
-MOLS = ["CH4", "H2O", "CO2", "NH3"]; BASE = lambda s: s.replace("-alt", "").replace("-hu", "").replace("-hm", "")
+MOLS = ["CH4", "H2O", "CO2", "NH3"]; BASE = lambda s: s.replace("-alt", "").replace("-hu", "").replace("-hm", "").replace("-JWST", "").replace("-HST", "")   # one planet, whatever the reduction or telescope
 DES = {"published": "re-implemented classifier", "AIRS-only": "AIRS-only input", "haze+deck-retrained": "haze+deck-retrained", "the method": "routing method", "B+bal-vote": "B+bal-vote (vote, broad population)", "C+B-mlp": "matched ensemble"}
 DL = list(DES); ENS = "C+B-mlp"; OTH = [d for d in DL if d != ENS]; PREC = ("JWST", "Tier-1"); PREV = (0.02, 0.10, 0.30, 0.50); NB = 2000
 GRIDS = [("rainout", "rainout (development)", 4052), ("local", "local condensation", 4050), ("crossfield", "photochemical", 4051)]   # seeds of grid_crossed_bootstrap.py for the two held-out grids

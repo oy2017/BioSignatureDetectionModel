@@ -24,11 +24,11 @@ E4: the matched ensemble against its baselines (haze+deck-retrained; B+bal-vote,
   per gas on the held-out grids against B+bal-vote (vote, broad population): ensemble ahead with the interval above zero in 12 of 16 gas-grid-precision cells; interval includes zero in 4 (local JWST NH3 +0.056, crossfield JWST CH4 -0.025, crossfield JWST NH3 +0.023, crossfield Tier-1 CH4 +0.013); behind with the interval below zero in 0
 == Headline, real labels: paired difference in credit over all labels (95 % bootstrap over planets)
   matched ensemble minus haze+deck-retrained: panel JWST (n=64) -1.5 (-9.5, +7.5); fourth batch JWST (n=24) +2.5 (-2.5, +6.5); 17 further labels JWST (n=17) +0.0 (-2.5, +2.0); all JWST (n=105) +1.0 (-8.5, +11.0); panel Tier-1 (n=64) +4.9 (+1.3, +8.5)*; fourth batch Tier-1 (n=24) +0.5 (-3.0, +4.0); all Tier-1 (n=88) +5.4 (+0.3, +10.5)*
-  matched ensemble minus B+bal-vote (vote, broad population): panel JWST (n=64) -4.5 (-9.5, +0.5); fourth batch JWST (n=24) +1.0 (-4.0, +8.0); 17 further labels JWST (n=17) +1.5 (-1.0, +4.0); all JWST (n=105) -2.0 (-10.5, +7.0); panel Tier-1 (n=64) -0.5 (-1.9, +1.2); fourth batch Tier-1 (n=24) +1.0 (-1.0, +3.0); all Tier-1 (n=88) +0.5 (-2.0, +3.2)
+  matched ensemble minus B+bal-vote (vote, broad population): panel JWST (n=64) -4.5 (-9.5, +0.5); fourth batch JWST (n=24) +1.0 (-4.0, +8.0); 17 further labels JWST (n=17) +1.5 (-0.5, +4.0); all JWST (n=105) -2.0 (-10.5, +7.5); panel Tier-1 (n=64) -0.5 (-1.9, +1.2); fourth batch Tier-1 (n=24) +1.0 (-1.0, +3.0); all Tier-1 (n=88) +0.5 (-2.0, +3.2)
   matched ensemble minus all-absent: panel JWST (n=64) +11.0 (+0.0, +22.0); fourth batch JWST (n=24) +3.0 (-4.0, +9.0); 17 further labels JWST (n=17) +6.0 (+3.0, +9.0)*; all JWST (n=105) +20.0 (+7.0, +33.0)*; panel Tier-1 (n=64) +8.6 (+2.4, +14.5)*; fourth batch Tier-1 (n=24) +0.9 (-4.1, +6.6); all Tier-1 (n=88) +9.4 (+1.2, +17.8)*
-  haze+deck-retrained minus all-absent: panel JWST (n=64) +12.5 (+5.5, +19.5)*; fourth batch JWST (n=24) +0.5 (-3.0, +4.5); 17 further labels JWST (n=17) +6.0 (+1.5, +10.0)*; all JWST (n=105) +19.0 (+9.5, +28.5)*; panel Tier-1 (n=64) +3.6 (-0.5, +7.5); fourth batch Tier-1 (n=24) +0.4 (-1.2, +2.7); all Tier-1 (n=88) +4.0 (-0.5, +8.6)
-  B+bal-vote (vote, broad population) minus all-absent: panel JWST (n=64) +15.5 (+7.5, +24.0)*; fourth batch JWST (n=24) +2.0 (-8.0, +10.0); 17 further labels JWST (n=17) +4.5 (+0.0, +8.5); all JWST (n=105) +22.0 (+8.0, +35.0)*; panel Tier-1 (n=64) +9.0 (+2.4, +15.3)*; fourth batch Tier-1 (n=24) -0.1 (-5.7, +5.6); all Tier-1 (n=88) +8.9 (-0.1, +17.8)
-  re-implemented classifier minus all-absent: panel JWST (n=64) +5.5 (+1.5, +9.5)*; fourth batch JWST (n=24) +0.0 (+0.0, +0.0); 17 further labels JWST (n=17) +5.5 (+1.0, +10.0)*; all JWST (n=105) +11.0 (+4.5, +17.5)*; panel Tier-1 (n=64) +1.6 (-1.4, +4.5); fourth batch Tier-1 (n=24) +0.2 (-0.2, +0.6); all Tier-1 (n=88) +1.8 (-1.3, +4.7)
+  haze+deck-retrained minus all-absent: panel JWST (n=64) +12.5 (+5.5, +19.5)*; fourth batch JWST (n=24) +0.5 (-3.0, +4.5); 17 further labels JWST (n=17) +6.0 (+1.0, +11.0)*; all JWST (n=105) +19.0 (+9.0, +29.0)*; panel Tier-1 (n=64) +3.6 (-0.5, +7.5); fourth batch Tier-1 (n=24) +0.4 (-1.2, +2.7); all Tier-1 (n=88) +4.0 (-0.5, +8.6)
+  B+bal-vote (vote, broad population) minus all-absent: panel JWST (n=64) +15.5 (+7.5, +24.0)*; fourth batch JWST (n=24) +2.0 (-8.0, +10.0); 17 further labels JWST (n=17) +4.5 (-0.5, +9.0); all JWST (n=105) +22.0 (+8.0, +35.0)*; panel Tier-1 (n=64) +9.0 (+2.4, +15.3)*; fourth batch Tier-1 (n=24) -0.1 (-5.7, +5.6); all Tier-1 (n=88) +8.9 (-0.1, +17.8)
+  re-implemented classifier minus all-absent: panel JWST (n=64) +5.5 (+1.5, +9.5)*; fourth batch JWST (n=24) +0.0 (+0.0, +0.0); 17 further labels JWST (n=17) +5.5 (+0.5, +11.0)*; all JWST (n=105) +11.0 (+4.0, +18.5)*; panel Tier-1 (n=64) +1.6 (-1.4, +4.5); fourth batch Tier-1 (n=24) +0.2 (-0.2, +0.6); all Tier-1 (n=88) +1.8 (-1.3, +4.7)
 
 == Grids. Intervals are 95 % crossed bootstrap (planets x source models, 2,000 replicates); * marks a difference whose crossed interval excludes zero; planets-only intervals are in the csv.
 
@@ -200,7 +200,7 @@ E4: the matched ensemble against its baselines (haze+deck-retrained; B+bal-vote,
       B+bal-vote (vote, broad population) minus ALL-ABSENT baseline                        +2.0 (-8.0, +10.0)      +7.0 (+3.0, +11.0)*     -5.0 (-12.0, +0.0)     
       re-implemented classifier minus ALL-ABSENT baseline                                  +0.0 (+0.0, +0.0)       +0.0 (+0.0, +0.0)       +0.0 (+0.0, +0.0)      
 
-== 17 further labels, JWST: 17 labels (7 present, 10 absent), 13 planets, 13 spectra
+== 17 further labels, JWST: 17 labels (7 present, 10 absent), 12 planets, 13 spectra
       design                                      score  present  absent  balanced  Table 15
       re-implemented classifier                    15.5      7.0     8.5     0.925      15.5
       AIRS-only input                              11.0      1.0    10.0     0.571      11.0
@@ -211,13 +211,13 @@ E4: the matched ensemble against its baselines (haze+deck-retrained; B+bal-vote,
       ALL-ABSENT baseline                          10.0      0.0    10.0     0.500
       paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
       matched ensemble minus haze+deck-retrained                                           +0.0 (-2.5, +2.0)       -1.0 (-3.0, +0.0)       +1.0 (+0.0, +2.5)      
-      matched ensemble minus B+bal-vote (vote, broad population)                           +1.5 (-1.0, +4.0)       +0.0 (-1.5, +1.5)       +1.5 (+0.0, +4.0)      
+      matched ensemble minus B+bal-vote (vote, broad population)                           +1.5 (-0.5, +4.0)       +0.0 (-1.5, +1.5)       +1.5 (+0.0, +4.0)      
       matched ensemble minus ALL-ABSENT baseline                                           +6.0 (+3.0, +9.0)*      +6.0 (+3.0, +9.0)*      +0.0 (+0.0, +0.0)      
-      haze+deck-retrained minus ALL-ABSENT baseline                                        +6.0 (+1.5, +10.0)*     +7.0 (+3.0, +10.0)*     -1.0 (-2.5, +0.0)      
-      B+bal-vote (vote, broad population) minus ALL-ABSENT baseline                        +4.5 (+0.0, +8.5)       +6.0 (+3.0, +9.0)*      -1.5 (-4.0, +0.0)      
-      re-implemented classifier minus ALL-ABSENT baseline                                  +5.5 (+1.0, +10.0)*     +7.0 (+3.0, +10.0)*     -1.5 (-3.0, +0.0)      
+      haze+deck-retrained minus ALL-ABSENT baseline                                        +6.0 (+1.0, +11.0)*     +7.0 (+3.0, +12.0)*     -1.0 (-2.5, +0.0)      
+      B+bal-vote (vote, broad population) minus ALL-ABSENT baseline                        +4.5 (-0.5, +9.0)       +6.0 (+2.5, +9.5)*      -1.5 (-4.0, +0.0)      
+      re-implemented classifier minus ALL-ABSENT baseline                                  +5.5 (+0.5, +11.0)*     +7.0 (+3.0, +12.0)*     -1.5 (-3.0, +0.0)      
 
-== all, JWST: 105 labels (41 present, 64 absent), 48 planets, 51 spectra
+== all, JWST: 105 labels (41 present, 64 absent), 47 planets, 51 spectra
       design                                      score  present  absent  balanced  Table 15
       re-implemented classifier                    75.0     14.0    61.0     0.647      75.0
       AIRS-only input                              76.5     19.0    57.5     0.681      76.5
@@ -228,11 +228,11 @@ E4: the matched ensemble against its baselines (haze+deck-retrained; B+bal-vote,
       ALL-ABSENT baseline                          64.0      0.0    64.0     0.500
       paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
       matched ensemble minus haze+deck-retrained                                           +1.0 (-8.5, +11.0)      +6.0 (-1.0, +14.5)      -5.0 (-12.0, +1.0)     
-      matched ensemble minus B+bal-vote (vote, broad population)                           -2.0 (-10.5, +7.0)      -2.5 (-7.0, +2.0)       +0.5 (-6.5, +9.0)      
+      matched ensemble minus B+bal-vote (vote, broad population)                           -2.0 (-10.5, +7.5)      -2.5 (-7.0, +2.0)       +0.5 (-6.0, +9.0)      
       matched ensemble minus ALL-ABSENT baseline                                          +20.0 (+7.0, +33.0)*    +30.0 (+20.0, +41.0)*   -10.0 (-17.0, -4.0)*    
-      haze+deck-retrained minus ALL-ABSENT baseline                                       +19.0 (+9.5, +28.5)*    +24.0 (+16.5, +32.0)*    -5.0 (-9.0, -1.5)*     
-      B+bal-vote (vote, broad population) minus ALL-ABSENT baseline                       +22.0 (+8.0, +35.0)*    +32.5 (+23.5, +42.0)*   -10.5 (-19.0, -4.0)*    
-      re-implemented classifier minus ALL-ABSENT baseline                                 +11.0 (+4.5, +17.5)*    +14.0 (+8.5, +20.0)*     -3.0 (-6.0, -0.5)*     
+      haze+deck-retrained minus ALL-ABSENT baseline                                       +19.0 (+9.0, +29.0)*    +24.0 (+16.5, +32.5)*    -5.0 (-9.0, -1.5)*     
+      B+bal-vote (vote, broad population) minus ALL-ABSENT baseline                       +22.0 (+8.0, +35.0)*    +32.5 (+23.0, +42.0)*   -10.5 (-19.0, -3.5)*    
+      re-implemented classifier minus ALL-ABSENT baseline                                 +11.0 (+4.0, +18.5)*    +14.0 (+8.0, +20.5)*     -3.0 (-6.0, -0.5)*     
 
 == panel, Tier-1: 64 labels (26 present, 38 absent), 23 planets, 26 spectra
       design                                      score  present  absent  balanced  Table 15

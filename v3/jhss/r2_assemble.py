@@ -68,6 +68,7 @@ def main():
         if kind == "Section": unresolved.add(f"{kind}:{t}"); return f"Section [{t}]"
         num[kind].setdefault(t, len(num[kind]) + 1); return f"{kind} {num[kind][t]}"
     text = re.sub(r"\[\[(Table|Figure|Section):([^\]]+)\]\]", tag, text)
+    text = re.sub(r"\b(Table|Figure) (Table|Figure) (\d)", r"\2 \3", text)      # captions written as "**Table [[Table:x]].**"
     order = []; new_used = []
     def cite(m):
         out = []

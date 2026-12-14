@@ -29,11 +29,11 @@ Feature amplitude is not established as a cause. Ten of twelve giant and Neptune
 
 These results are descriptive. None of the scores was used to choose a design, but all the labels had been seen before the matched ensemble and the vote were developed. WASP-39 b's two scored labels were fixed after the predictions were known, one of them by a judgement between published constraints, and its CO₂ was not scored.
 
-At JWST precision the matched ensemble was not separated from either simple baseline. It scored 84.0 of 105, against 83.0 for the haze+deck-retrained design and 86.0 for the vote. The paired differences were +1.0 (−8.5 to 11.0) and −2.0 (−10.5 to 7.0). Both the ensemble and the haze+deck-retrained design were separated from the all-absent score of 64.0, by 20.0 (7.0 to 33.0) and 19.0 (9.5 to 28.5).
+At JWST precision the matched ensemble was not separated from either simple baseline. It scored 84.0 of 105, against 83.0 for the haze+deck-retrained design and 86.0 for the vote. The paired differences were +1.0 (−8.5 to 11.0) and −2.0 (−10.5 to 7.5). Both the ensemble and the haze+deck-retrained design were separated from the all-absent score of 64.0, by 20.0 (7.0 to 33.0) and 19.0 (9.0 to 29.0).
 
 At Tier-1 noise the ensemble scored 63.4 of 88. It led the haze+deck-retrained design by 5.4 (0.3 to 10.5) and was level with the vote, at +0.5 (−2.0 to 3.2). The lower bound of the first interval is close to zero, and a few labels could move it. The ensemble exceeded the all-absent score of 54.0 by 9.4 (1.2 to 17.8). No other design was separated from that score: the vote stood at +8.9 (−0.1 to 17.8), the haze+deck-retrained design at +4.0 (−0.5 to 8.6) and the re-implemented classifier at +1.8 (−1.3 to 4.7). The vote's lower bound lies at zero, so this does not separate the ensemble from the vote.
 
-The ensemble's gain lay in present labels, and it lost absent ones. At Tier-1 noise it gained 10.2 present labels over the haze+deck-retrained design (6.2 to 14.7) and lost 4.8 absent ones (2.3 to 7.7). Against the all-absent answer it gained 17.3 of the 34 present labels and lost 7.8 of the 54 absent ones (4.3 to 11.8). The vote found 2.4 more present labels than the ensemble (0.6 to 4.3) and lost 3.0 more absent ones (1.2 to 5.0). At JWST precision the ensemble got ten absent labels wrong, some of which have published abundances just below the 10⁻⁴ threshold (Supplementary [[Table:S-absent-errors]]).
+The ensemble's gain lay in present labels, and it lost absent ones. At Tier-1 noise it gained 10.2 present labels over the haze+deck-retrained design (6.2 to 14.7) and lost 4.8 absent ones (2.3 to 7.7). Against the all-absent answer it gained 17.3 of the 34 present labels and lost 7.8 of the 54 absent ones (4.3 to 11.8). The vote found 2.5 more present labels than the ensemble (0.6 to 4.3) and lost 3.0 more absent ones (1.2 to 5.0). At JWST precision the ensemble got ten absent labels wrong, some of which have published abundances just below the 10⁻⁴ threshold (Supplementary [[Table:S-absent-errors]]).
 
 A split of the labels by whether they belong to the routing method's development panel was drawn after the scores were seen; it is reported in Supplementary [[Table:S-real-split]] and supports no claim here. The real-label scores of the sixteen factorial cells are in Supplementary [[Table:S-factorial-real]].
 
@@ -46,12 +46,12 @@ A split of the labels by whether they belong to the routing method's development
 | Four-learner vote, broad population | 86.0 | 32.5 | 53.5 | 0.814 | 62.9 | 19.7 | 43.2 | 0.690 |
 | Matched ensemble | 84.0 | 30.0 | 54.0 | 0.788 | 63.4 | 17.3 | 46.2 | 0.682 |
 | All labels called absent | 64.0 | 0.0 | 64.0 | 0.500 | 54.0 | 0.0 | 54.0 | 0.500 |
-| Matched ensemble minus haze+deck-retrained | +1.0 (−8.5, +11.0) | +6.0 (−1.0, +14.5) | −5.0 (−12.0, +1.0) | | +5.4 (+0.3, +10.5)* | +10.2 (+6.2, +14.7)* | −4.8 (−7.7, −2.3)* | |
-| Matched ensemble minus the vote | −2.0 (−10.5, +7.0) | −2.5 (−7.0, +2.0) | +0.5 (−6.5, +9.0) | | +0.5 (−2.0, +3.2) | −2.4 (−4.3, −0.6)* | +3.0 (+1.2, +5.0)* | |
-| Matched ensemble minus all-absent | +20.0 (+7.0, +33.0)* | +30.0 (+20.0, +41.0)* | −10.0 (−17.0, −4.0)* | | +9.4 (+1.2, +17.8)* | +17.3 (+11.1, +24.1)* | −7.8 (−11.8, −4.3)* | |
-| Haze+deck-retrained minus all-absent | +19.0 (+9.5, +28.5)* | +24.0 (+16.5, +32.0)* | −5.0 (−9.0, −1.5)* | | +4.0 (−0.5, +8.6) | +7.1 (+3.9, +10.7)* | −3.0 (−5.6, −1.2)* | |
-| The vote minus all-absent | +22.0 (+8.0, +35.0)* | +32.5 (+23.5, +42.0)* | −10.5 (−19.0, −4.0)* |  | +8.9 (−0.1, +17.8) | +19.7 (+13.5, +26.2)* | −10.8 (−15.3, −6.8)* |  |
-| Re-implemented classifier minus all-absent | +11.0 (+4.5, +17.5)* | +14.0 (+8.5, +20.0)* | −3.0 (−6.0, −0.5)* |  | +1.8 (−1.3, +4.7) | +3.3 (+1.5, +5.7)* | −1.5 (−3.6, −0.3)* |  |
+| Matched ensemble minus haze+deck-retrained | +1.0 (−8.5, +11.0) | +6.0 (−1.0, +14.5) | −5.0 (−12.0, +1.0) |  | +5.4 (+0.3, +10.5)* | +10.2 (+6.2, +14.7)* | −4.8 (−7.7, −2.3)* |  |
+| Matched ensemble minus the vote | −2.0 (−10.5, +7.5) | −2.5 (−7.0, +2.0) | +0.5 (−6.0, +9.0) |  | +0.5 (−2.0, +3.2) | −2.5 (−4.3, −0.6)* | +3.0 (+1.2, +5.0)* |  |
+| Matched ensemble minus all-absent | +20.0 (+7.0, +33.0)* | +30.0 (+20.0, +41.0)* | −10.0 (−17.0, −4.0)* |  | +9.4 (+1.2, +17.8)* | +17.3 (+11.1, +24.1)* | −7.8 (−11.8, −4.3)* |  |
+| Haze+deck-retrained minus all-absent | +19.0 (+9.0, +29.0)* | +24.0 (+16.5, +32.5)* | −5.0 (−9.0, −1.5)* |  | +4.0 (−0.5, +8.6) | +7.1 (+3.9, +10.7)* | −3.0 (−5.6, −1.2)* |  |
+| The vote minus all-absent | +22.0 (+8.0, +35.0)* | +32.5 (+23.0, +42.0)* | −10.5 (−19.0, −3.5)* |  | +8.9 (−0.1, +17.8) | +19.7 (+13.5, +26.2)* | −10.8 (−15.3, −6.8)* |  |
+| Re-implemented classifier minus all-absent | +11.0 (+4.0, +18.5)* | +14.0 (+8.0, +20.5)* | −3.0 (−6.0, −0.5)* |  | +1.8 (−1.3, +4.7) | +3.3 (+1.5, +5.7)* | −1.5 (−3.6, −0.3)* |  |
 
 <!-- words: 458 -->
 

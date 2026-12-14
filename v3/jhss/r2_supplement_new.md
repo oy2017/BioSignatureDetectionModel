@@ -206,11 +206,11 @@ This section sets the matched ensemble against the simpler designs with paired i
 | Difference | JWST: all | present | absent | Tier-1: all | present | absent |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | Matched ensemble (frozen) minus haze+deck-retrained design | +1.0 (−8.5 to 11.0) | +6.0 (−1.0 to 14.5) | −5.0 (−12.0 to 1.0) | +5.4 (0.3 to 10.5) | +10.2 (6.2 to 14.7) | −4.8 (−7.7 to −2.3) |
-| Matched ensemble (frozen) minus four-learner vote, broad population | −2.0 (−10.5 to 7.0) | −2.5 (−7.0 to 2.0) | +0.5 (−6.5 to 9.0) | +0.5 (−2.0 to 3.2) | −2.5 (−4.3 to −0.6) | +3.0 (1.2 to 5.0) |
+| Matched ensemble (frozen) minus four-learner vote, broad population | −2.0 (−10.5 to 7.5) | −2.5 (−7.0 to 2.0) | +0.5 (−6.0 to 9.0) | +0.5 (−2.0 to 3.2) | −2.5 (−4.3 to −0.6) | +3.0 (1.2 to 5.0) |
 | Matched ensemble (frozen) minus every label called absent | +20.0 (7.0 to 33.0) | +30.0 (20.0 to 41.0) | −10.0 (−17.0 to −4.0) | +9.4 (1.2 to 17.8) | +17.3 (11.1 to 24.1) | −7.8 (−11.8 to −4.3) |
-| Haze+deck-retrained design minus every label called absent | +19.0 (9.5 to 28.5) | +24.0 (16.5 to 32.0) | −5.0 (−9.0 to −1.5) | +4.0 (−0.5 to 8.6) | +7.1 (3.9 to 10.7) | −3.0 (−5.6 to −1.2) |
-| Four-learner vote, broad population minus every label called absent | +22.0 (8.0 to 35.0) | +32.5 (23.5 to 42.0) | −10.5 (−19.0 to −4.0) | +8.9 (−0.1 to 17.8) | +19.7 (13.5 to 26.2) | −10.8 (−15.3 to −6.8) |
-| Re-implemented classifier minus every label called absent | +11.0 (4.5 to 17.5) | +14.0 (8.5 to 20.0) | −3.0 (−6.0 to −0.5) | +1.8 (−1.3 to 4.7) | +3.3 (1.5 to 5.7) | −1.5 (−3.6 to −0.3) |
+| Haze+deck-retrained design minus every label called absent | +19.0 (9.0 to 29.0) | +24.0 (16.5 to 32.5) | −5.0 (−9.0 to −1.5) | +4.0 (−0.5 to 8.6) | +7.1 (3.9 to 10.7) | −3.0 (−5.6 to −1.2) |
+| Four-learner vote, broad population minus every label called absent | +22.0 (8.0 to 35.0) | +32.5 (23.0 to 42.0) | −10.5 (−19.0 to −3.5) | +8.9 (−0.1 to 17.8) | +19.7 (13.5 to 26.2) | −10.8 (−15.3 to −6.8) |
+| Re-implemented classifier minus every label called absent | +11.0 (4.0 to 18.5) | +14.0 (8.0 to 20.5) | −3.0 (−6.0 to −0.5) | +1.8 (−1.3 to 4.7) | +3.3 (1.5 to 5.7) | −1.5 (−3.6 to −0.3) |
 
 ## S14. The label categories as a function of the probability threshold
 
