@@ -107,7 +107,7 @@ Not confirmed, to be filled in or checked by the author:
 - The date and place of the workshop, which APA 7 asks for in a conference entry ("2026, December ...").
 - The form of presentation. The repository holds a poster (`v2/poster/`), so "[Poster presentation]" may be the accurate bracket.
 - The URL. The link above is the file's path in the repository and assumes that the file is on the default branch. A link on the workshop's own site, if there is one, would be better. The paper has no DOI in the PDF, and the journal asks for a live link after each reference.
-- "Accepted" and "non-archival". Neither word is in the PDF. They rest on `README.md` ("accepted; camera-ready version"), on the de-anonymised camera-ready itself, and on `v3/REVISION2_PLAN.md` and `nhsjs/README.md` ("non-archival").
+- "Accepted" and "non-archival". Neither word is in the PDF. They rest on `README.md` ("accepted; camera-ready version"), on the de-anonymised camera-ready itself, and on `v3/REVISION2_PLAN.md` ("non-archival").
 
 ### (iv) Sentence for the Data and Code Availability section
 
@@ -130,5 +130,4 @@ The provisional text was: "Workshop paper: one label (CH4 and O3 together), 9,07
 ## 6. Points not settled by this audit
 
 - **Reproducibility of Appendix B.** `v3/generate_grid.py` needs `v2/data/{split}_params.parquet`, and `v2/data` is not in the working tree. If those files are not on the default branch either, Appendix B's grid cannot be regenerated from the repository as B's availability statement implies.
-- **A third manuscript.** `nhsjs/` holds "An assessment of simulator dependence in machine-learning triage of Ariel-like exoplanet transmission spectra", built from the same `v2/results` as the workshop paper, and `v2/REPRODUCE.md` describes that paper as "submitted to NHSJS". The repository `README.md` says it is "not under active work". The reviewer asked only about the workshop paper, but if that manuscript is under review or published anywhere, it overlaps A closely and B to the same extent as A does, and the disclosure should name it.
 - **The pressure-unit correction.** B Section 2.2 reports that TauREx 3.3.2 reads Exo-Transmit table pressures in the wrong unit and that B's spectra carry the correction. This audit did not establish whether the spectra behind A's camera-ready carry it. The statement "the two studies share forward-model code" holds either way, but the author should know the answer before a reader asks.

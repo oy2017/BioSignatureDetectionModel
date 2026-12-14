@@ -96,7 +96,7 @@ ariel_tier1_trust/  The current paper's supplementary material: results, figures
                     argument, expectations, and the commands that reproduce everything.
 v3/                 Where the scripts run. v3/jhss/ holds the manuscript source and build.
 v2/, study1_R200/   Earlier studies. Superseded; kept for provenance.
-nhsjs/              Submission package of an earlier paper. Not under active work.
+nhsjs/              Draft of an earlier manuscript, not submitted to any journal. Not under active work.
 ariel_noise_model/  ExoRad payload and noise curves.
 reference papers/   Third-party PDFs cited.
 ```

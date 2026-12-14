@@ -1,4 +1,4 @@
-# v2: the rebuilt study behind the NHSJS paper
+# v2: the rebuilt study behind the workshop paper and an earlier manuscript draft
 
 All numbers in `../nhsjs/manuscript.md` come from `results/`. Python: `~/tfenv/bin/python`
 (MultiREx 0.3.1 with the Mie-capable fork, TauREx 3, scikit-learn, XGBoost, TensorFlow,

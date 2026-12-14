@@ -4,7 +4,7 @@
 choice is deferred until the results exist. Draft blind: no author names or affiliation
 in any file until a venue is chosen and the submission is being assembled.
 
-Outline written 2026-09-08. Companion to paper 1 (`../nhsjs/`, submitted to NHSJS). Paper 2
+Outline written 2026-09-08. Companion to paper 1 (`../nhsjs/`, an earlier draft, not submitted to any journal). Paper 2
 reuses paper 1's regenerated grid, noise model, and frozen classifier, and contains
 every retrieval result; paper 1 contains none. Nothing here starts until paper 1's
 Stage 3 has frozen the classifier.
@@ -75,8 +75,7 @@ classifier / emulator); shift results.
 
 ## Overlap and disclosure
 
-- Paper 2 cites paper 1 for the grid, noise model, and classifier, as "submitted to
-  NHSJS" or published, whichever holds at the time.
+- Paper 2 cites paper 1 for the grid, noise model, and classifier, by its status at the time.
 - Both submission forms state that the other manuscript exists and asks a different
   question on shared synthetic data.
 - No result appears in both. Paper 1's threshold-sensitivity and margin analyses are
@@ -89,4 +88,4 @@ classifier / emulator); shift results.
 - Whether the emulator (R5–R6) is in scope for the first submission or held for a
   revision; R5 is the single largest compute item.
 - Venue: decide once R2 has run. JHSS asked for exactly this study but rejected paper 1's
-  predecessor; NHSJS would take it as a second paper; a workshop is the low-risk option.
+  predecessor; a workshop is the low-risk option.

@@ -663,7 +663,7 @@ Test 1's ceilings.
 
 ## 8. Decisions already taken, not to be re-litigated
 
-- Paper 1 (NHSJS) carries no retrieval results; the retrieval work is paper 2.
+- Paper 1 carries no retrieval results; the retrieval work is paper 2.
   The retrieval section was cut from paper 1 on 2026-09-11 and the version that
   contained it is preserved at `nhsjs/manuscript.with_retrieval.md`.
 - The biosignature framing goes. The task is C/O-ratio classification, and the
