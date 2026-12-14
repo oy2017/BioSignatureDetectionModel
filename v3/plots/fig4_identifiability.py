@@ -38,7 +38,7 @@ def main():
             rec[key] = [100 * d[d.molecule == m].recoverable_introduced.mean() for m in MOLS]; rec_n[key] = [int(d[d.molecule == m].n_introduced.sum()) for m in MOLS]
     fig, axs = figure(0.40, ncols=3, gridspec_kw={"width_ratios": [1.15, 1.15, 1]}, constrained_layout=True)
     x = np.arange(len(MOLS))
-    for ax, data, ns, ylab, letter in ((axs[0], dec, dec_n, "Labels Decidable (%)", "a"), (axs[1], rec, rec_n, "Errors Recoverable (%)", "b")):
+    for ax, data, ns, ylab, letter in ((axs[0], dec, dec_n, "Labels the Test Resolves (%)", "a"), (axs[1], rec, rec_n, "Errors on Labels the Test Resolves (%)", "b")):
         keys = [c[0] for c in cases if c[0] in data]; w = 0.8 / len(keys)
         for j, k in enumerate(keys):
             lab = dict((c[0], c[1]) for c in CASES)[k]; v = np.array(data[k], float); se = 100 * np.sqrt(np.clip(v / 100 * (1 - v / 100), 0, None) / np.maximum(np.array(ns[k], float), 1))
