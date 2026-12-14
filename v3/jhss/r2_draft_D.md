@@ -13,15 +13,3 @@ This study separates and sizes the three sources for a re-implementation of the 
 A related workshop paper by the author [@NEW: Yang 2026 ML4PS] was accepted at the Machine Learning and the Physical Sciences workshop (ML4PS 2026), which is non-archival [[TODO: confirm venue wording and the status of the NHSJS manuscript]]. It measures how seven generic pipelines for one synthetic label lose accuracy under 48 shifted cases on 9,072 simulated test planets, with no retrievals and no real spectra. The two studies share forward-model and departure code, and the second classifier of Supplementary [[Section:S-second]] reuses that paper's pipeline code and its planets' bulk parameters with another chemistry and label. Both find that retraining recovers most of the loss from aerosols and spots and little of the loss from noise (Section 3.3). They share no spectra, labels, trained models or numerical results.
 
 <!-- words: 742 -->
-
-## 4. Discussion (framing paragraphs; the blocks on finding versus correcting, the diagnostic objective and limitations are in r2_draft_B.md)
-
-**Three sources of error, and what each one answers to.** [[TODO: write after the ladder: one paragraph per source with its measured size. Observational uncertainty: unresolved share at q = 0.95 and 0.80 under the two populations. Inference inefficiency: 38-48 % excess error; architecture and threshold effects of +0.011 and +0.007. Population misspecification: population effect +0.076, the largest; the retrieval on WASP-39 b by rung; the fallback result.]]
-
-**How the sources interact.** [[TODO: (1) the unresolved share depends on the population (32-54 % against 7-24 % at 0.95), so observational uncertainty cannot be stated without a population; (2) population and input matching were redundant for CH₄ and complementary for H₂O and CO₂; (3) a retrieval is a reference for the first two sources only where its model is adequate, and on real spectra it was not: ladder result.]]
-
-**Beyond Ariel.** [[TODO: condensed from the current Discussion paragraph of that name, with the three-source wording.]]
-
-## 5. Conclusion
-
-[[TODO: after the ladder.]]

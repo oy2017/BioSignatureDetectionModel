@@ -1,0 +1,93 @@
+"""Assemble the revised main text, manuscript_r2.md, from the section drafts (r2_draft_A.md to r2_draft_E.md) and manuscript.md's front and back matter.
+
+Sections are taken by heading from the drafts in the order of PLAN below. Then: `[[Table:tag]]` and `[[Figure:tag]]` are numbered in order of
+first appearance; `[[Table:S-tag]]`, `[[Figure:S-tag]]` and `[[Section:S-tag]]` are replaced from S_MAP (the supplement's numbering, r2_supplement_map.md);
+citations `[@n]` (reference numbers of manuscript.md) are renumbered by first appearance and the reference list is rebuilt from manuscript.md's, with the
+new sources of NEW_REFS. Reports the word count of the text (tables, captions and references excluded) and everything unresolved.
+
+Usage: python r2_assemble.py   (writes manuscript_r2.md and prints the report)
+"""
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+TITLE = "Population misspecification, observational uncertainty and inference inefficiency in simulator-trained molecular classification of Ariel Tier-1 spectra: a factorial analysis tested on model grids and James Webb Space Telescope spectra"
+# (heading to write, source file, heading to take there or None for literal text)
+PLAN = [("## Abstract", "r2_draft_E.md", "## Abstract"), ("## 1. Introduction", "r2_draft_D.md", "## 1. Introduction"),
+        ("## 2. Materials and Methods", None, ""),
+        ("### 2.1 The classifier and its re-implementation", "r2_draft_A.md", "### 2.1"), ("### 2.2 Simulator, populations and noise", "r2_draft_A.md", "### 2.2"),
+        ("### 2.3 The reference retrieval and the three label categories", "r2_draft_A.md", "### 2.3"), ("### 2.4 Real JWST spectra on the Ariel grid", "r2_draft_A.md", "### 2.4"),
+        ("### 2.5 The matched ensemble", "r2_draft_C.md", "### 2.5"), ("### 2.6 A factorial decomposition of the matched ensemble", "r2_draft_C.md", "### 2.6"),
+        ("### 2.7 Relaxing the reference retrieval on real spectra", "r2_draft_C.md", "### 2.7"), ("### 2.8 Selection simulation and fallbacks", "r2_draft_A.md", "### 2.8"),
+        ("### 2.9 Recorded expectations", "r2_draft_A.md", "### 2.9"),
+        ("## 3. Results", None, ""),
+        ("### 3.1 Reproduction of the published accuracies", "r2_draft_A.md", "### 3.1"), ("### 3.2 Atmospheric identifiability at Tier-1 precision", "r2_draft_A.md", "### 3.2"),
+        ("### 3.3 Origins of classifier error", "r2_draft_A.md", "### 3.3"),
+        ("### 3.4 Real spectra: the classifier and the reference retrieval", "r2_draft_B.md", "### 3.4a"), (None, "r2_draft_E.md", "### 3.4b"),
+        ("### 3.5 Where the matched ensemble's gain comes from: the factorial", "r2_draft_C.md", "### 3.5"),
+        ("### 3.6 Observational performance of the designs", "r2_draft_B.md", "### 3.6"), ("### 3.7 Consequences for target selection", "r2_draft_B.md", "### 3.7"),
+        ("## 4. Discussion", "r2_draft_E.md", "## 4. Discussion"), (None, "r2_draft_B.md", "### 4.x"),
+        ("## 5. Conclusion", "r2_draft_E.md", "## 5. Conclusion"),
+        ("## Acknowledgements", "r2_draft_E.md", "## Acknowledgements"), ("## Data and Code Availability", "r2_draft_E.md", "## Data and Code Availability")]
+S_MAP = {}           # "Table:S-tag" -> "Supplementary Table S13", filled from r2_supplement_map.md when the supplement is final
+NEW_REFS = {"Yang 2026 ML4PS": "Yang, O. (2026). *Did your model learn the physics or the simulator? Intervening on a generative process, one ingredient at a time* [Workshop paper]. 9th Workshop on Machine Learning and the Physical Sciences (ML4PS 2026). https://github.com/oy2017/BioSignatureDetectionModel/blob/main/papers/ML4PS2026_Did_your_model_learn_the_physics_or_the_simulator.pdf"}
+
+
+def section(path, head):
+    """The body under the first heading of `path` that starts with `head`, up to the next heading of the same or a higher level."""
+    if not os.path.exists(path): return f"[[TODO: {path} is not written yet ({head})]]"
+    L = open(path).read().split("\n"); lvl = len(head) - len(head.lstrip("#")); start = next((i for i, l in enumerate(L) if l.startswith(head)), None)
+    if start is None: return f"[[TODO: no section '{head}' in {path}]]"
+    out = []
+    for l in L[start + 1:]:
+        m = re.match(r"^(#+) ", l)
+        if m and len(m.group(1)) <= lvl: break
+        out.append(l)
+    return re.sub(r"<!-- words: \d+ -->\n?", "", "\n".join(out)).strip()
+
+
+def main():
+    old = open("manuscript.md").read(); front = old.split("## Abstract")[0].split("\n", 1)[1].strip(); refs_old = dict(re.findall(r"^(\d+)\. (.+)$", old.split("## References")[1], re.M)); abbr = old.split("## Abbreviations and notation")[1].split("## References")[0].strip()
+    body = []
+    for head, path, src in PLAN:
+        if head: body.append(head)
+        if path: body.append(section(path, src))
+    text = "\n\n".join(b for b in body if b)
+    num = {"Table": {}, "Figure": {}}; unresolved = set()
+    def tag(m):
+        kind, t = m.group(1), m.group(2)
+        if t.startswith("S-"):
+            key = f"{kind}:{t}"; unresolved.add(key) if key not in S_MAP else None; return S_MAP.get(key, f"Supplementary {kind} [{t}]")
+        if kind == "Section": unresolved.add(f"{kind}:{t}"); return f"Section [{t}]"
+        num[kind].setdefault(t, len(num[kind]) + 1); return f"{kind} {num[kind][t]}"
+    text = re.sub(r"\[\[(Table|Figure|Section):([^\]]+)\]\]", tag, text)
+    order = []; new_used = []
+    def cite(m):
+        out = []
+        for c in [c.strip().lstrip("@") for c in m.group(1).split(";")]:
+            if c.startswith("NEW:"):
+                k = c[4:].strip(); key = "NEW:" + k
+            else: key = c
+            if key not in order: order.append(key)
+            out.append(order.index(key) + 1)
+        out = sorted(set(out)); runs, i = [], 0
+        while i < len(out):
+            j = i
+            while j + 1 < len(out) and out[j + 1] == out[j] + 1: j += 1
+            runs.append(str(out[i]) if j == i else (f"{out[i]}, {out[j]}" if j == i + 1 else f"{out[i]}-{out[j]}")); i = j + 1
+        return "(" + ", ".join(runs) + ")"
+    text = re.sub(r"\[@([^\]]+)\]", cite, text); R = []; missing = []
+    for k, key in enumerate(order):
+        r = NEW_REFS.get(key[4:]) if key.startswith("NEW:") else refs_old.get(key)
+        if r is None: missing.append(key); r = f"[[TODO: reference for {key}]]"
+        R.append(f"{k + 1}. {r}")
+    doc = f"# {TITLE}\n\n{front}\n\n{text}\n\n## Abbreviations and notation\n\n{abbr}\n\n## References\n\n" + "\n".join(R) + "\n"; open("manuscript_r2.md", "w").write(doc)
+    prose = [l for l in text.split("\n") if l.strip() and not l.startswith("|") and not l.startswith("#") and not re.match(r"^\*\*(Table|Figure) \d+\.\*\*", l) and not l.startswith("![")]
+    words = sum(len(l.split()) for l in prose); todos = re.findall(r"\[\[TODO:[^\]]*\]\]", doc)
+    print(f"manuscript_r2.md: {words} words of text (tables, captions and references excluded); {len(num['Table'])} tables, {len(num['Figure'])} figures; {len(order)} references")
+    print("tables:", num["Table"]); print("figures:", num["Figure"]); print(f"{len(todos)} TODOs:"); [print("  ", t[:140]) for t in todos]
+    print(f"{len(unresolved)} supplementary tags without a target:", sorted(unresolved)); print("references not found:", missing)
+
+
+if __name__ == "__main__":
+    main()
