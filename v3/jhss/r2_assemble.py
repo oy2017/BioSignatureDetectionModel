@@ -37,7 +37,9 @@ S_MAP = {"Table:S-design": "Table SA1", "Table:S-accuracies": "Table SA2", "Figu
          "Section:S-second": "Section S9", "Section:S-expectations": "Section S10", "Section:S-limitations": "Section S11", "Section:S-factorial": "Section S12", "Table:S-factorial-cells": "Table S17",
          "Table:S-factorial-effects": "Table S18", "Table:S-factorial-gases": "Table S19", "Table:S-factorial-real": "Table S20", "Table:S-baselines": "Table S21", "Table:S-rates": "Table S22",
          "Table:S-real-baselines": "Tables S23 and S24", "Table:S-threshold-curves": "Tables S25 and S26", "Table:S-error-categories": "Table S27", "Section:S-ladder": "Section S15"}
-NEW_REFS = {"Yang 2026 ML4PS": "Yang, O. (2026). *Did your model learn the physics or the simulator? Intervening on a generative process, one ingredient at a time* [Workshop paper]. 9th Workshop on Machine Learning and the Physical Sciences (ML4PS 2026). https://github.com/oy2017/BioSignatureDetectionModel/blob/main/papers/ML4PS2026_Did_your_model_learn_the_physics_or_the_simulator.pdf"}
+NEW_REFS = {"Niraula 2023": "Niraula, P., de Wit, J., Gordon, I. E., Hargreaves, R. J., & Sousa-Silva, C. (2023). Origin and extent of the opacity challenge for atmospheric retrievals of WASP-39 b. *The Astrophysical Journal Letters*, *950*(2), L17. https://doi.org/10.3847/2041-8213/acd6f8",
+            "Constantinou 2023": "Constantinou, S., Madhusudhan, N., & Gandhi, S. (2023). Early insights for atmospheric retrievals of exoplanets using JWST transit spectroscopy. *The Astrophysical Journal Letters*, *943*(2), L10. https://doi.org/10.3847/2041-8213/acaead",
+            "Yang 2026 ML4PS": "Yang, O. (2026). *Did your model learn the physics or the simulator? Intervening on a generative process, one ingredient at a time* [Workshop paper]. 9th Workshop on Machine Learning and the Physical Sciences (ML4PS 2026). https://github.com/oy2017/BioSignatureDetectionModel/blob/main/papers/ML4PS2026_Did_your_model_learn_the_physics_or_the_simulator.pdf"}
 
 
 def section(path, head):

@@ -17,7 +17,8 @@ MAIN = {"threshold curves for each population and prior": "Section 3.2 of the ma
         "relaxing the reference retrieval's assumptions": "Section 3.4 of the main text", "relaxing the reference retrieval's assumptions on WASP-39 b": "Section 3.4 of the main text",
         "real spectra and the reference retrieval": "Section 3.4 of the main text", "factorial decomposition and comparison with the simple retraining baselines": "Sections 3.5 and 3.6 of the main text",
         "consequences for target selection": "Section 3.7 of the main text"}
-NEW_REFS = {"Niraula 2023": "Niraula, P., de Wit, J., Gordon, I. E., Hargreaves, R. J., & Sousa-Silva, C. (2023). Origin and extent of the opacity challenge for atmospheric retrievals of WASP-39 b. *The Astrophysical Journal Letters, 950*(2), L17. https://doi.org/10.3847/2041-8213/acd6f8"}
+NEW_REFS = {"Niraula 2023": "Niraula, P., de Wit, J., Gordon, I. E., Hargreaves, R. J., & Sousa-Silva, C. (2023). Origin and extent of the opacity challenge for atmospheric retrievals of WASP-39 b. *The Astrophysical Journal Letters*, *950*(2), L17. https://doi.org/10.3847/2041-8213/acd6f8",
+            "Constantinou 2023": "Constantinou, S., Madhusudhan, N., & Gandhi, S. (2023). Early insights for atmospheric retrievals of exoplanets using JWST transit spectroscopy. *The Astrophysical Journal Letters*, *943*(2), L10. https://doi.org/10.3847/2041-8213/acaead"}
 SENT = [("Citations of the form [@n] refer to the reference list of the main text. A reference of the form [[Main: …]] points to material that is in the main text only.",
          "Citations refer to the reference list at the end of this supplement. References to the main text give its section numbers.")]
 
