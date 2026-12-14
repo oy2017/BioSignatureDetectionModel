@@ -119,6 +119,17 @@ def main():
     for prec in ("JWST", "Tier-1"):
         q = R[R.precision == prec]; n = q[q.design == CELLS[0]]; L.append(f"  {prec}: {len(n)} labels, all-absent {int((n.label == 'absent').sum())}: " + ", ".join(f"{c} {q[q.design == c].credit.sum():.1f}" for c in CELLS))
         for c in CELLS: rows.append(dict(kind="real", grid="real", precision=prec, name=c, mean=q[q.design == c].credit.sum(), present=q[(q.design == c) & (q.label == "present")].credit.sum(), false_present=np.nan))
+    Cc = ["batch", "planet", "precision", "molecule", "design", "label", "credit"]; H = pd.concat([pd.read_csv("results/jwst_panel/panel_tier1.csv").assign(batch="panel"), pd.read_csv("results/jwst_panel_fourth/fourth_batch.csv").assign(batch="fourth"), pd.read_csv("results/independent_test/independent_test.csv").assign(batch="independent", precision="JWST")])
+    H = H[H.label.notna() & (H.design == "haze+deck-retrained")][Cc]; A = pd.concat([R[Cc], H, pd.read_csv("results/round3/real_C+B-mlp.csv")[Cc]]); A["u"] = A.planet.map(BASE)
+    L.append(""); L.append("Real labels: paired difference in credit against the haze+deck-retrained design (hd) and against calling every label absent (aa); 95 % bootstrap over planets, 20,000 resamples; * excludes zero")
+    for prec in ("JWST", "Tier-1"):
+        W = A[A.precision == prec].pivot_table(index=["u", "batch", "planet", "molecule"], columns="design", values="credit").dropna(); lab = A[(A.precision == prec) & (A.design == CELLS[0])].set_index(["u", "batch", "planet", "molecule"]).label.reindex(W.index); aa = (lab == "absent").to_numpy(float)
+        us = sorted(W.index.get_level_values("u").unique()); ui = W.index.get_level_values("u").map({u: i for i, u in enumerate(us)}).to_numpy(); ixb = np.random.default_rng(4200).integers(0, len(us), (20000, len(us))); L.append(f"  {prec}: {len(W)} labels, {len(us)} planets; haze+deck-retrained {W['haze+deck-retrained'].sum():.1f}, frozen matched ensemble {W['C+B-mlp'].sum():.1f}, all-absent {aa.sum():.0f}")
+        for c in CELLS + ["C+B-mlp"]:
+            o = []
+            for nm, ref in (("hd", W["haze+deck-retrained"].to_numpy()), ("aa", aa)):
+                x = W[c].to_numpy() - ref; xu = np.bincount(ui, weights=x, minlength=len(us)); bb = xu[ixb].sum(1); lo, hi = np.percentile(bb, [2.5, 97.5]); o.append(f"minus {nm} {xu.sum():+5.1f} ({lo:+.1f}, {hi:+.1f}){'*' if lo > 0 or hi < 0 else ' '}"); rows.append(dict(kind="real_diff", grid="real", precision=prec, name=f"{c} minus {nm}", mean=xu.sum(), lo=lo, hi=hi))
+            L.append(f"    {c:<10} {W[c].sum():5.1f}   " + "   ".join(o))
     t = "\n".join(L); open(f"{OUT}/factorial_effects.txt", "w").write(t + "\n"); pd.DataFrame(rows).to_csv(f"{OUT}/factorial_effects.csv", index=False); print(t)
 
 
