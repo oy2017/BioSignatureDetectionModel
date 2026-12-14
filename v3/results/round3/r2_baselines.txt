@@ -1,0 +1,271 @@
+E4: the matched ensemble against its baselines (haze+deck-retrained; B+bal-vote, the four-learner vote on the broad population; all-absent), on the model grids and on the real labels.
+
+== Reproduction (first block: what of Tables 13 and 15 was recomputed here, and whether it agrees)
+  NOT REPRODUCED Table 13, local condensation, Tier-1, matched ensemble: computed 0.636 (0.4447, 0.1728), stated 0.636 (0.45, 0.17); the balanced credit agrees, a parenthesised value differs in its second decimal
+  NOT REPRODUCED Table 13, photochemical, JWST, re-implemented classifier: computed 0.607 (0.2346, 0.0128), stated 0.607 (0.24, 0.01); the balanced credit agrees, a parenthesised value differs in its second decimal
+  Table 13 (balanced credit, present credit, false-present rate; re-implemented classifier, AIRS-only, haze+deck-retrained, routing method, matched ensemble; three grids, two precisions): 28 of 30 cells reproduced. The per-reduction column is not recomputed (not a design of this script; votes on disk for rainout only).
+  B+bal-vote, pooled balanced credit against Section 3.7 and results/round3/ablation_vote.txt: rainout (development) JWST 0.763 against 0.763; rainout (development) Tier-1 0.676 against 0.676; local condensation JWST 0.691 against 0.691; local condensation Tier-1 0.608 against 0.608; photochemical JWST 0.793 against 0.793; photochemical Tier-1 0.682 against 0.682
+  Pooled ensemble-minus-routing crossed interval against results/round3/grid_crossed_bootstrap.txt (same seeds): local condensation JWST (+0.108, +0.157) against (+0.108, +0.157); local condensation Tier-1 (+0.088, +0.121) against (+0.088, +0.121); photochemical JWST (+0.085, +0.138) against (+0.085, +0.138); photochemical Tier-1 (+0.117, +0.148) against (+0.117, +0.148)
+  First-pass (uncrossed) point estimates of 13 December, mean of four gases, ensemble minus B+bal-vote (vote, broad population): local condensation JWST +0.054 against +0.054; local condensation Tier-1 +0.052 against +0.052; photochemical JWST +0.031 against +0.031; photochemical Tier-1 +0.043 against +0.043
+  First-pass (uncrossed) point estimates of 13 December, mean of four gases, ensemble minus haze+deck-retrained: local condensation JWST +0.130 against +0.130; local condensation Tier-1 +0.110 against +0.110; photochemical JWST +0.089 against +0.089; photochemical Tier-1 +0.109 against +0.109
+  Table 15 (re-implemented classifier, AIRS-only, haze+deck-retrained, routing method, matched ensemble; seven rows): 35 of 35 cells reproduced to the printed decimal.
+  Ensemble minus haze+deck-retrained on the real labels against results/round3/round3_real.txt (point values must agree; intervals are a fresh set of 20,000 resamples): panel JWST -1.5 (-9.5, +7.5) against -1.5 (-9.5, +7.5); fourth batch JWST +2.5 (-2.5, +6.5) against +2.5 (-2.5, +6.5); 17 further labels JWST +0.0 (-2.5, +2.0) against +0.0 (-2.5, +2.0); all JWST +1.0 (-8.5, +11.0) against +1.0 (-9.0, +11.5); panel Tier-1 +4.9 (+1.3, +8.5) against +4.9 (+1.3, +8.5); fourth batch Tier-1 +0.5 (-3.0, +4.0) against +0.5 (-2.9, +4.0); all Tier-1 +5.4 (+0.3, +10.5) against +5.4 (+0.3, +10.5)
+  cells or checks not reproduced: 2
+
+== Headline: ensemble minus baseline, mean over the four gases of the per-gas balanced credit (95 % crossed interval)
+  minus haze+deck-retrained                   rainout (development)   JWST +0.114 (+0.085, +0.134)   Tier-1 +0.125 (+0.107, +0.140)
+  minus haze+deck-retrained                   local condensation      JWST +0.130 (+0.102, +0.148)   Tier-1 +0.110 (+0.093, +0.124)
+  minus haze+deck-retrained                   photochemical           JWST +0.089 (+0.059, +0.116)   Tier-1 +0.109 (+0.088, +0.130)
+  minus B+bal-vote (vote, broad population)   rainout (development)   JWST +0.039 (+0.013, +0.057)   Tier-1 +0.044 (+0.025, +0.059)
+  minus B+bal-vote (vote, broad population)   local condensation      JWST +0.054 (+0.032, +0.069)   Tier-1 +0.052 (+0.033, +0.068)
+  minus B+bal-vote (vote, broad population)   photochemical           JWST +0.031 (+0.007, +0.051)   Tier-1 +0.043 (+0.025, +0.060)
+  held-out grids (four cases), crossed interval above zero: against re-implemented classifier in 4 of 4, range +0.116 to +0.154; against AIRS-only input in 4 of 4, range +0.096 to +0.124; against haze+deck-retrained in 4 of 4, range +0.089 to +0.130; against routing method in 4 of 4, range +0.098 to +0.130; against B+bal-vote (vote, broad population) in 4 of 4, range +0.031 to +0.054
+  per gas on the held-out grids against haze+deck-retrained: ensemble ahead with the interval above zero in 15 of 16 gas-grid-precision cells; interval includes zero in 1 (crossfield JWST CH4 +0.057); behind with the interval below zero in 0
+  per gas on the held-out grids against B+bal-vote (vote, broad population): ensemble ahead with the interval above zero in 12 of 16 gas-grid-precision cells; interval includes zero in 4 (local JWST NH3 +0.056, crossfield JWST CH4 -0.025, crossfield JWST NH3 +0.023, crossfield Tier-1 CH4 +0.013); behind with the interval below zero in 0
+== Headline, real labels: paired difference in credit over all labels (95 % bootstrap over planets)
+  matched ensemble minus haze+deck-retrained: panel JWST (n=64) -1.5 (-9.5, +7.5); fourth batch JWST (n=24) +2.5 (-2.5, +6.5); 17 further labels JWST (n=17) +0.0 (-2.5, +2.0); all JWST (n=105) +1.0 (-8.5, +11.0); panel Tier-1 (n=64) +4.9 (+1.3, +8.5)*; fourth batch Tier-1 (n=24) +0.5 (-3.0, +4.0); all Tier-1 (n=88) +5.4 (+0.3, +10.5)*
+  matched ensemble minus B+bal-vote (vote, broad population): panel JWST (n=64) -4.5 (-9.5, +0.5); fourth batch JWST (n=24) +1.0 (-4.0, +8.0); 17 further labels JWST (n=17) +1.5 (-1.0, +4.0); all JWST (n=105) -2.0 (-10.5, +7.0); panel Tier-1 (n=64) -0.5 (-1.9, +1.2); fourth batch Tier-1 (n=24) +1.0 (-1.0, +3.0); all Tier-1 (n=88) +0.5 (-2.0, +3.2)
+  matched ensemble minus all-absent: panel JWST (n=64) +11.0 (+0.0, +22.0); fourth batch JWST (n=24) +3.0 (-4.0, +9.0); 17 further labels JWST (n=17) +6.0 (+3.0, +9.0)*; all JWST (n=105) +20.0 (+7.0, +33.0)*; panel Tier-1 (n=64) +8.6 (+2.4, +14.5)*; fourth batch Tier-1 (n=24) +0.9 (-4.1, +6.6); all Tier-1 (n=88) +9.4 (+1.2, +17.8)*
+  haze+deck-retrained minus all-absent: panel JWST (n=64) +12.5 (+5.5, +19.5)*; fourth batch JWST (n=24) +0.5 (-3.0, +4.5); 17 further labels JWST (n=17) +6.0 (+1.5, +10.0)*; all JWST (n=105) +19.0 (+9.5, +28.5)*; panel Tier-1 (n=64) +3.6 (-0.5, +7.5); fourth batch Tier-1 (n=24) +0.4 (-1.2, +2.7); all Tier-1 (n=88) +4.0 (-0.5, +8.6)
+
+== Grids. Intervals are 95 % crossed bootstrap (planets x source models, 2,000 replicates); * marks a difference whose crossed interval excludes zero; planets-only intervals are in the csv.
+
+== rainout (development), JWST: 30400 labels, 35 planets, 5839 source models; present labels per gas CH4 4020 of 7600, H2O 5563 of 7600, CO2 1740 of 7600, NH3 1702 of 7600
+  (a) balanced credit (95 % crossed interval)    mean of four gases        CH4                       H2O                       CO2                       NH3                       pooled (Table 13)
+      re-implemented classifier                 0.571 (0.553, 0.589)      0.620 (0.579, 0.663)      0.558 (0.531, 0.595)      0.597 (0.555, 0.637)      0.509 (0.500, 0.519)      0.583 (0.561, 0.608)      
+      AIRS-only input                           0.628 (0.609, 0.645)      0.780 (0.732, 0.823)      0.534 (0.494, 0.577)      0.705 (0.648, 0.753)      0.495 (0.450, 0.536)      0.644 (0.620, 0.672)      
+      haze+deck-retrained                       0.635 (0.616, 0.651)      0.759 (0.710, 0.806)      0.565 (0.531, 0.610)      0.711 (0.657, 0.759)      0.505 (0.497, 0.512)      0.660 (0.638, 0.687)      
+      routing method                            0.625 (0.607, 0.642)      0.763 (0.715, 0.807)      0.547 (0.509, 0.591)      0.695 (0.643, 0.739)      0.495 (0.464, 0.526)      0.643 (0.620, 0.670)      
+      B+bal-vote (vote, broad population)       0.710 (0.689, 0.729)      0.803 (0.748, 0.844)      0.690 (0.649, 0.732)      0.769 (0.728, 0.803)      0.580 (0.541, 0.618)      0.763 (0.744, 0.784)      
+      matched ensemble                          0.749 (0.721, 0.769)      0.811 (0.759, 0.850)      0.722 (0.690, 0.749)      0.824 (0.784, 0.858)      0.638 (0.577, 0.679)      0.765 (0.741, 0.786)      
+      differences, ensemble minus (* crossed interval excludes zero):
+      re-implemented classifier                 +0.178 (+0.145, +0.201)*  +0.190 (+0.128, +0.243)*  +0.164 (+0.119, +0.200)*  +0.227 (+0.191, +0.265)*  +0.130 (+0.069, +0.171)*  +0.182 (+0.150, +0.208)*  
+      AIRS-only input                           +0.121 (+0.094, +0.142)*  +0.031 (+0.006, +0.055)*  +0.188 (+0.137, +0.233)*  +0.119 (+0.079, +0.166)*  +0.144 (+0.084, +0.189)*  +0.121 (+0.089, +0.147)*  
+      haze+deck-retrained                       +0.114 (+0.085, +0.134)*  +0.052 (+0.020, +0.082)*  +0.158 (+0.107, +0.195)*  +0.113 (+0.068, +0.160)*  +0.134 (+0.076, +0.172)*  +0.106 (+0.070, +0.134)*  
+      routing method                            +0.124 (+0.096, +0.145)*  +0.048 (+0.018, +0.075)*  +0.176 (+0.126, +0.217)*  +0.129 (+0.086, +0.174)*  +0.144 (+0.083, +0.187)*  +0.123 (+0.089, +0.149)*  
+      B+bal-vote (vote, broad population)       +0.039 (+0.013, +0.057)*  +0.008 (-0.009, +0.024)   +0.032 (-0.017, +0.072)   +0.055 (+0.033, +0.082)*  +0.059 (-0.001, +0.101)   +0.003 (-0.026, +0.025)   
+  (b) per gas: sensitivity / specificity / false-present rate (outright calls, Table 13's definition); PPV at prevalence 2, 10, 30, 50 %
+      re-implemented classifier                 CH4 0.262 / 0.979 / 0.009; PPV 0.200 0.577 0.840 0.925   H2O 0.164 / 0.953 / 0.029; PPV 0.066 0.278 0.597 0.776   CO2 0.208 / 0.986 / 0.009; PPV 0.234 0.624 0.865 0.937   NH3 0.019 / 0.999 / 0.000; PPV 0.244 0.638 0.872 0.941   
+      AIRS-only input                           CH4 0.745 / 0.815 / 0.169; PPV 0.076 0.309 0.633 0.801   H2O 0.254 / 0.813 / 0.161; PPV 0.027 0.132 0.369 0.577   CO2 0.470 / 0.940 / 0.045; PPV 0.137 0.465 0.770 0.886   NH3 0.140 / 0.849 / 0.097; PPV 0.019 0.094 0.285 0.482   
+      haze+deck-retrained                       CH4 0.694 / 0.824 / 0.160; PPV 0.074 0.305 0.628 0.798   H2O 0.283 / 0.847 / 0.114; PPV 0.036 0.170 0.442 0.649   CO2 0.502 / 0.920 / 0.069; PPV 0.114 0.411 0.729 0.863   NH3 0.024 / 0.986 / 0.004; PPV 0.034 0.160 0.423 0.631   
+      routing method                            CH4 0.684 / 0.842 / 0.136; PPV 0.081 0.325 0.650 0.812   H2O 0.244 / 0.850 / 0.118; PPV 0.032 0.152 0.410 0.618   CO2 0.444 / 0.946 / 0.035; PPV 0.144 0.479 0.780 0.892   NH3 0.083 / 0.906 / 0.046; PPV 0.018 0.090 0.275 0.470   
+      B+bal-vote (vote, broad population)       CH4 0.842 / 0.763 / 0.221; PPV 0.068 0.283 0.604 0.780   H2O 0.711 / 0.670 / 0.278; PPV 0.042 0.193 0.480 0.683   CO2 0.612 / 0.926 / 0.060; PPV 0.144 0.478 0.779 0.892   NH3 0.292 / 0.867 / 0.097; PPV 0.043 0.197 0.485 0.688   
+      matched ensemble                          CH4 0.797 / 0.825 / 0.175; PPV 0.085 0.336 0.661 0.820   H2O 0.580 / 0.865 / 0.135; PPV 0.080 0.322 0.647 0.811   CO2 0.733 / 0.914 / 0.086; PPV 0.149 0.487 0.786 0.895   NH3 0.354 / 0.923 / 0.077; PPV 0.086 0.338 0.664 0.822   
+
+== rainout (development), Tier-1: 30400 labels, 35 planets, 5839 source models; present labels per gas CH4 4020 of 7600, H2O 5563 of 7600, CO2 1740 of 7600, NH3 1702 of 7600
+  (a) balanced credit (95 % crossed interval)    mean of four gases        CH4                       H2O                       CO2                       NH3                       pooled (Table 13)
+      re-implemented classifier                 0.527 (0.518, 0.537)      0.541 (0.525, 0.560)      0.525 (0.509, 0.548)      0.536 (0.515, 0.562)      0.505 (0.500, 0.510)      0.533 (0.522, 0.547)      
+      AIRS-only input                           0.560 (0.544, 0.576)      0.653 (0.620, 0.687)      0.507 (0.482, 0.532)      0.572 (0.535, 0.615)      0.509 (0.489, 0.525)      0.572 (0.555, 0.591)      
+      haze+deck-retrained                       0.556 (0.540, 0.574)      0.615 (0.586, 0.651)      0.533 (0.511, 0.563)      0.575 (0.536, 0.620)      0.501 (0.493, 0.508)      0.572 (0.555, 0.595)      
+      routing method                            0.553 (0.538, 0.569)      0.623 (0.596, 0.654)      0.517 (0.493, 0.542)      0.567 (0.530, 0.609)      0.505 (0.493, 0.515)      0.566 (0.551, 0.586)      
+      B+bal-vote (vote, broad population)       0.637 (0.616, 0.658)      0.747 (0.703, 0.785)      0.603 (0.566, 0.644)      0.680 (0.644, 0.714)      0.520 (0.482, 0.550)      0.676 (0.654, 0.701)      
+      matched ensemble                          0.681 (0.655, 0.702)      0.764 (0.715, 0.802)      0.646 (0.613, 0.677)      0.707 (0.667, 0.745)      0.609 (0.577, 0.633)      0.698 (0.674, 0.720)      
+      differences, ensemble minus (* crossed interval excludes zero):
+      re-implemented classifier                 +0.154 (+0.132, +0.173)*  +0.223 (+0.175, +0.261)*  +0.120 (+0.088, +0.151)*  +0.170 (+0.141, +0.199)*  +0.104 (+0.074, +0.128)*  +0.165 (+0.143, +0.185)*  
+      AIRS-only input                           +0.121 (+0.104, +0.136)*  +0.111 (+0.071, +0.144)*  +0.139 (+0.105, +0.173)*  +0.135 (+0.107, +0.165)*  +0.100 (+0.069, +0.128)*  +0.126 (+0.109, +0.141)*  
+      haze+deck-retrained                       +0.125 (+0.107, +0.140)*  +0.149 (+0.103, +0.186)*  +0.113 (+0.083, +0.141)*  +0.132 (+0.102, +0.160)*  +0.108 (+0.079, +0.133)*  +0.126 (+0.104, +0.145)*  
+      routing method                            +0.128 (+0.109, +0.145)*  +0.140 (+0.097, +0.175)*  +0.129 (+0.096, +0.163)*  +0.140 (+0.111, +0.170)*  +0.104 (+0.075, +0.128)*  +0.132 (+0.111, +0.150)*  
+      B+bal-vote (vote, broad population)       +0.044 (+0.025, +0.059)*  +0.017 (-0.010, +0.040)   +0.043 (+0.008, +0.075)*  +0.026 (+0.007, +0.047)*  +0.089 (+0.050, +0.127)*  +0.023 (+0.001, +0.040)*  
+  (b) per gas: sensitivity / specificity / false-present rate (outright calls, Table 13's definition); PPV at prevalence 2, 10, 30, 50 %
+      re-implemented classifier                 CH4 0.090 / 0.991 / 0.002; PPV 0.175 0.536 0.817 0.912   H2O 0.085 / 0.965 / 0.015; PPV 0.048 0.214 0.513 0.711   CO2 0.085 / 0.988 / 0.005; PPV 0.124 0.436 0.749 0.874   NH3 0.016 / 0.994 / 0.002; PPV 0.055 0.240 0.549 0.740   
+      AIRS-only input                           CH4 0.388 / 0.917 / 0.059; PPV 0.087 0.342 0.668 0.824   H2O 0.144 / 0.870 / 0.089; PPV 0.022 0.109 0.321 0.524   CO2 0.177 / 0.966 / 0.023; PPV 0.097 0.368 0.692 0.840   NH3 0.110 / 0.907 / 0.056; PPV 0.024 0.116 0.337 0.542   
+      haze+deck-retrained                       CH4 0.295 / 0.935 / 0.046; PPV 0.085 0.336 0.662 0.820   H2O 0.165 / 0.901 / 0.060; PPV 0.033 0.156 0.416 0.625   CO2 0.187 / 0.964 / 0.026; PPV 0.095 0.363 0.688 0.837   NH3 0.028 / 0.973 / 0.013; PPV 0.021 0.104 0.308 0.510   
+      routing method                            CH4 0.312 / 0.934 / 0.047; PPV 0.088 0.346 0.671 0.826   H2O 0.135 / 0.898 / 0.069; PPV 0.026 0.128 0.362 0.570   CO2 0.163 / 0.971 / 0.020; PPV 0.104 0.387 0.709 0.850   NH3 0.052 / 0.958 / 0.020; PPV 0.024 0.120 0.344 0.550   
+      B+bal-vote (vote, broad population)       CH4 0.727 / 0.766 / 0.195; PPV 0.060 0.257 0.572 0.757   H2O 0.534 / 0.672 / 0.246; PPV 0.032 0.153 0.410 0.619   CO2 0.479 / 0.882 / 0.088; PPV 0.076 0.310 0.634 0.802   NH3 0.249 / 0.790 / 0.150; PPV 0.024 0.116 0.337 0.543   
+      matched ensemble                          CH4 0.690 / 0.838 / 0.162; PPV 0.080 0.321 0.646 0.809   H2O 0.436 / 0.856 / 0.144; PPV 0.058 0.251 0.564 0.751   CO2 0.503 / 0.910 / 0.090; PPV 0.103 0.383 0.706 0.848   NH3 0.301 / 0.916 / 0.084; PPV 0.068 0.286 0.607 0.783   
+
+== local condensation, JWST: 30400 labels, 35 planets, 5839 source models; present labels per gas CH4 2000 of 7600, H2O 5359 of 7600, CO2 2330 of 7600, NH3 1221 of 7600
+  (a) balanced credit (95 % crossed interval)    mean of four gases        CH4                       H2O                       CO2                       NH3                       pooled (Table 13)
+      re-implemented classifier                 0.552 (0.534, 0.572)      0.582 (0.537, 0.634)      0.550 (0.521, 0.582)      0.565 (0.533, 0.604)      0.510 (0.500, 0.522)      0.559 (0.541, 0.583)      
+      AIRS-only input                           0.581 (0.557, 0.607)      0.707 (0.645, 0.770)      0.499 (0.434, 0.558)      0.602 (0.557, 0.652)      0.518 (0.472, 0.564)      0.572 (0.546, 0.604)      
+      haze+deck-retrained                       0.576 (0.556, 0.598)      0.695 (0.633, 0.758)      0.510 (0.464, 0.561)      0.589 (0.545, 0.639)      0.510 (0.499, 0.520)      0.585 (0.562, 0.617)      
+      routing method                            0.575 (0.552, 0.600)      0.688 (0.627, 0.749)      0.512 (0.454, 0.568)      0.591 (0.552, 0.638)      0.510 (0.481, 0.541)      0.574 (0.551, 0.605)      
+      B+bal-vote (vote, broad population)       0.651 (0.626, 0.675)      0.743 (0.685, 0.795)      0.579 (0.545, 0.614)      0.670 (0.617, 0.720)      0.614 (0.569, 0.654)      0.691 (0.666, 0.718)      
+      matched ensemble                          0.706 (0.682, 0.724)      0.765 (0.710, 0.810)      0.703 (0.669, 0.729)      0.685 (0.634, 0.734)      0.670 (0.603, 0.716)      0.711 (0.693, 0.726)      
+      differences, ensemble minus (* crossed interval excludes zero):
+      re-implemented classifier                 +0.154 (+0.125, +0.176)*  +0.182 (+0.119, +0.241)*  +0.153 (+0.109, +0.189)*  +0.120 (+0.084, +0.156)*  +0.160 (+0.089, +0.206)*  +0.152 (+0.126, +0.172)*  
+      AIRS-only input                           +0.124 (+0.095, +0.147)*  +0.057 (+0.018, +0.096)*  +0.204 (+0.137, +0.270)*  +0.084 (+0.051, +0.119)*  +0.152 (+0.090, +0.203)*  +0.139 (+0.109, +0.160)*  
+      haze+deck-retrained                       +0.130 (+0.102, +0.148)*  +0.070 (+0.026, +0.110)*  +0.193 (+0.135, +0.239)*  +0.096 (+0.064, +0.128)*  +0.160 (+0.098, +0.204)*  +0.126 (+0.095, +0.146)*  
+      routing method                            +0.130 (+0.101, +0.153)*  +0.076 (+0.033, +0.116)*  +0.191 (+0.129, +0.248)*  +0.094 (+0.062, +0.125)*  +0.160 (+0.096, +0.208)*  +0.137 (+0.108, +0.157)*  
+      B+bal-vote (vote, broad population)       +0.054 (+0.032, +0.069)*  +0.022 (+0.003, +0.035)*  +0.124 (+0.084, +0.158)*  +0.015 (+0.000, +0.032)*  +0.056 (-0.007, +0.100)   +0.019 (-0.008, +0.038)   
+  (b) per gas: sensitivity / specificity / false-present rate (outright calls, Table 13's definition); PPV at prevalence 2, 10, 30, 50 %
+      re-implemented classifier                 CH4 0.263 / 0.902 / 0.074; PPV 0.052 0.229 0.534 0.728   H2O 0.156 / 0.945 / 0.029; PPV 0.054 0.239 0.547 0.738   CO2 0.151 / 0.980 / 0.009; PPV 0.133 0.454 0.762 0.882   NH3 0.020 / 0.999 / 0.000; PPV 0.287 0.686 0.894 0.952   
+      AIRS-only input                           CH4 0.770 / 0.645 / 0.336; PPV 0.042 0.194 0.482 0.684   H2O 0.242 / 0.756 / 0.224; PPV 0.020 0.099 0.298 0.498   CO2 0.295 / 0.908 / 0.073; PPV 0.061 0.262 0.578 0.762   NH3 0.163 / 0.872 / 0.075; PPV 0.025 0.124 0.353 0.560   
+      haze+deck-retrained                       CH4 0.721 / 0.669 / 0.304; PPV 0.043 0.195 0.483 0.685   H2O 0.268 / 0.753 / 0.196; PPV 0.022 0.108 0.317 0.520   CO2 0.300 / 0.878 / 0.109; PPV 0.048 0.215 0.514 0.711   NH3 0.032 / 0.988 / 0.003; PPV 0.050 0.224 0.527 0.722   
+      routing method                            CH4 0.688 / 0.689 / 0.282; PPV 0.043 0.197 0.487 0.689   H2O 0.235 / 0.788 / 0.186; PPV 0.022 0.110 0.323 0.527   CO2 0.269 / 0.913 / 0.063; PPV 0.060 0.256 0.571 0.756   NH3 0.093 / 0.927 / 0.033; PPV 0.025 0.124 0.353 0.560   
+      B+bal-vote (vote, broad population)       CH4 0.898 / 0.588 / 0.393; PPV 0.043 0.195 0.483 0.685   H2O 0.669 / 0.489 / 0.457; PPV 0.026 0.127 0.359 0.567   CO2 0.430 / 0.911 / 0.067; PPV 0.089 0.348 0.673 0.828   NH3 0.350 / 0.877 / 0.086; PPV 0.055 0.241 0.551 0.741   
+      matched ensemble                          CH4 0.874 / 0.656 / 0.344; PPV 0.049 0.220 0.521 0.717   H2O 0.580 / 0.826 / 0.174; PPV 0.064 0.271 0.589 0.770   CO2 0.491 / 0.880 / 0.120; PPV 0.077 0.312 0.637 0.804   NH3 0.407 / 0.932 / 0.068; PPV 0.109 0.401 0.721 0.858   
+
+== local condensation, Tier-1: 30400 labels, 35 planets, 5839 source models; present labels per gas CH4 2000 of 7600, H2O 5359 of 7600, CO2 2330 of 7600, NH3 1221 of 7600
+  (a) balanced credit (95 % crossed interval)    mean of four gases        CH4                       H2O                       CO2                       NH3                       pooled (Table 13)
+      re-implemented classifier                 0.518 (0.510, 0.528)      0.529 (0.512, 0.551)      0.513 (0.494, 0.532)      0.524 (0.506, 0.549)      0.507 (0.501, 0.513)      0.524 (0.514, 0.537)      
+      AIRS-only input                           0.530 (0.514, 0.549)      0.601 (0.562, 0.649)      0.470 (0.423, 0.513)      0.534 (0.507, 0.571)      0.515 (0.496, 0.533)      0.528 (0.514, 0.546)      
+      haze+deck-retrained                       0.524 (0.510, 0.542)      0.568 (0.536, 0.610)      0.493 (0.454, 0.530)      0.533 (0.504, 0.570)      0.505 (0.495, 0.514)      0.535 (0.521, 0.556)      
+      routing method                            0.527 (0.512, 0.545)      0.582 (0.549, 0.624)      0.485 (0.442, 0.525)      0.532 (0.505, 0.569)      0.509 (0.497, 0.521)      0.531 (0.518, 0.549)      
+      B+bal-vote (vote, broad population)       0.582 (0.560, 0.604)      0.674 (0.618, 0.729)      0.531 (0.499, 0.567)      0.587 (0.548, 0.630)      0.537 (0.501, 0.569)      0.608 (0.585, 0.636)      
+      matched ensemble                          0.634 (0.611, 0.657)      0.712 (0.662, 0.760)      0.604 (0.566, 0.638)      0.607 (0.566, 0.653)      0.612 (0.574, 0.645)      0.636 (0.612, 0.659)      
+      differences, ensemble minus (* crossed interval excludes zero):
+      re-implemented classifier                 +0.116 (+0.097, +0.133)*  +0.183 (+0.138, +0.225)*  +0.091 (+0.056, +0.121)*  +0.084 (+0.051, +0.115)*  +0.106 (+0.071, +0.137)*  +0.112 (+0.094, +0.131)*  
+      AIRS-only input                           +0.104 (+0.086, +0.118)*  +0.111 (+0.076, +0.140)*  +0.135 (+0.091, +0.175)*  +0.073 (+0.044, +0.101)*  +0.097 (+0.065, +0.130)*  +0.108 (+0.092, +0.123)*  
+      haze+deck-retrained                       +0.110 (+0.093, +0.124)*  +0.144 (+0.106, +0.177)*  +0.112 (+0.076, +0.144)*  +0.075 (+0.045, +0.103)*  +0.107 (+0.074, +0.138)*  +0.101 (+0.084, +0.116)*  
+      routing method                            +0.107 (+0.088, +0.122)*  +0.130 (+0.093, +0.160)*  +0.119 (+0.080, +0.157)*  +0.075 (+0.046, +0.104)*  +0.104 (+0.070, +0.133)*  +0.105 (+0.088, +0.121)*  
+      B+bal-vote (vote, broad population)       +0.052 (+0.033, +0.068)*  +0.039 (+0.013, +0.061)*  +0.074 (+0.043, +0.100)*  +0.020 (+0.005, +0.036)*  +0.076 (+0.035, +0.118)*  +0.028 (+0.008, +0.044)*  
+  (b) per gas: sensitivity / specificity / false-present rate (outright calls, Table 13's definition); PPV at prevalence 2, 10, 30, 50 %
+      re-implemented classifier                 CH4 0.090 / 0.968 / 0.017; PPV 0.054 0.237 0.545 0.737   H2O 0.073 / 0.954 / 0.021; PPV 0.031 0.149 0.402 0.611   CO2 0.062 / 0.986 / 0.005; PPV 0.080 0.323 0.647 0.811   NH3 0.019 / 0.995 / 0.002; PPV 0.066 0.279 0.599 0.777   
+      AIRS-only input                           CH4 0.377 / 0.826 / 0.137; PPV 0.042 0.194 0.481 0.684   H2O 0.124 / 0.816 / 0.142; PPV 0.014 0.070 0.224 0.402   CO2 0.114 / 0.954 / 0.032; PPV 0.048 0.216 0.516 0.713   NH3 0.116 / 0.915 / 0.050; PPV 0.027 0.131 0.368 0.576   
+      haze+deck-retrained                       CH4 0.272 / 0.863 / 0.105; PPV 0.039 0.181 0.460 0.666   H2O 0.146 / 0.839 / 0.119; PPV 0.018 0.092 0.280 0.476   CO2 0.117 / 0.949 / 0.038; PPV 0.045 0.203 0.495 0.696   NH3 0.035 / 0.975 / 0.013; PPV 0.027 0.133 0.371 0.580   
+      routing method                            CH4 0.299 / 0.865 / 0.098; PPV 0.043 0.198 0.488 0.690   H2O 0.118 / 0.852 / 0.112; PPV 0.016 0.082 0.255 0.444   CO2 0.105 / 0.960 / 0.028; PPV 0.051 0.226 0.530 0.725   NH3 0.054 / 0.963 / 0.017; PPV 0.029 0.140 0.386 0.594   
+      B+bal-vote (vote, broad population)       CH4 0.731 / 0.616 / 0.343; PPV 0.037 0.175 0.449 0.656   H2O 0.506 / 0.555 / 0.364; PPV 0.023 0.112 0.328 0.532   CO2 0.322 / 0.852 / 0.111; PPV 0.043 0.195 0.483 0.685   NH3 0.271 / 0.802 / 0.139; PPV 0.027 0.132 0.370 0.578   
+      matched ensemble                          CH4 0.733 / 0.691 / 0.309; PPV 0.046 0.209 0.504 0.704   H2O 0.416 / 0.793 / 0.207; PPV 0.039 0.182 0.462 0.667   CO2 0.333 / 0.882 / 0.118; PPV 0.055 0.239 0.548 0.739   NH3 0.311 / 0.913 / 0.087; PPV 0.068 0.285 0.606 0.782   
+
+== photochemical, JWST: 27648 labels, 35 planets, 936 source models; present labels per gas CH4 2858 of 6912, H2O 6145 of 6912, CO2 2997 of 6912, NH3 849 of 6912
+  (a) balanced credit (95 % crossed interval)    mean of four gases        CH4                       H2O                       CO2                       NH3                       pooled (Table 13)
+      re-implemented classifier                 0.581 (0.558, 0.610)      0.619 (0.569, 0.684)      0.604 (0.559, 0.655)      0.597 (0.560, 0.640)      0.502 (0.497, 0.510)      0.607 (0.577, 0.647)      
+      AIRS-only input                           0.627 (0.608, 0.647)      0.847 (0.803, 0.893)      0.545 (0.492, 0.598)      0.621 (0.583, 0.662)      0.494 (0.465, 0.524)      0.658 (0.627, 0.692)      
+      haze+deck-retrained                       0.633 (0.611, 0.658)      0.823 (0.774, 0.874)      0.597 (0.536, 0.661)      0.610 (0.572, 0.649)      0.504 (0.493, 0.520)      0.682 (0.653, 0.717)      
+      routing method                            0.625 (0.606, 0.647)      0.811 (0.764, 0.860)      0.578 (0.526, 0.632)      0.619 (0.580, 0.660)      0.492 (0.471, 0.514)      0.658 (0.627, 0.694)      
+      B+bal-vote (vote, broad population)       0.691 (0.666, 0.720)      0.906 (0.877, 0.932)      0.609 (0.551, 0.674)      0.723 (0.678, 0.773)      0.528 (0.491, 0.567)      0.793 (0.767, 0.822)      
+      matched ensemble                          0.723 (0.699, 0.746)      0.880 (0.832, 0.918)      0.684 (0.624, 0.733)      0.777 (0.737, 0.820)      0.550 (0.512, 0.587)      0.773 (0.751, 0.795)      
+      differences, ensemble minus (* crossed interval excludes zero):
+      re-implemented classifier                 +0.142 (+0.107, +0.170)*  +0.261 (+0.164, +0.331)*  +0.079 (+0.023, +0.133)*  +0.180 (+0.146, +0.215)*  +0.048 (+0.012, +0.082)*  +0.165 (+0.127, +0.197)*  
+      AIRS-only input                           +0.096 (+0.067, +0.122)*  +0.033 (-0.024, +0.078)   +0.139 (+0.060, +0.218)*  +0.156 (+0.126, +0.187)*  +0.056 (+0.020, +0.089)*  +0.115 (+0.089, +0.137)*  
+      haze+deck-retrained                       +0.089 (+0.059, +0.116)*  +0.057 (-0.010, +0.109)   +0.086 (+0.019, +0.158)*  +0.168 (+0.139, +0.196)*  +0.047 (+0.012, +0.080)*  +0.091 (+0.061, +0.115)*  
+      routing method                            +0.098 (+0.068, +0.124)*  +0.069 (+0.005, +0.120)*  +0.105 (+0.035, +0.178)*  +0.159 (+0.128, +0.189)*  +0.058 (+0.025, +0.089)*  +0.115 (+0.085, +0.138)*  
+      B+bal-vote (vote, broad population)       +0.031 (+0.007, +0.051)*  -0.025 (-0.072, +0.008)   +0.075 (+0.011, +0.135)*  +0.054 (+0.031, +0.075)*  +0.023 (-0.013, +0.052)   -0.020 (-0.049, +0.003)   
+  (b) per gas: sensitivity / specificity / false-present rate (outright calls, Table 13's definition); PPV at prevalence 2, 10, 30, 50 %
+      re-implemented classifier                 CH4 0.257 / 0.981 / 0.013; PPV 0.220 0.606 0.856 0.933   H2O 0.255 / 0.954 / 0.035; PPV 0.101 0.380 0.702 0.846   CO2 0.235 / 0.958 / 0.025; PPV 0.103 0.384 0.707 0.849   NH3 0.008 / 0.997 / 0.002; PPV 0.044 0.201 0.492 0.694   
+      AIRS-only input                           CH4 0.760 / 0.935 / 0.061; PPV 0.192 0.564 0.833 0.921   H2O 0.333 / 0.757 / 0.213; PPV 0.027 0.132 0.370 0.578   CO2 0.361 / 0.882 / 0.102; PPV 0.059 0.253 0.567 0.753   NH3 0.090 / 0.899 / 0.046; PPV 0.018 0.090 0.276 0.471   
+      haze+deck-retrained                       CH4 0.715 / 0.931 / 0.061; PPV 0.175 0.537 0.817 0.913   H2O 0.402 / 0.793 / 0.133; PPV 0.038 0.177 0.454 0.660   CO2 0.363 / 0.856 / 0.126; PPV 0.049 0.219 0.520 0.716   NH3 0.024 / 0.984 / 0.008; PPV 0.028 0.137 0.380 0.588   
+      routing method                            CH4 0.684 / 0.938 / 0.057; PPV 0.184 0.550 0.825 0.917   H2O 0.342 / 0.815 / 0.150; PPV 0.036 0.170 0.442 0.649   CO2 0.343 / 0.895 / 0.081; PPV 0.062 0.266 0.583 0.765   NH3 0.054 / 0.931 / 0.026; PPV 0.016 0.080 0.251 0.438   
+      B+bal-vote (vote, broad population)       CH4 0.906 / 0.905 / 0.083; PPV 0.163 0.515 0.803 0.905   H2O 0.798 / 0.420 / 0.508; PPV 0.027 0.133 0.371 0.579   CO2 0.562 / 0.885 / 0.087; PPV 0.091 0.352 0.677 0.830   NH3 0.190 / 0.865 / 0.097; PPV 0.028 0.135 0.377 0.585   
+      matched ensemble                          CH4 0.803 / 0.958 / 0.042; PPV 0.280 0.679 0.891 0.950   H2O 0.582 / 0.785 / 0.215; PPV 0.052 0.231 0.537 0.730   CO2 0.682 / 0.873 / 0.127; PPV 0.099 0.373 0.697 0.843   NH3 0.161 / 0.939 / 0.061; PPV 0.051 0.228 0.533 0.727   
+
+== photochemical, Tier-1: 27648 labels, 35 planets, 936 source models; present labels per gas CH4 2858 of 6912, H2O 6145 of 6912, CO2 2997 of 6912, NH3 849 of 6912
+  (a) balanced credit (95 % crossed interval)    mean of four gases        CH4                       H2O                       CO2                       NH3                       pooled (Table 13)
+      re-implemented classifier                 0.527 (0.517, 0.541)      0.540 (0.524, 0.562)      0.549 (0.520, 0.585)      0.519 (0.505, 0.542)      0.502 (0.497, 0.510)      0.544 (0.528, 0.567)      
+      AIRS-only input                           0.551 (0.537, 0.569)      0.669 (0.631, 0.718)      0.513 (0.481, 0.546)      0.521 (0.504, 0.544)      0.501 (0.482, 0.523)      0.566 (0.547, 0.589)      
+      haze+deck-retrained                       0.548 (0.532, 0.568)      0.625 (0.590, 0.678)      0.548 (0.513, 0.588)      0.517 (0.498, 0.540)      0.502 (0.492, 0.518)      0.578 (0.557, 0.606)      
+      routing method                            0.546 (0.533, 0.565)      0.630 (0.597, 0.676)      0.535 (0.503, 0.569)      0.519 (0.503, 0.541)      0.501 (0.490, 0.517)      0.567 (0.549, 0.592)      
+      B+bal-vote (vote, broad population)       0.615 (0.594, 0.638)      0.815 (0.780, 0.851)      0.550 (0.506, 0.598)      0.600 (0.566, 0.637)      0.494 (0.456, 0.531)      0.682 (0.657, 0.712)      
+      matched ensemble                          0.658 (0.634, 0.684)      0.828 (0.796, 0.859)      0.632 (0.580, 0.685)      0.618 (0.579, 0.664)      0.552 (0.521, 0.586)      0.700 (0.673, 0.731)      
+      differences, ensemble minus (* crossed interval excludes zero):
+      re-implemented classifier                 +0.130 (+0.111, +0.150)*  +0.288 (+0.254, +0.319)*  +0.083 (+0.041, +0.121)*  +0.099 (+0.068, +0.135)*  +0.051 (+0.019, +0.082)*  +0.156 (+0.135, +0.177)*  
+      AIRS-only input                           +0.107 (+0.085, +0.128)*  +0.160 (+0.123, +0.191)*  +0.118 (+0.069, +0.172)*  +0.097 (+0.068, +0.129)*  +0.052 (+0.020, +0.083)*  +0.134 (+0.120, +0.148)*  
+      haze+deck-retrained                       +0.109 (+0.088, +0.130)*  +0.203 (+0.161, +0.235)*  +0.083 (+0.040, +0.130)*  +0.101 (+0.072, +0.135)*  +0.050 (+0.020, +0.080)*  +0.122 (+0.107, +0.136)*  
+      routing method                            +0.111 (+0.090, +0.132)*  +0.198 (+0.165, +0.227)*  +0.097 (+0.051, +0.144)*  +0.099 (+0.069, +0.132)*  +0.051 (+0.019, +0.081)*  +0.133 (+0.117, +0.148)*  
+      B+bal-vote (vote, broad population)       +0.043 (+0.025, +0.060)*  +0.013 (-0.011, +0.033)   +0.081 (+0.034, +0.133)*  +0.018 (+0.000, +0.039)*  +0.059 (+0.023, +0.094)*  +0.018 (+0.003, +0.031)*  
+  (b) per gas: sensitivity / specificity / false-present rate (outright calls, Table 13's definition); PPV at prevalence 2, 10, 30, 50 %
+      re-implemented classifier                 CH4 0.086 / 0.994 / 0.002; PPV 0.218 0.603 0.854 0.932   H2O 0.140 / 0.958 / 0.026; PPV 0.063 0.269 0.587 0.768   CO2 0.064 / 0.975 / 0.014; PPV 0.049 0.220 0.521 0.717   NH3 0.010 / 0.993 / 0.002; PPV 0.029 0.141 0.388 0.597   
+      AIRS-only input                           CH4 0.384 / 0.953 / 0.036; PPV 0.144 0.477 0.779 0.891   H2O 0.187 / 0.840 / 0.120; PPV 0.023 0.115 0.333 0.538   CO2 0.110 / 0.932 / 0.049; PPV 0.032 0.153 0.411 0.619   NH3 0.085 / 0.916 / 0.051; PPV 0.020 0.101 0.303 0.503   
+      haze+deck-retrained                       CH4 0.293 / 0.958 / 0.031; PPV 0.125 0.437 0.749 0.875   H2O 0.240 / 0.857 / 0.095; PPV 0.033 0.157 0.418 0.626   CO2 0.111 / 0.922 / 0.062; PPV 0.028 0.137 0.380 0.589   NH3 0.033 / 0.971 / 0.014; PPV 0.023 0.112 0.327 0.532   
+      routing method                            CH4 0.300 / 0.959 / 0.030; PPV 0.131 0.450 0.759 0.880   H2O 0.191 / 0.879 / 0.085; PPV 0.031 0.149 0.404 0.613   CO2 0.096 / 0.943 / 0.039; PPV 0.033 0.157 0.419 0.627   NH3 0.041 / 0.962 / 0.017; PPV 0.021 0.105 0.312 0.514   
+      B+bal-vote (vote, broad population)       CH4 0.764 / 0.867 / 0.104; PPV 0.105 0.389 0.711 0.851   H2O 0.625 / 0.475 / 0.432; PPV 0.024 0.117 0.338 0.544   CO2 0.395 / 0.805 / 0.155; PPV 0.040 0.184 0.465 0.670   NH3 0.223 / 0.764 / 0.168; PPV 0.019 0.095 0.288 0.486   
+      matched ensemble                          CH4 0.721 / 0.935 / 0.065; PPV 0.185 0.553 0.827 0.918   H2O 0.524 / 0.739 / 0.261; PPV 0.039 0.183 0.463 0.668   CO2 0.391 / 0.845 / 0.155; PPV 0.049 0.219 0.520 0.717   NH3 0.211 / 0.894 / 0.106; PPV 0.039 0.180 0.459 0.665   
+
+== Real labels (Table 15 with B+bal-vote and the all-absent baseline). Score: right 1, split or withheld 1/2, wrong 0; balanced = mean of the present and absent shares (0.5 for any fixed answer).
+
+== panel, JWST: 64 labels (26 present, 38 absent), 23 planets, 26 spectra
+      design                                      score  present  absent  balanced  Table 15
+      re-implemented classifier                    43.5      7.0    36.5     0.615      43.5
+      AIRS-only input                              50.0     15.0    35.0     0.749      50.0
+      haze+deck-retrained                          50.5     14.5    36.0     0.753      50.5
+      routing method                               52.0     16.0    36.0     0.781      52.0
+      B+bal-vote (vote, broad population)          53.5     19.5    34.0     0.822
+      matched ensemble                             49.0     19.0    30.0     0.760      49.0
+      ALL-ABSENT baseline                          38.0      0.0    38.0     0.500
+      paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
+      matched ensemble minus haze+deck-retrained                                           -1.5 (-9.5, +7.5)       +4.5 (-1.5, +12.0)      -6.0 (-11.0, -2.0)*    
+      matched ensemble minus B+bal-vote (vote, broad population)                           -4.5 (-9.5, +0.5)       -0.5 (-3.5, +3.0)       -4.0 (-8.0, -0.5)*     
+      matched ensemble minus ALL-ABSENT baseline                                          +11.0 (+0.0, +22.0)     +19.0 (+11.0, +28.0)*    -8.0 (-13.0, -3.0)*    
+      haze+deck-retrained minus ALL-ABSENT baseline                                       +12.5 (+5.5, +19.5)*    +14.5 (+9.0, +20.5)*     -2.0 (-5.0, +0.0)      
+
+== fourth batch, JWST: 24 labels (8 present, 16 absent), 12 planets, 12 spectra
+      design                                      score  present  absent  balanced  Table 15
+      re-implemented classifier                    16.0      0.0    16.0     0.500      16.0
+      AIRS-only input                              15.5      3.0    12.5     0.578      15.5
+      haze+deck-retrained                          16.5      2.5    14.0     0.594      16.5
+      routing method                               16.0      2.5    13.5     0.578      16.0
+      B+bal-vote (vote, broad population)          18.0      7.0    11.0     0.781
+      matched ensemble                             19.0      5.0    14.0     0.750      19.0
+      ALL-ABSENT baseline                          16.0      0.0    16.0     0.500
+      paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
+      matched ensemble minus haze+deck-retrained                                           +2.5 (-2.5, +6.5)       +2.5 (+0.0, +5.5)       +0.0 (-4.0, +3.5)      
+      matched ensemble minus B+bal-vote (vote, broad population)                           +1.0 (-4.0, +8.0)       -2.0 (-5.0, +0.0)       +3.0 (+0.0, +9.0)      
+      matched ensemble minus ALL-ABSENT baseline                                           +3.0 (-4.0, +9.0)       +5.0 (+1.0, +10.0)*     -2.0 (-6.0, +0.0)      
+      haze+deck-retrained minus ALL-ABSENT baseline                                        +0.5 (-3.0, +4.5)       +2.5 (+0.0, +5.5)       -2.0 (-4.5, +0.0)      
+
+== 17 further labels, JWST: 17 labels (7 present, 10 absent), 13 planets, 13 spectra
+      design                                      score  present  absent  balanced  Table 15
+      re-implemented classifier                    15.5      7.0     8.5     0.925      15.5
+      AIRS-only input                              11.0      1.0    10.0     0.571      11.0
+      haze+deck-retrained                          16.0      7.0     9.0     0.950      16.0
+      routing method                               13.5      4.0     9.5     0.761      13.5
+      B+bal-vote (vote, broad population)          14.5      6.0     8.5     0.854
+      matched ensemble                             16.0      6.0    10.0     0.929      16.0
+      ALL-ABSENT baseline                          10.0      0.0    10.0     0.500
+      paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
+      matched ensemble minus haze+deck-retrained                                           +0.0 (-2.5, +2.0)       -1.0 (-3.0, +0.0)       +1.0 (+0.0, +2.5)      
+      matched ensemble minus B+bal-vote (vote, broad population)                           +1.5 (-1.0, +4.0)       +0.0 (-1.5, +1.5)       +1.5 (+0.0, +4.0)      
+      matched ensemble minus ALL-ABSENT baseline                                           +6.0 (+3.0, +9.0)*      +6.0 (+3.0, +9.0)*      +0.0 (+0.0, +0.0)      
+      haze+deck-retrained minus ALL-ABSENT baseline                                        +6.0 (+1.5, +10.0)*     +7.0 (+3.0, +10.0)*     -1.0 (-2.5, +0.0)      
+
+== all, JWST: 105 labels (41 present, 64 absent), 48 planets, 51 spectra
+      design                                      score  present  absent  balanced  Table 15
+      re-implemented classifier                    75.0     14.0    61.0     0.647      75.0
+      AIRS-only input                              76.5     19.0    57.5     0.681      76.5
+      haze+deck-retrained                          83.0     24.0    59.0     0.754      83.0
+      routing method                               81.5     22.5    59.0     0.735      81.5
+      B+bal-vote (vote, broad population)          86.0     32.5    53.5     0.814
+      matched ensemble                             84.0     30.0    54.0     0.788      84.0
+      ALL-ABSENT baseline                          64.0      0.0    64.0     0.500
+      paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
+      matched ensemble minus haze+deck-retrained                                           +1.0 (-8.5, +11.0)      +6.0 (-1.0, +14.5)      -5.0 (-12.0, +1.0)     
+      matched ensemble minus B+bal-vote (vote, broad population)                           -2.0 (-10.5, +7.0)      -2.5 (-7.0, +2.0)       +0.5 (-6.5, +9.0)      
+      matched ensemble minus ALL-ABSENT baseline                                          +20.0 (+7.0, +33.0)*    +30.0 (+20.0, +41.0)*   -10.0 (-17.0, -4.0)*    
+      haze+deck-retrained minus ALL-ABSENT baseline                                       +19.0 (+9.5, +28.5)*    +24.0 (+16.5, +32.0)*    -5.0 (-9.0, -1.5)*     
+
+== panel, Tier-1: 64 labels (26 present, 38 absent), 23 planets, 26 spectra
+      design                                      score  present  absent  balanced  Table 15
+      re-implemented classifier                    39.6      3.1    36.6     0.540      39.6
+      AIRS-only input                              41.4      6.1    35.2     0.582      41.4
+      haze+deck-retrained                          41.6      5.8    35.8     0.583      41.6
+      routing method                               41.9      5.9    36.0     0.588      41.9
+      B+bal-vote (vote, broad population)          47.0     15.2    31.8     0.711
+      matched ensemble                             46.6     13.6    33.0     0.695      46.6
+      ALL-ABSENT baseline                          38.0      0.0    38.0     0.500
+      paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
+      matched ensemble minus haze+deck-retrained                                           +4.9 (+1.3, +8.5)*      +7.8 (+4.5, +11.5)*     -2.9 (-4.9, -1.1)*     
+      matched ensemble minus B+bal-vote (vote, broad population)                           -0.5 (-1.9, +1.2)       -1.6 (-2.9, -0.6)*      +1.2 (-0.1, +2.7)      
+      matched ensemble minus ALL-ABSENT baseline                                           +8.6 (+2.4, +14.5)*    +13.6 (+8.8, +18.8)*     -5.0 (-8.0, -2.4)*     
+      haze+deck-retrained minus ALL-ABSENT baseline                                        +3.6 (-0.5, +7.5)       +5.8 (+3.1, +8.8)*      -2.2 (-4.6, -0.5)*     
+
+== fourth batch, Tier-1: 24 labels (8 present, 16 absent), 12 planets, 12 spectra
+      design                                      score  present  absent  balanced  Table 15
+      re-implemented classifier                    16.2      0.3    15.9     0.514      16.2
+      AIRS-only input                              15.7      1.5    14.2     0.540      15.7
+      haze+deck-retrained                          16.4      1.3    15.1     0.552      16.4
+      routing method                               15.9      1.3    14.7     0.537      15.9
+      B+bal-vote (vote, broad population)          15.9      4.5    11.4     0.637
+      matched ensemble                             16.9      3.7    13.2     0.643      16.9
+      ALL-ABSENT baseline                          16.0      0.0    16.0     0.500
+      paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
+      matched ensemble minus haze+deck-retrained                                           +0.5 (-3.0, +4.0)       +2.4 (+0.5, +5.0)*      -1.9 (-4.2, -0.3)*     
+      matched ensemble minus B+bal-vote (vote, broad population)                           +1.0 (-1.0, +3.0)       -0.8 (-2.2, +0.7)       +1.8 (+0.7, +3.1)*     
+      matched ensemble minus ALL-ABSENT baseline                                           +0.9 (-4.1, +6.6)       +3.7 (+0.8, +8.1)*      -2.8 (-5.8, -0.6)*     
+      haze+deck-retrained minus ALL-ABSENT baseline                                        +0.4 (-1.2, +2.7)       +1.3 (+0.2, +3.2)*      -0.9 (-1.6, -0.3)*     
+
+== all, Tier-1: 88 labels (34 present, 54 absent), 35 planets, 38 spectra
+      design                                      score  present  absent  balanced  Table 15
+      re-implemented classifier                    55.8      3.3    52.5     0.535      55.8
+      AIRS-only input                              57.1      7.7    49.4     0.571      57.1
+      haze+deck-retrained                          58.0      7.1    51.0     0.576      58.0
+      routing method                               57.9      7.1    50.7     0.575      57.9
+      B+bal-vote (vote, broad population)          62.9     19.7    43.2     0.690
+      matched ensemble                             63.4     17.3    46.2     0.682      63.4
+      ALL-ABSENT baseline                          54.0      0.0    54.0     0.500
+      paired differences in credit, 95 % bootstrap over planets (* excludes zero):        all labels              present labels          absent labels
+      matched ensemble minus haze+deck-retrained                                           +5.4 (+0.3, +10.5)*    +10.2 (+6.2, +14.7)*     -4.8 (-7.7, -2.3)*     
+      matched ensemble minus B+bal-vote (vote, broad population)                           +0.5 (-2.0, +3.2)       -2.4 (-4.3, -0.6)*      +3.0 (+1.2, +5.0)*     
+      matched ensemble minus ALL-ABSENT baseline                                           +9.4 (+1.2, +17.8)*    +17.3 (+11.1, +24.1)*    -7.8 (-11.8, -4.3)*    
+      haze+deck-retrained minus ALL-ABSENT baseline                                        +4.0 (-0.5, +8.6)       +7.1 (+3.9, +10.7)*     -3.0 (-5.6, -1.2)*     
+

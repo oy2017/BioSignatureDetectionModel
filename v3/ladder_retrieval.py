@@ -10,6 +10,9 @@ Each rung relaxes one assumption, alone, and L5 relaxes all of them:
   L3m  as L3 with the study's Lee-Mie haze, density free, in place of the power law   (not in the committed expectations)
   L4   added absorbers, each free over the same range as the four gases: CO, SO2 and H2S, and for a giant planet Na and K
   L5   L1 to L4 together
+  L2t  the temperature prior widened to 0.3 to 1.5 of the catalogue's        (added 2026-12-13 after the expectations were committed and before
+  L6   L5 with the temperature prior widened as in L2t                        any rung ran: 0.7 of WASP-39 b's catalogue temperature is 819 K,
+                                                                               above most published terminator temperatures, 666 to 812 K)
 The spectrum is the reduction's converted 104-bin spectrum with the filled bins given no weight, read at two precisions: its JWST per-bin errors
 ('jwst'), and Ariel's Tier-1 sigma in the likelihood with the measured depths unchanged ('tier1'), as in panel_retrieval.py.
 With --sim <tag> the observed depths are replaced by spectra simulated from the best-fitting model of a finished run (--sim-from, default L5 at
@@ -42,11 +45,12 @@ import jwst_to_ariel as J  # noqa: E402
 import router_real as RR  # noqa: E402
 
 OUT = os.path.join(RESULTS, "ladder"); os.makedirs(os.path.join(OUT, "samples"), exist_ok=True); MOLS = ["CH4", "H2O", "CO2", "NH3"]; BASE = lambda s: s.replace("-alt", "").replace("-hu", "").replace("-hm", "")
-THRESH = -4.0; T_RANGE = (0.7, 1.05); LOGP = (np.log10(5e2), 6.0); AB = (-9.0, -2.0); OFFSET = 0.02      # the baseline's values (identifiability.py; panel_retrieval.REAL_OFFSET)
+THRESH = -4.0; T_RANGE = (0.7, 1.05); T_WIDE = (0.3, 1.5); LOGP = (np.log10(5e2), 6.0); AB = (-9.0, -2.0); OFFSET = 0.02      # the baseline's values (identifiability.py; panel_retrieval.REAL_OFFSET)
 AB_WIDE = (-12.0, -0.3); LOGP_WIDE = (0.0, 6.0); RFAC = (0.8, 1.2); PL_SIGMA0 = (-34.0, -24.0); PL_ALPHA = (0.0, 10.0); LEE = {"radius": 0.1, "q": 40, "mix_ratio": 1e3}; LEE_LOG = (3.0, 10.0)
 EXTRA = {"giant": ["CO", "SO2", "H2S", "Na", "K"], "small": ["CO", "SO2", "H2S"]}; GIANTS = {"WASP-39b"}; BASE_GASES = ["H2O", "CO", "CO2", "NH3", "CH4", "O3"]
 RUNGS = {"L0": {}, "L1": {"radius": True}, "L2": {"ab": True}, "L3": {"cloud": True, "haze": "powerlaw"}, "L3a": {"cloud": True}, "L3m": {"cloud": True, "haze": "leemie"}, "L4": {"extra": True},
-         "L5": {"radius": True, "ab": True, "cloud": True, "haze": "powerlaw", "extra": True}}
+         "L5": {"radius": True, "ab": True, "cloud": True, "haze": "powerlaw", "extra": True},
+         "L2t": {"temp": True}, "L6": {"radius": True, "ab": True, "cloud": True, "haze": "powerlaw", "extra": True, "temp": True}}
 
 
 def target(pl, prec):
@@ -65,7 +69,7 @@ def setup(r, rung):
     tm = FM.build_model(r, gases, AF.FILL, cloud_pressure=1e6, haze=LEE if o.get("haze") == "leemie" else None)
     if o.get("haze") == "powerlaw": tm.add_contribution(FM.PowerLawHazeContribution()); tm.build()
     ab = AB_WIDE if o.get("ab") else AB; free = MOLS + extra; names = ["T", "logP"] + free + ["offset"]
-    lo = [T_RANGE[0] * r["T_p"], (LOGP_WIDE if o.get("cloud") else LOGP)[0]] + [ab[0]] * len(free) + [-OFFSET]; hi = [T_RANGE[1] * r["T_p"], LOGP[1]] + [ab[1]] * len(free) + [OFFSET]
+    tr = T_WIDE if o.get("temp") else T_RANGE; lo = [tr[0] * r["T_p"], (LOGP_WIDE if o.get("cloud") else LOGP)[0]] + [ab[0]] * len(free) + [-OFFSET]; hi = [tr[1] * r["T_p"], LOGP[1]] + [ab[1]] * len(free) + [OFFSET]
     if o.get("haze") == "powerlaw": names += ["pl_logsigma0", "pl_alpha"]; lo += [PL_SIGMA0[0], PL_ALPHA[0]]; hi += [PL_SIGMA0[1], PL_ALPHA[1]]
     if o.get("haze") == "leemie": names += ["haze"]; lo += [LEE_LOG[0]]; hi += [LEE_LOG[1]]
     if o.get("radius"): names += ["rfac"]; lo += [RFAC[0]]; hi += [RFAC[1]]

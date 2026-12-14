@@ -1,0 +1,732 @@
+E3: threshold curves. Shares of labels confidently recoverable (p_true > q), unresolved (1 - q <= p_true <= q) and confidently misclassified (p_true < 1 - q),
+for q on 108 values from 0.5 to 0.999 (full curves in results/threshold_curves.csv); below at q = 0.70, 0.80, 0.84, 0.90, 0.95, 0.99.
+
+== Sets
+  pop1_nf               955 planets                         noise-free POP-I, POP-III prior, noise-free spectrum (all 955 planets)   [identifiability_calibration.csv]
+  pop1_nf_sub200        200 planets                         noise-free POP-I, POP-III prior, noise-free, restricted to the random 200-planet subsample (derived from the 955)   [identifiability_calibration.csv]
+  pop1_noisy            200 planets                         noisy      POP-I, POP-III prior, the classifier's noisy realisation (200)   [identifiability_calibration_noisy.csv]
+  pop1_popprior         200 planets                         noise-free POP-I, POP-I's own prior 1e-7..1e-2, noise-free (200)   [identifiability_calibration_popprior.csv]
+  pop1_noisy_popprior   200 planets                         noisy      POP-I, POP-I's own prior, noisy realisation (200)   [identifiability_calibration_noisy_popprior.csv]
+  mcs                   200 planets                         noise-free Mission Candidate Sample, equilibrium chemistry, clear, POP-III prior, noise-free (200)   [identifiability_calibration_mcs.csv]
+  pop1_nf_mcs197        197 planets                         noise-free POP-I, POP-III prior, noise-free, restricted to the planets shared with the MCS set (derived from the 955)   [identifiability_calibration.csv]
+  pop1_freeradius       200 planets                         noise-free POP-I, POP-III prior, noise-free, planetary radius free within +-10 % (200)   [identifiability_calibration_freeradius.csv]
+  haze_clear            936 planets (18 error rows dropped) noise-free POP-I with the column-filling haze 3e7 m^-3, clear-model retrieval (misspecified), noise-free (completed runs of 954)   [identifiability_calibration_haze3e7.csv]
+  haze_freehaze         954 planets                         noise-free POP-I with the haze, free-haze retrieval (density one free parameter), noise-free (954)   [identifiability_calibration_haze3e7_freehaze.csv]
+  haze_clear_noisy      196 planets (4 error rows dropped)  noisy      POP-I with the haze, clear-model retrieval, noisy realisation (completed runs of 200)   [identifiability_calibration_haze3e7_noisy.csv]
+  haze_freehaze_noisy   200 planets                         noisy      POP-I with the haze, free-haze retrieval, noisy realisation (200)   [identifiability_calibration_haze3e7_freehaze_noisy.csv]
+  haze_powerlaw         117 planets                         noise-free POP-I with the haze, power-law aerosol retrieval (wrong family), noise-free; INCOMPLETE run, 117 of a fixed random 200   [identifiability_calibration_haze3e7_powerlaw.csv]
+  haze_modelled         124 planets                         noise-free POP-I with the haze, haze in the model at its true density, noise-free; NOT a random sample (half CH4 present and decidable on clean, half random; 124)   [identifiability_calibration_haze3e7_modelled.csv]
+  clean_freehaze         27 planets                         noise-free POP-I clean spectra, free-haze retrieval, noise-free; PARTIAL run of 27 planets, too few for a prevalence   [identifiability_calibration_freehaze.csv]
+  not used: _seed2, _np400 (sampler convergence), _200 (the earlier selected 200), _thresholds (not posteriors). No file was left out for want of a meaning; the last three sets above are flagged (incomplete, non-random or 27 planets) and are not drawn in the figure.
+  the matched ensemble's errors on POP-I are not split: its per-planet verdicts there are not on disk and no model was retrained.
+
+== Reproduction checks (the manuscript's 'undecidable' = p_true <= 0.95 = unresolved + confidently misclassified at q = 0.95)
+  Table 4, undecidable, 955 planets, all labels (%)                                      computed 32 / 54 / 44 / 32   stated 32 / 54 / 44 / 32   reproduced
+  Table 4, undecidable, 955 planets, present labels (%)                                  computed 38 / 57 / 58 / 46   stated 38 / 57 / 58 / 46   reproduced
+  Table 4, undecidable, 955 planets, absent labels (%)                                   computed 29 / 52 / 35 / 23   stated 29 / 52 / 35 / 23   reproduced
+  Table 4, undecidable at 0.84, 955 planets (%)                                          computed 17 / 28 / 27 / 19   stated 17 / 28 / 27 / 19   reproduced
+  Table 4, undecidable, POP-I's own prior, all labels, 200 planets (%)                   computed 33.5 / 62.5 / 51.0 / 36.5   stated 33.5 / 62.5 / 51.0 / 36.5   reproduced
+     the training prior on the same 200 planets, all labels (%)                          computed 29.5 / 56.0 / 45.0 / 33.5   stated 29.5 / 56.0 / 45.0 / 33.5   reproduced
+  Table 4, undecidable, POP-I's own prior, absent labels, 200 planets (%)                computed 35.7 / 66.7 / 44.4 / 32.8   stated 35.7 / 66.7 / 44.4 / 32.8   reproduced
+     the training prior on the same 200 planets, absent labels (%)                       computed 27.8 / 55.0 / 34.9 / 26.1   stated 27.8 / 55.0 / 34.9 / 26.1   reproduced
+  Table 4, undecidable, POP-I's own prior, present labels, 200 planets (%)               computed 29.7 / 56.2 / 62.2 / 42.0   stated 29.7 / 56.2 / 62.2 / 42.0   reproduced
+     the training prior on the same 200 planets, present labels (%)                      computed 32.4 / 57.5 / 62.2 / 44.4   stated 32.4 / 57.5 / 62.2 / 44.4   reproduced
+  Section 3.2, undecidable, MCS, all 200 retrieved planets (%; stated as integers, H2O 23.5 is a half) computed 19.0 / 23.5 / 14.0 / 7.0   stated 19.0 / 24.0 / 14.0 / 7.0   reproduced
+     MCS on the 197 planets shared with POP-I, as results/identifiability_mcs.txt (%)    computed 19.3 / 23.9 / 14.2 / 7.1   stated 19.3 / 23.9 / 14.2 / 7.1   reproduced
+     POP-I on the same 197 planets (%)                                                   computed 32 / 57 / 48 / 30   stated 32 / 57 / 48 / 30   reproduced
+  Table 11, labels with p_true < 0.05, 955 noise-free (count of 3,820)                   computed 1   stated 1   reproduced
+  Section 3.2, labels with p_true < 0.05, 200 noisy (count of 800)                       computed 8   stated 8   reproduced
+  Classifier errors per learner and gas on the 955 against results/diagnostic_retrieval_classes.csv (16 cells: n_wrong and recoverable share) reproduced
+  Share of the classifier's clean errors on decided labels (p_true > 0.95), mean over the four learners: 25.2 / 20.3 / 19.6 / 18.8 %; stated 19-25 %   reproduced
+  'Three quarters to four fifths of its clean errors fell on undecidable labels': 74.8 / 79.7 / 80.4 / 81.2 % as the mean over learners, 74.7 / 78.2 / 80.3 / 80.5 % with the learners' errors pooled   reproduced
+  Section 3.2, decided share of the clean errors at 0.84 and at 0.5, gases and learners pooled (%) computed 38 / 74   stated 38 / 74   reproduced
+  Section 3.2, the four learners' errors on the 200 noisy realisations (count)           computed 590   stated 590   reproduced
+     of these, recoverable by the noise-free posterior and decidable by the noisy one (%) computed 18.5 / 14.9   stated 18.5 / 14.9   reproduced
+  Section 3.7, MCS, errors on decidable labels, ten draws: ensemble, classifier (count)  computed 21.1 / 43.3   stated 21.1 / 43.3   reproduced
+     errors on undecidable labels: ensemble, classifier (count)                          computed 58.1 / 56.0   stated 58.1 / 56.0   reproduced
+  checks not reproduced: 0
+
+== Expectations AG16 to AG19 (REVISION_EXPECTATIONS.md, written before this ran)
+  AG16 MET: POP-I under POP-III's prior, noise-free (955). Unresolved at q = 0.95 / 0.80 / 0.70 (%), CH4, H2O, CO2, NH3: CH4 32.5 / 14.6 / 9.1; H2O 54.2 / 22.7 / 14.5; CO2 44.2 / 22.5 / 15.0; NH3 31.9 / 16.2 / 9.8
+       fall from 0.95 to 0.80: 17.9, 31.5, 21.7, 15.7 points (expected >= 15 for every gas: yes); at q = 0.70: 9.1, 14.5, 15.0, 9.8 % (expected < 25 for every gas: yes)
+  AG17 NOT MET: confidently misclassified share of labels, maximum over the four gases and q >= 0.80. Noise-free (POP-I 955 under POP-III's prior, POP-I 200 under its own prior, MCS 200): 1.50 % (pop1_popprior, H2O, q = 0.80); expected < 2: yes. Noisy realisations (both priors, 200): 8.00 % (pop1_noisy, H2O, q = 0.80); expected < 6: no; gas-set cells at or above 6 at q = 0.80: pop1_noisy H2O, pop1_noisy_popprior H2O
+       per set at q = 0.80, CH4 / H2O / CO2 / NH3 (%): pop1_nf 1.05 / 1.15 / 0.63 / 1.05; pop1_popprior 0.50 / 1.50 / 0.50 / 0.00; mcs 0.00 / 0.50 / 0.00 / 0.00; pop1_noisy 2.00 / 8.00 / 4.50 / 3.00; pop1_noisy_popprior 2.00 / 7.00 / 3.50 / 2.00
+       outside the expectation's wording, same quantity at q = 0.80 (%): pop1_freeradius 0.5 / 1.5 / 0.5 / 0.5; haze_freehaze 1.4 / 2.7 / 0.5 / 2.0; haze_freehaze_noisy 2.0 / 10.5 / 1.5 / 4.5; haze_powerlaw 8.5 / 11.1 / 8.5 / 10.3; haze_clear 37.5 / 38.5 / 40.7 / 39.7; haze_clear_noisy 37.8 / 40.3 / 37.8 / 40.3
+  AG18 MET against POP-I, all 955 planets: MCS unresolved share below POP-I's at every q from 0.60 to 0.99 (79 grid values) for every gas: yes; smallest gap (points) CH4 +0.2 at q = 0.615, H2O +4.4 at q = 0.605, CO2 +5.8 at q = 0.600, NH3 +4.1 at q = 0.600
+  AG18 MET against POP-I on the 197 planets shared with the MCS set: MCS unresolved share below POP-I's at every q from 0.60 to 0.99 (79 grid values) for every gas: yes; smallest gap (points) CH4 +0.6 at q = 0.615, H2O +5.1 at q = 0.605, CO2 +9.7 at q = 0.600, NH3 +2.0 at q = 0.600
+       unresolved, MCS against POP-I 955 (%), at q = 0.60 / 0.70 / 0.80 / 0.90 / 0.95 / 0.99: CH4 2.5|5.1 7.0|9.1 10.5|14.6 15.0|23.0 19.0|32.5 28.0|49.8; H2O 1.5|6.0 7.5|14.5 14.0|22.7 18.5|39.7 23.5|54.2 31.5|73.1; CO2 1.0|6.8 1.5|15.0 3.5|22.5 8.0|34.3 14.0|44.2 23.0|64.8; NH3 1.0|5.1 1.5|9.8 3.0|16.2 4.0|23.9 7.0|31.9 15.5|44.8
+  AG19 MET: share of the re-implemented classifier's clean errors (955 planets, four learners pooled) on unresolved labels at q = 0.70: CH4 34.9, H2O 37.9, CO2 39.6, NH3 35.7 % (expected < 50 for every gas: yes); at q = 0.95: CH4 74.7, H2O 78.2, CO2 80.3, NH3 79.8 %
+       by the majority vote (split one half): q = 0.70 CH4 39.6, H2O 42.9, CO2 43.0, NH3 39.0 %; q = 0.95 CH4 78.7, H2O 83.4, CO2 84.3, NH3 85.8 %
+       at q = 0.70 the other errors lie on confidently recoverable labels (CH4 53.3, H2O 51.3, CO2 54.4, NH3 52.5 %) and on confidently misclassified ones (CH4 11.7, H2O 10.8, CO2 6.0, NH3 11.9 %). Caveat: under POP-III's prior an uninformative spectrum gives p_true = 0.71 for an absent label and 0.29 for a present one (Section 2.4), so q = 0.70 lies at the prior's own values
+  summary: AG16 met, AG17 not met, AG18 met, AG19 met
+
+== Label categories by set: recoverable / unresolved / misclassified, % of labels (columns: gas, n = labels)
+
+-- pop1_nf: POP-I, POP-III prior, noise-free spectrum (all 955 planets)
+  all labels                             CH4 (n=955)             H2O (n=955)             CO2 (n=955)             NH3 (n=955)            all (n=3820)
+    q = 0.70                       88.6 /  9.1 / 2.3        82.5 / 14.5 / 3.0        83.4 / 15.0 / 1.7        87.7 /  9.8 / 2.4        85.5 / 12.1 / 2.4
+    q = 0.80                       84.4 / 14.6 / 1.0        76.1 / 22.7 / 1.2        76.9 / 22.5 / 0.6        82.7 / 16.2 / 1.0        80.0 / 19.0 / 1.0
+    q = 0.84                       82.7 / 16.9 / 0.4        72.0 / 27.1 / 0.8        73.1 / 26.3 / 0.6        80.5 / 18.6 / 0.8        77.1 / 22.2 / 0.7
+    q = 0.90                       76.9 / 23.0 / 0.1        60.0 / 39.7 / 0.3        65.7 / 34.3 / 0.0        75.7 / 23.9 / 0.4        69.6 / 30.2 / 0.2
+    q = 0.95                       67.5 / 32.5 / 0.0        45.8 / 54.2 / 0.0        55.8 / 44.2 / 0.0        68.0 / 31.9 / 0.1        59.3 / 40.7 / 0.0
+    q = 0.99                       50.2 / 49.8 / 0.0        26.9 / 73.1 / 0.0        35.2 / 64.8 / 0.0        55.2 / 44.8 / 0.0        41.9 / 58.1 / 0.0
+  present labels                         CH4 (n=359)             H2O (n=364)             CO2 (n=386)             NH3 (n=372)            all (n=1481)
+    q = 0.70                       80.5 / 13.9 / 5.6        65.1 / 27.7 / 7.1        73.6 / 22.8 / 3.6        78.0 / 16.4 / 5.6        74.3 / 20.3 / 5.5
+    q = 0.80                       73.8 / 23.4 / 2.8        58.0 / 39.3 / 2.7        64.5 / 33.9 / 1.6        70.2 / 27.2 / 2.7        66.6 / 31.0 / 2.4
+    q = 0.84                       71.0 / 27.9 / 1.1        54.4 / 43.4 / 2.2        59.3 / 39.1 / 1.6        68.0 / 29.8 / 2.2        63.1 / 35.1 / 1.8
+    q = 0.90                       67.7 / 32.0 / 0.3        47.8 / 51.4 / 0.8        49.5 / 50.5 / 0.0        60.8 / 38.2 / 1.1        56.3 / 43.1 / 0.5
+    q = 0.95                       62.4 / 37.6 / 0.0        42.9 / 57.1 / 0.0        41.7 / 58.3 / 0.0        54.3 / 45.4 / 0.3        50.2 / 49.8 / 0.1
+    q = 0.99                       52.4 / 47.6 / 0.0        31.3 / 68.7 / 0.0        26.9 / 73.1 / 0.0        47.0 / 53.0 / 0.0        39.2 / 60.8 / 0.0
+  absent labels                          CH4 (n=596)             H2O (n=591)             CO2 (n=569)             NH3 (n=583)            all (n=2339)
+    q = 0.70                       93.5 /  6.2 / 0.3        93.2 /  6.3 / 0.5        90.0 /  9.7 / 0.4        94.0 /  5.7 / 0.3        92.7 /  6.9 / 0.4
+    q = 0.80                       90.8 /  9.2 / 0.0        87.3 / 12.5 / 0.2        85.2 / 14.8 / 0.0        90.7 /  9.3 / 0.0        88.5 / 11.4 / 0.0
+    q = 0.84                       89.8 / 10.2 / 0.0        82.9 / 17.1 / 0.0        82.4 / 17.6 / 0.0        88.5 / 11.5 / 0.0        85.9 / 14.1 / 0.0
+    q = 0.90                       82.4 / 17.6 / 0.0        67.5 / 32.5 / 0.0        76.6 / 23.4 / 0.0        85.2 / 14.8 / 0.0        77.9 / 22.1 / 0.0
+    q = 0.95                       70.6 / 29.4 / 0.0        47.5 / 52.5 / 0.0        65.4 / 34.6 / 0.0        76.7 / 23.3 / 0.0        65.0 / 35.0 / 0.0
+    q = 0.99                       48.8 / 51.2 / 0.0        24.2 / 75.8 / 0.0        40.8 / 59.2 / 0.0        60.4 / 39.6 / 0.0        43.5 / 56.5 / 0.0
+
+-- pop1_nf_sub200: POP-I, POP-III prior, noise-free, restricted to the random 200-planet subsample (derived from the 955)
+  all labels                             CH4 (n=200)             H2O (n=200)             CO2 (n=200)             NH3 (n=200)             all (n=800)
+    q = 0.70                       92.0 /  7.5 / 0.5        80.5 / 16.0 / 3.5        86.5 / 11.5 / 2.0        88.0 / 10.5 / 1.5        86.8 / 11.4 / 1.9
+    q = 0.80                       88.5 / 11.0 / 0.5        73.0 / 25.0 / 2.0        80.5 / 18.5 / 1.0        81.5 / 18.0 / 0.5        80.9 / 18.1 / 1.0
+    q = 0.84                       85.0 / 14.5 / 0.5        70.0 / 28.5 / 1.5        75.0 / 24.0 / 1.0        79.0 / 20.5 / 0.5        77.2 / 21.9 / 0.9
+    q = 0.90                       78.0 / 22.0 / 0.0        57.0 / 42.5 / 0.5        65.5 / 34.5 / 0.0        73.0 / 27.0 / 0.0        68.4 / 31.5 / 0.1
+    q = 0.95                       70.5 / 29.5 / 0.0        44.0 / 56.0 / 0.0        55.0 / 45.0 / 0.0        66.5 / 33.5 / 0.0        59.0 / 41.0 / 0.0
+    q = 0.99                       52.0 / 48.0 / 0.0        24.5 / 75.5 / 0.0        35.5 / 64.5 / 0.0        54.5 / 45.5 / 0.0        41.6 / 58.4 / 0.0
+  present labels                          CH4 (n=74)              H2O (n=80)              CO2 (n=74)              NH3 (n=81)             all (n=309)
+    q = 0.70                       86.5 / 12.2 / 1.4        63.7 / 30.0 / 6.2        75.7 / 18.9 / 5.4        84.0 / 13.6 / 2.5        77.3 / 18.8 / 3.9
+    q = 0.80                       83.8 / 14.9 / 1.4        52.5 / 43.8 / 3.8        67.6 / 29.7 / 2.7        74.1 / 24.7 / 1.2        69.3 / 28.5 / 2.3
+    q = 0.84                       77.0 / 21.6 / 1.4        51.2 / 45.0 / 3.8        60.8 / 36.5 / 2.7        70.4 / 28.4 / 1.2        64.7 / 33.0 / 2.3
+    q = 0.90                       74.3 / 25.7 / 0.0        45.0 / 53.8 / 1.2        45.9 / 54.1 / 0.0        60.5 / 39.5 / 0.0        56.3 / 43.4 / 0.3
+    q = 0.95                       67.6 / 32.4 / 0.0        42.5 / 57.5 / 0.0        37.8 / 62.2 / 0.0        55.6 / 44.4 / 0.0        50.8 / 49.2 / 0.0
+    q = 0.99                       52.7 / 47.3 / 0.0        30.0 / 70.0 / 0.0        25.7 / 74.3 / 0.0        51.9 / 48.1 / 0.0        40.1 / 59.9 / 0.0
+  absent labels                          CH4 (n=126)             H2O (n=120)             CO2 (n=126)             NH3 (n=119)             all (n=491)
+    q = 0.70                       95.2 /  4.8 / 0.0        91.7 /  6.7 / 1.7        92.9 /  7.1 / 0.0        90.8 /  8.4 / 0.8        92.7 /  6.7 / 0.6
+    q = 0.80                       91.3 /  8.7 / 0.0        86.7 / 12.5 / 0.8        88.1 / 11.9 / 0.0        86.6 / 13.4 / 0.0        88.2 / 11.6 / 0.2
+    q = 0.84                       89.7 / 10.3 / 0.0        82.5 / 17.5 / 0.0        83.3 / 16.7 / 0.0        84.9 / 15.1 / 0.0        85.1 / 14.9 / 0.0
+    q = 0.90                       80.2 / 19.8 / 0.0        65.0 / 35.0 / 0.0        77.0 / 23.0 / 0.0        81.5 / 18.5 / 0.0        76.0 / 24.0 / 0.0
+    q = 0.95                       72.2 / 27.8 / 0.0        45.0 / 55.0 / 0.0        65.1 / 34.9 / 0.0        73.9 / 26.1 / 0.0        64.2 / 35.8 / 0.0
+    q = 0.99                       51.6 / 48.4 / 0.0        20.8 / 79.2 / 0.0        41.3 / 58.7 / 0.0        56.3 / 43.7 / 0.0        42.6 / 57.4 / 0.0
+
+-- pop1_noisy: POP-I, POP-III prior, the classifier's noisy realisation (200)
+  all labels                             CH4 (n=200)             H2O (n=200)             CO2 (n=200)             NH3 (n=200)             all (n=800)
+    q = 0.70                       86.5 / 10.5 / 3.0        75.5 / 12.0 /12.5        83.0 / 11.0 / 6.0        85.0 / 11.0 / 4.0        82.5 / 11.1 / 6.4
+    q = 0.80                       82.0 / 16.0 / 2.0        69.0 / 23.0 / 8.0        75.5 / 20.0 / 4.5        79.0 / 18.0 / 3.0        76.4 / 19.2 / 4.4
+    q = 0.84                       78.5 / 19.5 / 2.0        65.0 / 29.0 / 6.0        71.5 / 25.0 / 3.5        76.0 / 21.5 / 2.5        72.8 / 23.8 / 3.5
+    q = 0.90                       72.5 / 26.0 / 1.5        59.5 / 38.5 / 2.0        64.0 / 33.5 / 2.5        72.5 / 26.0 / 1.5        67.1 / 31.0 / 1.9
+    q = 0.95                       65.0 / 34.0 / 1.0        48.5 / 50.5 / 1.0        55.5 / 43.0 / 1.5        65.5 / 34.0 / 0.5        58.6 / 40.4 / 1.0
+    q = 0.99                       49.5 / 50.0 / 0.5        32.5 / 67.5 / 0.0        39.5 / 60.5 / 0.0        53.5 / 46.0 / 0.5        43.8 / 56.0 / 0.2
+  present labels                          CH4 (n=74)              H2O (n=80)              CO2 (n=74)              NH3 (n=81)             all (n=309)
+    q = 0.70                       82.4 / 13.5 / 4.1        58.8 / 20.0 /21.2        71.6 / 14.9 /13.5        80.2 / 11.1 / 8.6        73.1 / 14.9 /12.0
+    q = 0.80                       77.0 / 18.9 / 4.1        53.8 / 32.5 /13.8        63.5 / 27.0 / 9.5        70.4 / 23.5 / 6.2        66.0 / 25.6 / 8.4
+    q = 0.84                       75.7 / 20.3 / 4.1        51.2 / 37.5 /11.2        56.8 / 35.1 / 8.1        65.4 / 29.6 / 4.9        62.1 / 30.7 / 7.1
+    q = 0.90                       71.6 / 25.7 / 2.7        47.5 / 48.8 / 3.8        43.2 / 50.0 / 6.8        60.5 / 35.8 / 3.7        55.7 / 40.1 / 4.2
+    q = 0.95                       63.5 / 35.1 / 1.4        41.2 / 57.5 / 1.2        36.5 / 59.5 / 4.1        58.0 / 40.7 / 1.2        49.8 / 48.2 / 1.9
+    q = 0.99                       45.9 / 52.7 / 1.4        32.5 / 67.5 / 0.0        25.7 / 74.3 / 0.0        46.9 / 51.9 / 1.2        37.9 / 61.5 / 0.6
+  absent labels                          CH4 (n=126)             H2O (n=120)             CO2 (n=126)             NH3 (n=119)             all (n=491)
+    q = 0.70                       88.9 /  8.7 / 2.4        86.7 /  6.7 / 6.7        89.7 /  8.7 / 1.6        88.2 / 10.9 / 0.8        88.4 /  8.8 / 2.9
+    q = 0.80                       84.9 / 14.3 / 0.8        79.2 / 16.7 / 4.2        82.5 / 15.9 / 1.6        84.9 / 14.3 / 0.8        82.9 / 15.3 / 1.8
+    q = 0.84                       80.2 / 19.0 / 0.8        74.2 / 23.3 / 2.5        80.2 / 19.0 / 0.8        83.2 / 16.0 / 0.8        79.4 / 19.3 / 1.2
+    q = 0.90                       73.0 / 26.2 / 0.8        67.5 / 31.7 / 0.8        76.2 / 23.8 / 0.0        80.7 / 19.3 / 0.0        74.3 / 25.3 / 0.4
+    q = 0.95                       65.9 / 33.3 / 0.8        53.3 / 45.8 / 0.8        66.7 / 33.3 / 0.0        70.6 / 29.4 / 0.0        64.2 / 35.4 / 0.4
+    q = 0.99                       51.6 / 48.4 / 0.0        32.5 / 67.5 / 0.0        47.6 / 52.4 / 0.0        58.0 / 42.0 / 0.0        47.5 / 52.5 / 0.0
+
+-- pop1_popprior: POP-I, POP-I's own prior 1e-7..1e-2, noise-free (200)
+  all labels                             CH4 (n=200)             H2O (n=200)             CO2 (n=200)             NH3 (n=200)             all (n=800)
+    q = 0.70                       90.0 /  9.5 / 0.5        81.0 / 16.5 / 2.5        86.5 / 12.0 / 1.5        86.5 / 12.5 / 1.0        86.0 / 12.6 / 1.4
+    q = 0.80                       85.0 / 14.5 / 0.5        69.0 / 29.5 / 1.5        77.5 / 22.0 / 0.5        81.0 / 19.0 / 0.0        78.1 / 21.2 / 0.6
+    q = 0.84                       81.5 / 18.5 / 0.0        62.5 / 36.5 / 1.0        72.5 / 27.5 / 0.0        78.5 / 21.5 / 0.0        73.8 / 26.0 / 0.2
+    q = 0.90                       76.0 / 24.0 / 0.0        47.5 / 52.5 / 0.0        63.0 / 37.0 / 0.0        69.5 / 30.5 / 0.0        64.0 / 36.0 / 0.0
+    q = 0.95                       66.5 / 33.5 / 0.0        37.5 / 62.5 / 0.0        49.0 / 51.0 / 0.0        63.5 / 36.5 / 0.0        54.1 / 45.9 / 0.0
+    q = 0.99                       48.0 / 52.0 / 0.0        23.5 / 76.5 / 0.0        32.0 / 68.0 / 0.0        51.5 / 48.5 / 0.0        38.8 / 61.3 / 0.0
+  present labels                          CH4 (n=74)              H2O (n=80)              CO2 (n=74)              NH3 (n=81)             all (n=309)
+    q = 0.70                       86.5 / 12.2 / 1.4        68.8 / 27.5 / 3.8        77.0 / 18.9 / 4.1        84.0 / 14.8 / 1.2        79.0 / 18.4 / 2.6
+    q = 0.80                       81.1 / 17.6 / 1.4        56.2 / 41.2 / 2.5        67.6 / 31.1 / 1.4        75.3 / 24.7 / 0.0        69.9 / 28.8 / 1.3
+    q = 0.84                       78.4 / 21.6 / 0.0        53.8 / 45.0 / 1.2        58.1 / 41.9 / 0.0        71.6 / 28.4 / 0.0        65.4 / 34.3 / 0.3
+    q = 0.90                       77.0 / 23.0 / 0.0        47.5 / 52.5 / 0.0        48.6 / 51.4 / 0.0        63.0 / 37.0 / 0.0        58.9 / 41.1 / 0.0
+    q = 0.95                       70.3 / 29.7 / 0.0        43.8 / 56.2 / 0.0        37.8 / 62.2 / 0.0        58.0 / 42.0 / 0.0        52.4 / 47.6 / 0.0
+    q = 0.99                       60.8 / 39.2 / 0.0        32.5 / 67.5 / 0.0        24.3 / 75.7 / 0.0        51.9 / 48.1 / 0.0        42.4 / 57.6 / 0.0
+  absent labels                          CH4 (n=126)             H2O (n=120)             CO2 (n=126)             NH3 (n=119)             all (n=491)
+    q = 0.70                       92.1 /  7.9 / 0.0        89.2 /  9.2 / 1.7        92.1 /  7.9 / 0.0        88.2 / 10.9 / 0.8        90.4 /  9.0 / 0.6
+    q = 0.80                       87.3 / 12.7 / 0.0        77.5 / 21.7 / 0.8        83.3 / 16.7 / 0.0        84.9 / 15.1 / 0.0        83.3 / 16.5 / 0.2
+    q = 0.84                       83.3 / 16.7 / 0.0        68.3 / 30.8 / 0.8        81.0 / 19.0 / 0.0        83.2 / 16.8 / 0.0        79.0 / 20.8 / 0.2
+    q = 0.90                       75.4 / 24.6 / 0.0        47.5 / 52.5 / 0.0        71.4 / 28.6 / 0.0        73.9 / 26.1 / 0.0        67.2 / 32.8 / 0.0
+    q = 0.95                       64.3 / 35.7 / 0.0        33.3 / 66.7 / 0.0        55.6 / 44.4 / 0.0        67.2 / 32.8 / 0.0        55.2 / 44.8 / 0.0
+    q = 0.99                       40.5 / 59.5 / 0.0        17.5 / 82.5 / 0.0        36.5 / 63.5 / 0.0        51.3 / 48.7 / 0.0        36.5 / 63.5 / 0.0
+
+-- pop1_noisy_popprior: POP-I, POP-I's own prior, noisy realisation (200)
+  all labels                             CH4 (n=200)             H2O (n=200)             CO2 (n=200)             NH3 (n=200)             all (n=800)
+    q = 0.70                       86.0 / 10.5 / 3.5        74.5 / 15.5 /10.0        82.0 / 12.5 / 5.5        84.0 / 12.0 / 4.0        81.6 / 12.6 / 5.8
+    q = 0.80                       80.0 / 18.0 / 2.0        67.5 / 25.5 / 7.0        75.5 / 21.0 / 3.5        77.0 / 21.0 / 2.0        75.0 / 21.4 / 3.6
+    q = 0.84                       75.5 / 22.5 / 2.0        62.5 / 33.0 / 4.5        70.0 / 27.0 / 3.0        75.5 / 22.5 / 2.0        70.9 / 26.2 / 2.9
+    q = 0.90                       69.5 / 29.5 / 1.0        51.0 / 46.5 / 2.5        61.0 / 36.5 / 2.5        70.0 / 28.5 / 1.5        62.9 / 35.2 / 1.9
+    q = 0.95                       62.5 / 36.5 / 1.0        40.5 / 59.0 / 0.5        52.0 / 46.5 / 1.5        63.0 / 36.5 / 0.5        54.5 / 44.6 / 0.9
+    q = 0.99                       48.0 / 51.5 / 0.5        27.5 / 72.5 / 0.0        35.5 / 64.5 / 0.0        53.0 / 47.0 / 0.0        41.0 / 58.9 / 0.1
+  present labels                          CH4 (n=74)              H2O (n=80)              CO2 (n=74)              NH3 (n=81)             all (n=309)
+    q = 0.70                       85.1 /  9.5 / 5.4        62.5 / 23.8 /13.8        73.0 / 16.2 /10.8        81.5 / 11.1 / 7.4        75.4 / 15.2 / 9.4
+    q = 0.80                       81.1 / 14.9 / 4.1        56.2 / 35.0 / 8.8        66.2 / 25.7 / 8.1        71.6 / 24.7 / 3.7        68.6 / 25.2 / 6.1
+    q = 0.84                       77.0 / 18.9 / 4.1        53.8 / 42.5 / 3.8        56.8 / 35.1 / 8.1        70.4 / 25.9 / 3.7        64.4 / 30.7 / 4.9
+    q = 0.90                       73.0 / 25.7 / 1.4        48.8 / 48.8 / 2.5        47.3 / 45.9 / 6.8        63.0 / 34.6 / 2.5        57.9 / 38.8 / 3.2
+    q = 0.95                       66.2 / 32.4 / 1.4        41.2 / 58.8 / 0.0        36.5 / 59.5 / 4.1        58.0 / 40.7 / 1.2        50.5 / 47.9 / 1.6
+    q = 0.99                       52.7 / 45.9 / 1.4        33.8 / 66.2 / 0.0        23.0 / 77.0 / 0.0        50.6 / 49.4 / 0.0        40.1 / 59.5 / 0.3
+  absent labels                          CH4 (n=126)             H2O (n=120)             CO2 (n=126)             NH3 (n=119)             all (n=491)
+    q = 0.70                       86.5 / 11.1 / 2.4        82.5 / 10.0 / 7.5        87.3 / 10.3 / 2.4        85.7 / 12.6 / 1.7        85.5 / 11.0 / 3.5
+    q = 0.80                       79.4 / 19.8 / 0.8        75.0 / 19.2 / 5.8        81.0 / 18.3 / 0.8        80.7 / 18.5 / 0.8        79.0 / 18.9 / 2.0
+    q = 0.84                       74.6 / 24.6 / 0.8        68.3 / 26.7 / 5.0        77.8 / 22.2 / 0.0        79.0 / 20.2 / 0.8        74.9 / 23.4 / 1.6
+    q = 0.90                       67.5 / 31.7 / 0.8        52.5 / 45.0 / 2.5        69.0 / 31.0 / 0.0        74.8 / 24.4 / 0.8        66.0 / 33.0 / 1.0
+    q = 0.95                       60.3 / 38.9 / 0.8        40.0 / 59.2 / 0.8        61.1 / 38.9 / 0.0        66.4 / 33.6 / 0.0        57.0 / 42.6 / 0.4
+    q = 0.99                       45.2 / 54.8 / 0.0        23.3 / 76.7 / 0.0        42.9 / 57.1 / 0.0        54.6 / 45.4 / 0.0        41.5 / 58.5 / 0.0
+
+-- mcs: Mission Candidate Sample, equilibrium chemistry, clear, POP-III prior, noise-free (200)
+  all labels                             CH4 (n=200)             H2O (n=200)             CO2 (n=200)             NH3 (n=200)             all (n=800)
+    q = 0.70                       91.5 /  7.0 / 1.5        89.5 /  7.5 / 3.0        98.5 /  1.5 / 0.0        98.5 /  1.5 / 0.0        94.5 /  4.4 / 1.1
+    q = 0.80                       89.5 / 10.5 / 0.0        85.5 / 14.0 / 0.5        96.5 /  3.5 / 0.0        97.0 /  3.0 / 0.0        92.1 /  7.8 / 0.1
+    q = 0.84                       87.5 / 12.5 / 0.0        84.5 / 15.0 / 0.5        95.0 /  5.0 / 0.0        96.5 /  3.5 / 0.0        90.9 /  9.0 / 0.1
+    q = 0.90                       85.0 / 15.0 / 0.0        81.5 / 18.5 / 0.0        92.0 /  8.0 / 0.0        96.0 /  4.0 / 0.0        88.6 / 11.4 / 0.0
+    q = 0.95                       81.0 / 19.0 / 0.0        76.5 / 23.5 / 0.0        86.0 / 14.0 / 0.0        93.0 /  7.0 / 0.0        84.1 / 15.9 / 0.0
+    q = 0.99                       72.0 / 28.0 / 0.0        68.5 / 31.5 / 0.0        77.0 / 23.0 / 0.0        84.5 / 15.5 / 0.0        75.5 / 24.5 / 0.0
+  present labels                          CH4 (n=88)             H2O (n=101)               CO2 (n=2)               NH3 (n=4)             all (n=195)
+    q = 0.70                      100.0 /  0.0 / 0.0        96.0 /  4.0 / 0.0         0.0 /100.0 / 0.0        75.0 / 25.0 / 0.0        96.4 /  3.6 / 0.0
+    q = 0.80                       96.6 /  3.4 / 0.0        90.1 /  9.9 / 0.0         0.0 /100.0 / 0.0        50.0 / 50.0 / 0.0        91.3 /  8.7 / 0.0
+    q = 0.84                       94.3 /  5.7 / 0.0        88.1 / 11.9 / 0.0         0.0 /100.0 / 0.0        25.0 / 75.0 / 0.0        88.7 / 11.3 / 0.0
+    q = 0.90                       92.0 /  8.0 / 0.0        83.2 / 16.8 / 0.0         0.0 /100.0 / 0.0        25.0 / 75.0 / 0.0        85.1 / 14.9 / 0.0
+    q = 0.95                       86.4 / 13.6 / 0.0        75.2 / 24.8 / 0.0         0.0 /100.0 / 0.0        25.0 / 75.0 / 0.0        78.5 / 21.5 / 0.0
+    q = 0.99                       76.1 / 23.9 / 0.0        61.4 / 38.6 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        66.2 / 33.8 / 0.0
+  absent labels                          CH4 (n=112)              H2O (n=99)             CO2 (n=198)             NH3 (n=196)             all (n=605)
+    q = 0.70                       84.8 / 12.5 / 2.7        82.8 / 11.1 / 6.1        99.5 /  0.5 / 0.0        99.0 /  1.0 / 0.0        93.9 /  4.6 / 1.5
+    q = 0.80                       83.9 / 16.1 / 0.0        80.8 / 18.2 / 1.0        97.5 /  2.5 / 0.0        98.0 /  2.0 / 0.0        92.4 /  7.4 / 0.2
+    q = 0.84                       82.1 / 17.9 / 0.0        80.8 / 18.2 / 1.0        96.0 /  4.0 / 0.0        98.0 /  2.0 / 0.0        91.6 /  8.3 / 0.2
+    q = 0.90                       79.5 / 20.5 / 0.0        79.8 / 20.2 / 0.0        92.9 /  7.1 / 0.0        97.4 /  2.6 / 0.0        89.8 / 10.2 / 0.0
+    q = 0.95                       76.8 / 23.2 / 0.0        77.8 / 22.2 / 0.0        86.9 / 13.1 / 0.0        94.4 /  5.6 / 0.0        86.0 / 14.0 / 0.0
+    q = 0.99                       68.8 / 31.2 / 0.0        75.8 / 24.2 / 0.0        77.8 / 22.2 / 0.0        86.2 / 13.8 / 0.0        78.5 / 21.5 / 0.0
+
+-- pop1_nf_mcs197: POP-I, POP-III prior, noise-free, restricted to the planets shared with the MCS set (derived from the 955)
+  all labels                             CH4 (n=197)             H2O (n=197)             CO2 (n=197)             NH3 (n=197)             all (n=788)
+    q = 0.70                       87.8 /  9.1 / 3.0        82.7 / 14.2 / 3.0        78.2 / 19.3 / 2.5        87.3 /  9.6 / 3.0        84.0 / 13.1 / 2.9
+    q = 0.80                       83.2 / 15.7 / 1.0        76.1 / 23.9 / 0.0        71.6 / 27.4 / 1.0        83.2 / 15.2 / 1.5        78.6 / 20.6 / 0.9
+    q = 0.84                       81.7 / 17.8 / 0.5        70.6 / 29.4 / 0.0        69.5 / 29.4 / 1.0        82.7 / 15.7 / 1.5        76.1 / 23.1 / 0.8
+    q = 0.90                       77.7 / 22.3 / 0.0        56.9 / 43.1 / 0.0        63.5 / 36.5 / 0.0        80.2 / 19.3 / 0.5        69.5 / 30.3 / 0.1
+    q = 0.95                       68.0 / 32.0 / 0.0        42.6 / 57.4 / 0.0        52.3 / 47.7 / 0.0        69.5 / 29.9 / 0.5        58.1 / 41.8 / 0.1
+    q = 0.99                       48.7 / 51.3 / 0.0        23.4 / 76.6 / 0.0        32.0 / 68.0 / 0.0        56.9 / 43.1 / 0.0        40.2 / 59.8 / 0.0
+  present labels                          CH4 (n=71)              H2O (n=75)              CO2 (n=84)              NH3 (n=86)             all (n=316)
+    q = 0.70                       80.3 / 12.7 / 7.0        62.7 / 30.7 / 6.7        65.5 / 28.6 / 6.0        81.4 / 12.8 / 5.8        72.5 / 21.2 / 6.3
+    q = 0.80                       73.2 / 23.9 / 2.8        58.7 / 41.3 / 0.0        58.3 / 39.3 / 2.4        75.6 / 20.9 / 3.5        66.5 / 31.3 / 2.2
+    q = 0.84                       70.4 / 28.2 / 1.4        52.0 / 48.0 / 0.0        53.6 / 44.0 / 2.4        75.6 / 20.9 / 3.5        63.0 / 35.1 / 1.9
+    q = 0.90                       67.6 / 32.4 / 0.0        49.3 / 50.7 / 0.0        47.6 / 52.4 / 0.0        70.9 / 27.9 / 1.2        58.9 / 40.8 / 0.3
+    q = 0.95                       66.2 / 33.8 / 0.0        42.7 / 57.3 / 0.0        35.7 / 64.3 / 0.0        64.0 / 34.9 / 1.2        51.9 / 47.8 / 0.3
+    q = 0.99                       57.7 / 42.3 / 0.0        32.0 / 68.0 / 0.0        23.8 / 76.2 / 0.0        57.0 / 43.0 / 0.0        42.4 / 57.6 / 0.0
+  absent labels                          CH4 (n=126)             H2O (n=122)             CO2 (n=113)             NH3 (n=111)             all (n=472)
+    q = 0.70                       92.1 /  7.1 / 0.8        95.1 /  4.1 / 0.8        87.6 / 12.4 / 0.0        91.9 /  7.2 / 0.9        91.7 /  7.6 / 0.6
+    q = 0.80                       88.9 / 11.1 / 0.0        86.9 / 13.1 / 0.0        81.4 / 18.6 / 0.0        89.2 / 10.8 / 0.0        86.7 / 13.3 / 0.0
+    q = 0.84                       88.1 / 11.9 / 0.0        82.0 / 18.0 / 0.0        81.4 / 18.6 / 0.0        88.3 / 11.7 / 0.0        85.0 / 15.0 / 0.0
+    q = 0.90                       83.3 / 16.7 / 0.0        61.5 / 38.5 / 0.0        75.2 / 24.8 / 0.0        87.4 / 12.6 / 0.0        76.7 / 23.3 / 0.0
+    q = 0.95                       69.0 / 31.0 / 0.0        42.6 / 57.4 / 0.0        64.6 / 35.4 / 0.0        73.9 / 26.1 / 0.0        62.3 / 37.7 / 0.0
+    q = 0.99                       43.7 / 56.3 / 0.0        18.0 / 82.0 / 0.0        38.1 / 61.9 / 0.0        56.8 / 43.2 / 0.0        38.8 / 61.2 / 0.0
+
+-- pop1_freeradius: POP-I, POP-III prior, noise-free, planetary radius free within +-10 % (200)
+  all labels                             CH4 (n=200)             H2O (n=200)             CO2 (n=200)             NH3 (n=200)             all (n=800)
+    q = 0.70                       92.0 /  7.5 / 0.5        81.0 / 15.0 / 4.0        86.0 / 12.0 / 2.0        87.0 / 10.0 / 3.0        86.5 / 11.1 / 2.4
+    q = 0.80                       87.5 / 12.0 / 0.5        73.0 / 25.5 / 1.5        80.0 / 19.5 / 0.5        82.0 / 17.5 / 0.5        80.6 / 18.6 / 0.8
+    q = 0.84                       85.5 / 14.0 / 0.5        70.0 / 28.5 / 1.5        73.5 / 26.5 / 0.0        79.5 / 20.0 / 0.5        77.1 / 22.2 / 0.6
+    q = 0.90                       80.0 / 20.0 / 0.0        60.5 / 39.0 / 0.5        66.0 / 34.0 / 0.0        73.0 / 27.0 / 0.0        69.9 / 30.0 / 0.1
+    q = 0.95                       71.5 / 28.5 / 0.0        43.0 / 56.5 / 0.5        54.0 / 46.0 / 0.0        68.5 / 31.5 / 0.0        59.2 / 40.6 / 0.1
+    q = 0.99                       50.5 / 49.5 / 0.0        26.5 / 73.5 / 0.0        35.0 / 65.0 / 0.0        54.5 / 45.5 / 0.0        41.6 / 58.4 / 0.0
+  present labels                          CH4 (n=74)              H2O (n=80)              CO2 (n=74)              NH3 (n=81)             all (n=309)
+    q = 0.70                       89.2 /  9.5 / 1.4        63.7 / 27.5 / 8.8        74.3 / 20.3 / 5.4        84.0 / 11.1 / 4.9        77.7 / 17.2 / 5.2
+    q = 0.80                       82.4 / 16.2 / 1.4        53.8 / 42.5 / 3.8        67.6 / 31.1 / 1.4        76.5 / 22.2 / 1.2        69.9 / 28.2 / 1.9
+    q = 0.84                       81.1 / 17.6 / 1.4        51.2 / 45.0 / 3.8        59.5 / 40.5 / 0.0        71.6 / 27.2 / 1.2        65.7 / 32.7 / 1.6
+    q = 0.90                       77.0 / 23.0 / 0.0        47.5 / 51.2 / 1.2        48.6 / 51.4 / 0.0        61.7 / 38.3 / 0.0        58.6 / 41.1 / 0.3
+    q = 0.95                       70.3 / 29.7 / 0.0        42.5 / 56.2 / 1.2        39.2 / 60.8 / 0.0        58.0 / 42.0 / 0.0        52.4 / 47.2 / 0.3
+    q = 0.99                       54.1 / 45.9 / 0.0        32.5 / 67.5 / 0.0        27.0 / 73.0 / 0.0        49.4 / 50.6 / 0.0        40.8 / 59.2 / 0.0
+  absent labels                          CH4 (n=126)             H2O (n=120)             CO2 (n=126)             NH3 (n=119)             all (n=491)
+    q = 0.70                       93.7 /  6.3 / 0.0        92.5 /  6.7 / 0.8        92.9 /  7.1 / 0.0        89.1 /  9.2 / 1.7        92.1 /  7.3 / 0.6
+    q = 0.80                       90.5 /  9.5 / 0.0        85.8 / 14.2 / 0.0        87.3 / 12.7 / 0.0        85.7 / 14.3 / 0.0        87.4 / 12.6 / 0.0
+    q = 0.84                       88.1 / 11.9 / 0.0        82.5 / 17.5 / 0.0        81.7 / 18.3 / 0.0        84.9 / 15.1 / 0.0        84.3 / 15.7 / 0.0
+    q = 0.90                       81.7 / 18.3 / 0.0        69.2 / 30.8 / 0.0        76.2 / 23.8 / 0.0        80.7 / 19.3 / 0.0        77.0 / 23.0 / 0.0
+    q = 0.95                       72.2 / 27.8 / 0.0        43.3 / 56.7 / 0.0        62.7 / 37.3 / 0.0        75.6 / 24.4 / 0.0        63.5 / 36.5 / 0.0
+    q = 0.99                       48.4 / 51.6 / 0.0        22.5 / 77.5 / 0.0        39.7 / 60.3 / 0.0        58.0 / 42.0 / 0.0        42.2 / 57.8 / 0.0
+
+-- haze_clear: POP-I with the column-filling haze 3e7 m^-3, clear-model retrieval (misspecified), noise-free (completed runs of 954)
+  all labels                             CH4 (n=936)             H2O (n=936)             CO2 (n=936)             NH3 (n=936)            all (n=3744)
+    q = 0.70                       62.5 /  0.0 /37.5        61.5 /  0.0 /38.5        59.3 /  0.0 /40.7        60.3 /  0.0 /39.7        60.9 /  0.0 /39.1
+    q = 0.80                       62.5 /  0.0 /37.5        61.5 /  0.0 /38.5        59.3 /  0.0 /40.7        60.3 /  0.0 /39.7        60.9 /  0.0 /39.1
+    q = 0.84                       62.5 /  0.0 /37.5        61.5 /  0.0 /38.5        59.3 /  0.0 /40.7        60.3 /  0.0 /39.7        60.9 /  0.0 /39.1
+    q = 0.90                       62.5 /  0.0 /37.5        61.5 /  0.0 /38.5        59.3 /  0.0 /40.7        60.3 /  0.0 /39.7        60.9 /  0.0 /39.1
+    q = 0.95                       62.5 /  0.0 /37.5        61.5 /  0.0 /38.5        59.3 /  0.0 /40.7        60.3 /  0.0 /39.7        60.9 /  0.0 /39.1
+    q = 0.99                       62.4 /  0.2 /37.4        61.5 /  0.0 /38.5        59.3 /  0.0 /40.7        60.3 /  0.0 /39.7        60.9 /  0.1 /39.1
+  present labels                         CH4 (n=353)             H2O (n=358)             CO2 (n=382)             NH3 (n=369)            all (n=1462)
+    q = 0.70                        0.6 /  0.0 /99.4         0.6 /  0.0 /99.4         0.3 /  0.0 /99.7         0.3 /  0.0 /99.7         0.4 /  0.0 /99.6
+    q = 0.80                        0.6 /  0.0 /99.4         0.6 /  0.0 /99.4         0.3 /  0.0 /99.7         0.3 /  0.0 /99.7         0.4 /  0.0 /99.6
+    q = 0.84                        0.6 /  0.0 /99.4         0.6 /  0.0 /99.4         0.3 /  0.0 /99.7         0.3 /  0.0 /99.7         0.4 /  0.0 /99.6
+    q = 0.90                        0.6 /  0.0 /99.4         0.6 /  0.0 /99.4         0.3 /  0.0 /99.7         0.3 /  0.0 /99.7         0.4 /  0.0 /99.6
+    q = 0.95                        0.6 /  0.0 /99.4         0.6 /  0.0 /99.4         0.3 /  0.0 /99.7         0.3 /  0.0 /99.7         0.4 /  0.0 /99.6
+    q = 0.99                        0.3 /  0.6 /99.2         0.6 /  0.0 /99.4         0.3 /  0.0 /99.7         0.3 /  0.0 /99.7         0.3 /  0.1 /99.5
+  absent labels                          CH4 (n=583)             H2O (n=578)             CO2 (n=554)             NH3 (n=567)            all (n=2282)
+    q = 0.70                      100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7       100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7        99.6 /  0.0 / 0.4
+    q = 0.80                      100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7       100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7        99.6 /  0.0 / 0.4
+    q = 0.84                      100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7       100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7        99.6 /  0.0 / 0.4
+    q = 0.90                      100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7       100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7        99.6 /  0.0 / 0.4
+    q = 0.95                      100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7       100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7        99.6 /  0.0 / 0.4
+    q = 0.99                      100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7       100.0 /  0.0 / 0.0        99.3 /  0.0 / 0.7        99.6 /  0.0 / 0.4
+
+-- haze_freehaze: POP-I with the haze, free-haze retrieval (density one free parameter), noise-free (954)
+  all labels                             CH4 (n=954)             H2O (n=954)             CO2 (n=954)             NH3 (n=954)            all (n=3816)
+    q = 0.70                       87.3 /  9.2 / 3.5        77.9 / 16.4 / 5.8        87.4 / 10.8 / 1.8        83.4 / 12.9 / 3.7        84.0 / 12.3 / 3.7
+    q = 0.80                       83.5 / 15.1 / 1.4        69.6 / 27.7 / 2.7        81.8 / 17.7 / 0.5        77.3 / 20.8 / 2.0        78.0 / 20.3 / 1.7
+    q = 0.84                       80.8 / 18.3 / 0.8        64.7 / 33.8 / 1.6        78.7 / 21.1 / 0.2        74.9 / 23.5 / 1.6        74.8 / 24.2 / 1.0
+    q = 0.90                       73.7 / 26.1 / 0.2        49.9 / 49.8 / 0.3        72.5 / 27.5 / 0.0        69.5 / 29.8 / 0.7        66.4 / 33.3 / 0.3
+    q = 0.95                       63.5 / 36.5 / 0.0        33.6 / 66.0 / 0.3        62.8 / 37.2 / 0.0        60.9 / 39.0 / 0.1        55.2 / 44.7 / 0.1
+    q = 0.99                       43.9 / 56.1 / 0.0        18.2 / 81.4 / 0.3        46.0 / 54.0 / 0.0        41.4 / 58.6 / 0.0        37.4 / 62.5 / 0.1
+  present labels                         CH4 (n=359)             H2O (n=364)             CO2 (n=386)             NH3 (n=372)            all (n=1481)
+    q = 0.70                       73.5 / 17.5 / 8.9        50.8 / 34.6 /14.6        74.1 / 21.5 / 4.4        65.6 / 25.3 / 9.1        66.1 / 24.7 / 9.2
+    q = 0.80                       68.5 / 27.9 / 3.6        41.5 / 51.9 / 6.6        65.0 / 33.7 / 1.3        56.5 / 38.7 / 4.8        57.9 / 38.0 / 4.1
+    q = 0.84                       64.9 / 32.9 / 2.2        37.9 / 58.2 / 3.8        61.1 / 38.3 / 0.5        53.5 / 42.7 / 3.8        54.4 / 43.0 / 2.6
+    q = 0.90                       57.7 / 41.8 / 0.6        30.8 / 68.7 / 0.5        53.6 / 46.4 / 0.0        46.8 / 51.3 / 1.9        47.3 / 52.0 / 0.7
+    q = 0.95                       48.7 / 51.3 / 0.0        22.0 / 77.5 / 0.5        43.8 / 56.2 / 0.0        39.2 / 60.5 / 0.3        38.5 / 61.3 / 0.2
+    q = 0.99                       36.2 / 63.8 / 0.0        13.5 / 86.0 / 0.5        32.4 / 67.6 / 0.0        25.0 / 75.0 / 0.0        26.8 / 73.1 / 0.1
+  absent labels                          CH4 (n=595)             H2O (n=590)             CO2 (n=568)             NH3 (n=582)            all (n=2335)
+    q = 0.70                       95.6 /  4.2 / 0.2        94.6 /  5.1 / 0.3        96.5 /  3.5 / 0.0        94.8 /  5.0 / 0.2        95.4 /  4.5 / 0.2
+    q = 0.80                       92.6 /  7.4 / 0.0        86.9 / 12.7 / 0.3        93.1 /  6.9 / 0.0        90.5 /  9.3 / 0.2        90.8 /  9.1 / 0.1
+    q = 0.84                       90.4 /  9.6 / 0.0        81.2 / 18.6 / 0.2        90.7 /  9.3 / 0.0        88.7 / 11.2 / 0.2        87.7 / 12.2 / 0.1
+    q = 0.90                       83.4 / 16.6 / 0.0        61.7 / 38.1 / 0.2        85.4 / 14.6 / 0.0        84.0 / 16.0 / 0.0        78.5 / 21.4 / 0.0
+    q = 0.95                       72.4 / 27.6 / 0.0        40.8 / 59.0 / 0.2        75.7 / 24.3 / 0.0        74.7 / 25.3 / 0.0        65.8 / 34.1 / 0.0
+    q = 0.99                       48.6 / 51.4 / 0.0        21.2 / 78.6 / 0.2        55.3 / 44.7 / 0.0        51.9 / 48.1 / 0.0        44.1 / 55.8 / 0.0
+
+-- haze_clear_noisy: POP-I with the haze, clear-model retrieval, noisy realisation (completed runs of 200)
+  all labels                             CH4 (n=196)             H2O (n=196)             CO2 (n=196)             NH3 (n=196)             all (n=784)
+    q = 0.70                       62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        61.0 /  0.0 /39.0
+    q = 0.80                       62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        61.0 /  0.0 /39.0
+    q = 0.84                       62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        61.0 /  0.0 /39.0
+    q = 0.90                       62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        61.0 /  0.0 /39.0
+    q = 0.95                       62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        61.0 /  0.0 /39.0
+    q = 0.99                       62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        62.2 /  0.0 /37.8        59.7 /  0.0 /40.3        61.0 /  0.0 /39.0
+  present labels                          CH4 (n=74)              H2O (n=79)              CO2 (n=74)              NH3 (n=79)             all (n=306)
+    q = 0.70                        0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0
+    q = 0.80                        0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0
+    q = 0.84                        0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0
+    q = 0.90                        0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0
+    q = 0.95                        0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0
+    q = 0.99                        0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0         0.0 /  0.0 /100.0
+  absent labels                          CH4 (n=122)             H2O (n=117)             CO2 (n=122)             NH3 (n=117)             all (n=478)
+    q = 0.70                      100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0
+    q = 0.80                      100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0
+    q = 0.84                      100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0
+    q = 0.90                      100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0
+    q = 0.95                      100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0
+    q = 0.99                      100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0       100.0 /  0.0 / 0.0
+
+-- haze_freehaze_noisy: POP-I with the haze, free-haze retrieval, noisy realisation (200)
+  all labels                             CH4 (n=200)             H2O (n=200)             CO2 (n=200)             NH3 (n=200)             all (n=800)
+    q = 0.70                       89.0 /  6.5 / 4.5        69.5 / 15.0 /15.5        83.0 / 11.5 / 5.5        78.0 / 13.5 / 8.5        79.9 / 11.6 / 8.5
+    q = 0.80                       83.0 / 15.0 / 2.0        65.5 / 24.0 /10.5        76.5 / 22.0 / 1.5        73.0 / 22.5 / 4.5        74.5 / 20.9 / 4.6
+    q = 0.84                       82.0 / 16.0 / 2.0        60.5 / 30.0 / 9.5        76.0 / 23.0 / 1.0        71.0 / 25.5 / 3.5        72.4 / 23.6 / 4.0
+    q = 0.90                       74.5 / 24.5 / 1.0        51.0 / 42.5 / 6.5        69.0 / 30.5 / 0.5        67.5 / 29.0 / 3.5        65.5 / 31.6 / 2.9
+    q = 0.95                       63.0 / 37.0 / 0.0        37.5 / 59.0 / 3.5        64.0 / 36.0 / 0.0        60.5 / 37.0 / 2.5        56.2 / 42.2 / 1.5
+    q = 0.99                       46.5 / 53.5 / 0.0        26.0 / 73.0 / 1.0        52.0 / 48.0 / 0.0        43.5 / 56.5 / 0.0        42.0 / 57.8 / 0.2
+  present labels                          CH4 (n=74)              H2O (n=80)              CO2 (n=74)              NH3 (n=81)             all (n=309)
+    q = 0.70                       82.4 /  9.5 / 8.1        46.2 / 21.2 /32.5        67.6 / 17.6 /14.9        60.5 / 22.2 /17.3        63.8 / 17.8 /18.4
+    q = 0.80                       73.0 / 21.6 / 5.4        42.5 / 32.5 /25.0        56.8 / 39.2 / 4.1        53.1 / 38.3 / 8.6        56.0 / 33.0 /11.0
+    q = 0.84                       71.6 / 23.0 / 5.4        38.8 / 38.8 /22.5        56.8 / 40.5 / 2.7        49.4 / 43.2 / 7.4        53.7 / 36.6 / 9.7
+    q = 0.90                       63.5 / 33.8 / 2.7        35.0 / 50.0 /15.0        47.3 / 51.4 / 1.4        46.9 / 45.7 / 7.4        47.9 / 45.3 / 6.8
+    q = 0.95                       51.4 / 48.6 / 0.0        27.5 / 63.7 / 8.8        40.5 / 59.5 / 0.0        40.7 / 54.3 / 4.9        39.8 / 56.6 / 3.6
+    q = 0.99                       32.4 / 67.6 / 0.0        22.5 / 75.0 / 2.5        32.4 / 67.6 / 0.0        29.6 / 70.4 / 0.0        29.1 / 70.2 / 0.6
+  absent labels                          CH4 (n=126)             H2O (n=120)             CO2 (n=126)             NH3 (n=119)             all (n=491)
+    q = 0.70                       92.9 /  4.8 / 2.4        85.0 / 10.8 / 4.2        92.1 /  7.9 / 0.0        89.9 /  7.6 / 2.5        90.0 /  7.7 / 2.2
+    q = 0.80                       88.9 / 11.1 / 0.0        80.8 / 18.3 / 0.8        88.1 / 11.9 / 0.0        86.6 / 11.8 / 1.7        86.2 / 13.2 / 0.6
+    q = 0.84                       88.1 / 11.9 / 0.0        75.0 / 24.2 / 0.8        87.3 / 12.7 / 0.0        85.7 / 13.4 / 0.8        84.1 / 15.5 / 0.4
+    q = 0.90                       81.0 / 19.0 / 0.0        61.7 / 37.5 / 0.8        81.7 / 18.3 / 0.0        81.5 / 17.6 / 0.8        76.6 / 23.0 / 0.4
+    q = 0.95                       69.8 / 30.2 / 0.0        44.2 / 55.8 / 0.0        77.8 / 22.2 / 0.0        73.9 / 25.2 / 0.8        66.6 / 33.2 / 0.2
+    q = 0.99                       54.8 / 45.2 / 0.0        28.3 / 71.7 / 0.0        63.5 / 36.5 / 0.0        52.9 / 47.1 / 0.0        50.1 / 49.9 / 0.0
+
+-- haze_powerlaw: POP-I with the haze, power-law aerosol retrieval (wrong family), noise-free; INCOMPLETE run, 117 of a fixed random 200
+  all labels                             CH4 (n=117)             H2O (n=117)             CO2 (n=117)             NH3 (n=117)             all (n=468)
+    q = 0.70                       79.5 /  9.4 /11.1        59.8 / 23.9 /16.2        76.9 / 13.7 / 9.4        66.7 / 19.7 /13.7        70.7 / 16.7 /12.6
+    q = 0.80                       75.2 / 16.2 / 8.5        54.7 / 34.2 /11.1        75.2 / 16.2 / 8.5        62.4 / 27.4 /10.3        66.9 / 23.5 / 9.6
+    q = 0.84                       72.6 / 18.8 / 8.5        48.7 / 41.9 / 9.4        74.4 / 17.9 / 7.7        58.1 / 32.5 / 9.4        63.5 / 27.8 / 8.8
+    q = 0.90                       69.2 / 22.2 / 8.5        38.5 / 56.4 / 5.1        70.1 / 24.8 / 5.1        49.6 / 42.7 / 7.7        56.8 / 36.5 / 6.6
+    q = 0.95                       59.0 / 35.9 / 5.1        20.5 / 75.2 / 4.3        60.7 / 35.9 / 3.4        40.2 / 52.1 / 7.7        45.1 / 49.8 / 5.1
+    q = 0.99                       36.8 / 59.0 / 4.3        12.0 / 84.6 / 3.4        47.0 / 51.3 / 1.7        23.1 / 70.9 / 6.0        29.7 / 66.5 / 3.8
+  present labels                          CH4 (n=37)              H2O (n=52)              CO2 (n=38)              NH3 (n=50)             all (n=177)
+    q = 0.70                       73.0 / 16.2 /10.8        38.5 / 36.5 /25.0        47.4 / 34.2 /18.4        74.0 / 16.0 /10.0        57.6 / 26.0 /16.4
+    q = 0.80                       62.2 / 32.4 / 5.4        30.8 / 53.8 /15.4        44.7 / 39.5 /15.8        66.0 / 28.0 / 6.0        50.3 / 39.0 /10.7
+    q = 0.84                       59.5 / 35.1 / 5.4        28.8 / 59.6 /11.5        44.7 / 42.1 /13.2        62.0 / 34.0 / 4.0        48.0 / 43.5 / 8.5
+    q = 0.90                       59.5 / 35.1 / 5.4        25.0 / 71.2 / 3.8        39.5 / 52.6 / 7.9        50.0 / 48.0 / 2.0        42.4 / 53.1 / 4.5
+    q = 0.95                       51.4 / 45.9 / 2.7        19.2 / 76.9 / 3.8        31.6 / 63.2 / 5.3        46.0 / 52.0 / 2.0        36.2 / 60.5 / 3.4
+    q = 0.99                       45.9 / 51.4 / 2.7        15.4 / 80.8 / 3.8        28.9 / 68.4 / 2.6        36.0 / 64.0 / 0.0        30.5 / 67.2 / 2.3
+  absent labels                           CH4 (n=80)              H2O (n=65)              CO2 (n=79)              NH3 (n=67)             all (n=291)
+    q = 0.70                       82.5 /  6.2 /11.2        76.9 / 13.8 / 9.2        91.1 /  3.8 / 5.1        61.2 / 22.4 /16.4        78.7 / 11.0 /10.3
+    q = 0.80                       81.2 /  8.8 /10.0        73.8 / 18.5 / 7.7        89.9 /  5.1 / 5.1        59.7 / 26.9 /13.4        77.0 / 14.1 / 8.9
+    q = 0.84                       78.8 / 11.2 /10.0        64.6 / 27.7 / 7.7        88.6 /  6.3 / 5.1        55.2 / 31.3 /13.4        72.9 / 18.2 / 8.9
+    q = 0.90                       73.8 / 16.2 /10.0        49.2 / 44.6 / 6.2        84.8 / 11.4 / 3.8        49.3 / 38.8 /11.9        65.6 / 26.5 / 7.9
+    q = 0.95                       62.5 / 31.2 / 6.2        21.5 / 73.8 / 4.6        74.7 / 22.8 / 2.5        35.8 / 52.2 /11.9        50.5 / 43.3 / 6.2
+    q = 0.99                       32.5 / 62.5 / 5.0         9.2 / 87.7 / 3.1        55.7 / 43.0 / 1.3        13.4 / 76.1 /10.4        29.2 / 66.0 / 4.8
+
+-- haze_modelled: POP-I with the haze, haze in the model at its true density, noise-free; NOT a random sample (half CH4 present and decidable on clean, half random; 124)
+  all labels                             CH4 (n=124)             H2O (n=124)             CO2 (n=124)             NH3 (n=124)             all (n=496)
+    q = 0.70                       91.9 /  8.1 / 0.0        72.6 / 23.4 / 4.0        86.3 / 12.9 / 0.8        86.3 / 12.1 / 1.6        84.3 / 14.1 / 1.6
+    q = 0.80                       91.1 /  8.9 / 0.0        65.3 / 33.9 / 0.8        83.1 / 16.1 / 0.8        82.3 / 16.9 / 0.8        80.4 / 19.0 / 0.6
+    q = 0.84                       88.7 / 11.3 / 0.0        62.1 / 37.9 / 0.0        81.5 / 17.7 / 0.8        80.6 / 18.5 / 0.8        78.2 / 21.4 / 0.4
+    q = 0.90                       82.3 / 17.7 / 0.0        51.6 / 48.4 / 0.0        75.8 / 24.2 / 0.0        75.0 / 25.0 / 0.0        71.2 / 28.8 / 0.0
+    q = 0.95                       73.4 / 26.6 / 0.0        39.5 / 60.5 / 0.0        72.6 / 27.4 / 0.0        61.3 / 38.7 / 0.0        61.7 / 38.3 / 0.0
+    q = 0.99                       60.5 / 39.5 / 0.0        24.2 / 75.8 / 0.0        55.6 / 44.4 / 0.0        45.2 / 54.8 / 0.0        46.4 / 53.6 / 0.0
+  present labels                          CH4 (n=60)              H2O (n=51)              CO2 (n=53)              NH3 (n=45)             all (n=209)
+    q = 0.70                       86.7 / 13.3 / 0.0        51.0 / 41.2 / 7.8        69.8 / 28.3 / 1.9        71.1 / 24.4 / 4.4        70.3 / 26.3 / 3.3
+    q = 0.80                       85.0 / 15.0 / 0.0        45.1 / 52.9 / 2.0        64.2 / 34.0 / 1.9        64.4 / 33.3 / 2.2        65.6 / 33.0 / 1.4
+    q = 0.84                       83.3 / 16.7 / 0.0        43.1 / 56.9 / 0.0        62.3 / 35.8 / 1.9        64.4 / 33.3 / 2.2        64.1 / 34.9 / 1.0
+    q = 0.90                       80.0 / 20.0 / 0.0        35.3 / 64.7 / 0.0        58.5 / 41.5 / 0.0        62.2 / 37.8 / 0.0        59.8 / 40.2 / 0.0
+    q = 0.95                       71.7 / 28.3 / 0.0        29.4 / 70.6 / 0.0        54.7 / 45.3 / 0.0        44.4 / 55.6 / 0.0        51.2 / 48.8 / 0.0
+    q = 0.99                       55.0 / 45.0 / 0.0        17.6 / 82.4 / 0.0        41.5 / 58.5 / 0.0        35.6 / 64.4 / 0.0        38.3 / 61.7 / 0.0
+  absent labels                           CH4 (n=64)              H2O (n=73)              CO2 (n=71)              NH3 (n=79)             all (n=287)
+    q = 0.70                       96.9 /  3.1 / 0.0        87.7 / 11.0 / 1.4        98.6 /  1.4 / 0.0        94.9 /  5.1 / 0.0        94.4 /  5.2 / 0.3
+    q = 0.80                       96.9 /  3.1 / 0.0        79.5 / 20.5 / 0.0        97.2 /  2.8 / 0.0        92.4 /  7.6 / 0.0        91.3 /  8.7 / 0.0
+    q = 0.84                       93.8 /  6.2 / 0.0        75.3 / 24.7 / 0.0        95.8 /  4.2 / 0.0        89.9 / 10.1 / 0.0        88.5 / 11.5 / 0.0
+    q = 0.90                       84.4 / 15.6 / 0.0        63.0 / 37.0 / 0.0        88.7 / 11.3 / 0.0        82.3 / 17.7 / 0.0        79.4 / 20.6 / 0.0
+    q = 0.95                       75.0 / 25.0 / 0.0        46.6 / 53.4 / 0.0        85.9 / 14.1 / 0.0        70.9 / 29.1 / 0.0        69.3 / 30.7 / 0.0
+    q = 0.99                       65.6 / 34.4 / 0.0        28.8 / 71.2 / 0.0        66.2 / 33.8 / 0.0        50.6 / 49.4 / 0.0        52.3 / 47.7 / 0.0
+
+-- clean_freehaze: POP-I clean spectra, free-haze retrieval, noise-free; PARTIAL run of 27 planets, too few for a prevalence
+  all labels                              CH4 (n=27)              H2O (n=27)              CO2 (n=27)              NH3 (n=27)             all (n=108)
+    q = 0.70                       85.2 / 14.8 / 0.0        92.6 /  7.4 / 0.0        88.9 / 11.1 / 0.0        88.9 / 11.1 / 0.0        88.9 / 11.1 / 0.0
+    q = 0.80                       81.5 / 18.5 / 0.0        88.9 / 11.1 / 0.0        88.9 / 11.1 / 0.0        81.5 / 18.5 / 0.0        85.2 / 14.8 / 0.0
+    q = 0.84                       70.4 / 29.6 / 0.0        77.8 / 22.2 / 0.0        81.5 / 18.5 / 0.0        81.5 / 18.5 / 0.0        77.8 / 22.2 / 0.0
+    q = 0.90                       66.7 / 33.3 / 0.0        66.7 / 33.3 / 0.0        77.8 / 22.2 / 0.0        77.8 / 22.2 / 0.0        72.2 / 27.8 / 0.0
+    q = 0.95                       59.3 / 40.7 / 0.0        55.6 / 44.4 / 0.0        66.7 / 33.3 / 0.0        74.1 / 25.9 / 0.0        63.9 / 36.1 / 0.0
+    q = 0.99                       44.4 / 55.6 / 0.0        33.3 / 66.7 / 0.0        33.3 / 66.7 / 0.0        51.9 / 48.1 / 0.0        40.7 / 59.3 / 0.0
+  present labels                           CH4 (n=7)              H2O (n=12)              CO2 (n=12)              NH3 (n=10)              all (n=41)
+    q = 0.70                       57.1 / 42.9 / 0.0        91.7 /  8.3 / 0.0        83.3 / 16.7 / 0.0        80.0 / 20.0 / 0.0        80.5 / 19.5 / 0.0
+    q = 0.80                       57.1 / 42.9 / 0.0        91.7 /  8.3 / 0.0        83.3 / 16.7 / 0.0        70.0 / 30.0 / 0.0        78.0 / 22.0 / 0.0
+    q = 0.84                       42.9 / 57.1 / 0.0        91.7 /  8.3 / 0.0        75.0 / 25.0 / 0.0        70.0 / 30.0 / 0.0        73.2 / 26.8 / 0.0
+    q = 0.90                       42.9 / 57.1 / 0.0        83.3 / 16.7 / 0.0        66.7 / 33.3 / 0.0        70.0 / 30.0 / 0.0        68.3 / 31.7 / 0.0
+    q = 0.95                       28.6 / 71.4 / 0.0        83.3 / 16.7 / 0.0        66.7 / 33.3 / 0.0        70.0 / 30.0 / 0.0        65.9 / 34.1 / 0.0
+    q = 0.99                       28.6 / 71.4 / 0.0        58.3 / 41.7 / 0.0        33.3 / 66.7 / 0.0        70.0 / 30.0 / 0.0        48.8 / 51.2 / 0.0
+  absent labels                           CH4 (n=20)              H2O (n=15)              CO2 (n=15)              NH3 (n=17)              all (n=67)
+    q = 0.70                       95.0 /  5.0 / 0.0        93.3 /  6.7 / 0.0        93.3 /  6.7 / 0.0        94.1 /  5.9 / 0.0        94.0 /  6.0 / 0.0
+    q = 0.80                       90.0 / 10.0 / 0.0        86.7 / 13.3 / 0.0        93.3 /  6.7 / 0.0        88.2 / 11.8 / 0.0        89.6 / 10.4 / 0.0
+    q = 0.84                       80.0 / 20.0 / 0.0        66.7 / 33.3 / 0.0        86.7 / 13.3 / 0.0        88.2 / 11.8 / 0.0        80.6 / 19.4 / 0.0
+    q = 0.90                       75.0 / 25.0 / 0.0        53.3 / 46.7 / 0.0        86.7 / 13.3 / 0.0        82.4 / 17.6 / 0.0        74.6 / 25.4 / 0.0
+    q = 0.95                       70.0 / 30.0 / 0.0        33.3 / 66.7 / 0.0        66.7 / 33.3 / 0.0        76.5 / 23.5 / 0.0        62.7 / 37.3 / 0.0
+    q = 0.99                       50.0 / 50.0 / 0.0        13.3 / 86.7 / 0.0        33.3 / 66.7 / 0.0        41.2 / 58.8 / 0.0        35.8 / 64.2 / 0.0
+
+== Errors by label category: % of the design's errors on recoverable / unresolved / misclassified labels (n = errors; the category is that of the label under the named posterior)
+
+-- classifier, four learners pooled; labels classed by pop1_nf
+  errors on all labels                   CH4 (n=598)             H2O (n=942)             CO2 (n=737)             NH3 (n=589)            all (n=2866)
+    q = 0.70                       53.3 / 34.9 /11.7        51.3 / 37.9 /10.8        54.4 / 39.6 / 6.0        52.5 / 35.7 /11.9        52.8 / 37.3 /10.0
+    q = 0.80                       42.5 / 52.0 / 5.5        42.8 / 53.2 / 4.0        41.5 / 56.4 / 2.0        40.1 / 54.2 / 5.8        41.8 / 54.0 / 4.2
+    q = 0.84                       38.5 / 59.9 / 1.7        38.6 / 58.2 / 3.2        36.6 / 61.3 / 2.0        36.0 / 59.6 / 4.4        37.5 / 59.6 / 2.8
+    q = 0.90                       33.1 / 66.4 / 0.5        30.0 / 68.7 / 1.3        27.4 / 72.6 / 0.0        27.2 / 70.3 / 2.5        29.4 / 69.5 / 1.0
+    q = 0.95                       25.3 / 74.7 / 0.0        21.8 / 78.2 / 0.0        19.7 / 80.3 / 0.0        19.5 / 79.8 / 0.7        21.5 / 78.4 / 0.1
+    q = 0.99                       13.5 / 86.5 / 0.0        13.2 / 86.8 / 0.0         9.4 / 90.6 / 0.0        12.4 / 87.6 / 0.0        12.1 / 87.9 / 0.0
+  errors on present labels               CH4 (n=398)             H2O (n=770)             CO2 (n=515)             NH3 (n=466)            all (n=2149)
+    q = 0.70                       46.5 / 36.4 /17.1        45.8 / 41.9 /12.2        49.5 / 42.7 / 7.8        48.9 / 36.5 /14.6        47.5 / 39.9 /12.6
+    q = 0.80                       35.2 / 56.5 / 8.3        38.3 / 56.9 / 4.8        36.7 / 60.4 / 2.9        34.8 / 57.9 / 7.3        36.6 / 57.9 / 5.5
+    q = 0.84                       31.4 / 66.1 / 2.5        34.5 / 61.6 / 3.9        31.3 / 65.8 / 2.9        31.1 / 63.3 / 5.6        32.4 / 63.8 / 3.8
+    q = 0.90                       27.4 / 71.9 / 0.8        27.4 / 71.0 / 1.6        21.4 / 78.6 / 0.0        21.2 / 75.5 / 3.2        24.6 / 74.0 / 1.4
+    q = 0.95                       21.1 / 78.9 / 0.0        21.4 / 78.6 / 0.0        16.5 / 83.5 / 0.0        14.6 / 84.5 / 0.9        18.7 / 81.1 / 0.2
+    q = 0.99                       11.1 / 88.9 / 0.0        13.5 / 86.5 / 0.0         7.6 / 92.4 / 0.0        10.9 / 89.1 / 0.0        11.1 / 88.9 / 0.0
+  errors on absent labels                CH4 (n=200)             H2O (n=172)             CO2 (n=222)             NH3 (n=123)             all (n=717)
+    q = 0.70                       67.0 / 32.0 / 1.0        75.6 / 19.8 / 4.7        65.8 / 32.4 / 1.8        65.9 / 32.5 / 1.6        68.5 / 29.3 / 2.2
+    q = 0.80                       57.0 / 43.0 / 0.0        62.8 / 36.6 / 0.6        52.7 / 47.3 / 0.0        60.2 / 39.8 / 0.0        57.6 / 42.3 / 0.1
+    q = 0.84                       52.5 / 47.5 / 0.0        57.0 / 43.0 / 0.0        49.1 / 50.9 / 0.0        54.5 / 45.5 / 0.0        52.9 / 47.1 / 0.0
+    q = 0.90                       44.5 / 55.5 / 0.0        41.9 / 58.1 / 0.0        41.4 / 58.6 / 0.0        49.6 / 50.4 / 0.0        43.8 / 56.2 / 0.0
+    q = 0.95                       33.5 / 66.5 / 0.0        23.3 / 76.7 / 0.0        27.0 / 73.0 / 0.0        38.2 / 61.8 / 0.0        29.8 / 70.2 / 0.0
+    q = 0.99                       18.5 / 81.5 / 0.0        11.6 / 88.4 / 0.0        13.5 / 86.5 / 0.0        17.9 / 82.1 / 0.0        15.2 / 84.8 / 0.0
+
+-- classifier, majority vote (split one half); labels classed by pop1_nf
+  errors on all labels                   CH4 (n=134)           H2O (n=213.5)             CO2 (n=172)           NH3 (n=133.5)             all (n=653)
+    q = 0.70                       46.6 / 39.6 /13.8        44.5 / 42.9 /12.6        50.3 / 43.0 / 6.7        46.8 / 39.0 /14.2        46.9 / 41.4 /11.6
+    q = 0.80                       35.4 / 58.2 / 6.3        36.1 / 59.3 / 4.7        35.8 / 61.9 / 2.3        34.5 / 58.8 / 6.7        35.5 / 59.6 / 4.8
+    q = 0.84                       30.6 / 67.5 / 1.9        32.1 / 64.2 / 3.7        31.7 / 66.0 / 2.3        30.3 / 64.4 / 5.2        31.3 / 65.4 / 3.3
+    q = 0.90                       26.1 / 73.1 / 0.7        23.9 / 74.7 / 1.4        22.1 / 77.9 / 0.0        20.6 / 76.4 / 3.0        23.2 / 75.6 / 1.2
+    q = 0.95                       21.3 / 78.7 / 0.0        16.6 / 83.4 / 0.0        15.7 / 84.3 / 0.0        13.5 / 85.8 / 0.7        16.7 / 83.2 / 0.2
+    q = 0.99                       10.4 / 89.6 / 0.0         9.8 / 90.2 / 0.0         7.3 / 92.7 / 0.0         9.4 / 90.6 / 0.0         9.2 / 90.8 / 0.0
+  errors on present labels              CH4 (n=95.5)             H2O (n=190)           CO2 (n=127.5)           NH3 (n=113.5)           all (n=526.5)
+    q = 0.70                       41.9 / 39.3 /18.8        42.4 / 44.5 /13.2        46.7 / 45.1 / 8.2        45.8 / 37.9 /16.3        44.1 / 42.3 /13.7
+    q = 0.80                       30.4 / 60.7 / 8.9        35.0 / 59.7 / 5.3        32.2 / 64.7 / 3.1        31.7 / 60.4 / 7.9        32.8 / 61.3 / 6.0
+    q = 0.84                       26.2 / 71.2 / 2.6        31.3 / 64.5 / 4.2        27.8 / 69.0 / 3.1        27.8 / 66.1 / 6.2        28.8 / 67.1 / 4.1
+    q = 0.90                       22.5 / 76.4 / 1.0        23.7 / 74.7 / 1.6        17.6 / 82.4 / 0.0        17.2 / 79.3 / 3.5        20.6 / 77.9 / 1.5
+    q = 0.95                       17.3 / 82.7 / 0.0        17.6 / 82.4 / 0.0        14.1 / 85.9 / 0.0        10.1 / 89.0 / 0.9        15.1 / 84.7 / 0.2
+    q = 0.99                        7.3 / 92.7 / 0.0        10.5 / 89.5 / 0.0         5.9 / 94.1 / 0.0         8.4 / 91.6 / 0.0         8.4 / 91.6 / 0.0
+  errors on absent labels               CH4 (n=38.5)            H2O (n=23.5)            CO2 (n=44.5)              NH3 (n=20)           all (n=126.5)
+    q = 0.70                       58.4 / 40.3 / 1.3        61.7 / 29.8 / 8.5        60.7 / 37.1 / 2.2        52.5 / 45.0 / 2.5        58.9 / 37.9 / 3.2
+    q = 0.80                       48.1 / 51.9 / 0.0        44.7 / 55.3 / 0.0        46.1 / 53.9 / 0.0        50.0 / 50.0 / 0.0        47.0 / 53.0 / 0.0
+    q = 0.84                       41.6 / 58.4 / 0.0        38.3 / 61.7 / 0.0        42.7 / 57.3 / 0.0        45.0 / 55.0 / 0.0        41.9 / 58.1 / 0.0
+    q = 0.90                       35.1 / 64.9 / 0.0        25.5 / 74.5 / 0.0        34.8 / 65.2 / 0.0        40.0 / 60.0 / 0.0        34.0 / 66.0 / 0.0
+    q = 0.95                       31.2 / 68.8 / 0.0         8.5 / 91.5 / 0.0        20.2 / 79.8 / 0.0        32.5 / 67.5 / 0.0        23.3 / 76.7 / 0.0
+    q = 0.99                       18.2 / 81.8 / 0.0         4.3 / 95.7 / 0.0        11.2 / 88.8 / 0.0        15.0 / 85.0 / 0.0        12.6 / 87.4 / 0.0
+
+-- classifier, four learners pooled; labels classed by pop1_nf_sub200
+  errors on all labels                   CH4 (n=115)             H2O (n=205)             CO2 (n=135)             NH3 (n=135)             all (n=590)
+    q = 0.70                       62.6 / 36.5 / 0.9        41.0 / 48.3 /10.7        55.6 / 37.8 / 6.7        55.6 / 38.5 / 5.9        51.9 / 41.4 / 6.8
+    q = 0.80                       50.4 / 48.7 / 0.9        28.3 / 66.3 / 5.4        46.7 / 51.1 / 2.2        40.0 / 57.8 / 2.2        39.5 / 57.5 / 3.1
+    q = 0.84                       42.6 / 56.5 / 0.9        26.8 / 68.3 / 4.9        40.7 / 57.0 / 2.2        37.0 / 60.7 / 2.2        35.4 / 61.7 / 2.9
+    q = 0.90                       38.3 / 61.7 / 0.0        22.4 / 75.6 / 2.0        25.9 / 74.1 / 0.0        24.4 / 75.6 / 0.0        26.8 / 72.5 / 0.7
+    q = 0.95                       29.6 / 70.4 / 0.0        16.1 / 83.9 / 0.0        14.1 / 85.9 / 0.0        17.0 / 83.0 / 0.0        18.5 / 81.5 / 0.0
+    q = 0.99                       13.9 / 86.1 / 0.0         9.3 / 90.7 / 0.0         6.7 / 93.3 / 0.0        13.3 / 86.7 / 0.0        10.5 / 89.5 / 0.0
+  errors on present labels                CH4 (n=77)             H2O (n=170)              CO2 (n=99)              NH3 (n=96)             all (n=442)
+    q = 0.70                       61.0 / 37.7 / 1.3        39.4 / 50.0 /10.6        52.5 / 38.4 / 9.1        55.2 / 38.5 / 6.2        49.5 / 42.8 / 7.7
+    q = 0.80                       55.8 / 42.9 / 1.3        24.7 / 69.4 / 5.9        43.4 / 53.5 / 3.0        34.4 / 62.5 / 3.1        36.4 / 59.7 / 3.8
+    q = 0.84                       44.2 / 54.5 / 1.3        23.5 / 70.6 / 5.9        36.4 / 60.6 / 3.0        33.3 / 63.5 / 3.1        32.1 / 64.0 / 3.8
+    q = 0.90                       41.6 / 58.4 / 0.0        20.0 / 77.6 / 2.4        17.2 / 82.8 / 0.0        17.7 / 82.3 / 0.0        22.6 / 76.5 / 0.9
+    q = 0.95                       29.9 / 70.1 / 0.0        17.1 / 82.9 / 0.0         9.1 / 90.9 / 0.0        12.5 / 87.5 / 0.0        16.5 / 83.5 / 0.0
+    q = 0.99                       13.0 / 87.0 / 0.0        10.6 / 89.4 / 0.0         4.0 / 96.0 / 0.0        12.5 / 87.5 / 0.0        10.0 / 90.0 / 0.0
+  errors on absent labels                 CH4 (n=38)              H2O (n=35)              CO2 (n=36)              NH3 (n=39)             all (n=148)
+    q = 0.70                       65.8 / 34.2 / 0.0        48.6 / 40.0 /11.4        63.9 / 36.1 / 0.0        56.4 / 38.5 / 5.1        58.8 / 37.2 / 4.1
+    q = 0.80                       39.5 / 60.5 / 0.0        45.7 / 51.4 / 2.9        55.6 / 44.4 / 0.0        53.8 / 46.2 / 0.0        48.6 / 50.7 / 0.7
+    q = 0.84                       39.5 / 60.5 / 0.0        42.9 / 57.1 / 0.0        52.8 / 47.2 / 0.0        46.2 / 53.8 / 0.0        45.3 / 54.7 / 0.0
+    q = 0.90                       31.6 / 68.4 / 0.0        34.3 / 65.7 / 0.0        50.0 / 50.0 / 0.0        41.0 / 59.0 / 0.0        39.2 / 60.8 / 0.0
+    q = 0.95                       28.9 / 71.1 / 0.0        11.4 / 88.6 / 0.0        27.8 / 72.2 / 0.0        28.2 / 71.8 / 0.0        24.3 / 75.7 / 0.0
+    q = 0.99                       15.8 / 84.2 / 0.0         2.9 / 97.1 / 0.0        13.9 / 86.1 / 0.0        15.4 / 84.6 / 0.0        12.2 / 87.8 / 0.0
+
+-- classifier, majority vote (split one half); labels classed by pop1_nf_sub200
+  errors on all labels                  CH4 (n=25.5)            H2O (n=47.5)            CO2 (n=30.5)            NH3 (n=31.5)             all (n=135)
+    q = 0.70                       54.9 / 45.1 / 0.0        35.8 / 51.6 /12.6        50.8 / 41.0 / 8.2        49.2 / 42.9 / 7.9        45.9 / 45.9 / 8.1
+    q = 0.80                       43.1 / 56.9 / 0.0        23.2 / 70.5 / 6.3        41.0 / 55.7 / 3.3        33.3 / 63.5 / 3.2        33.3 / 63.0 / 3.7
+    q = 0.84                       33.3 / 66.7 / 0.0        22.1 / 71.6 / 6.3        37.7 / 59.0 / 3.3        31.7 / 65.1 / 3.2        30.0 / 66.3 / 3.7
+    q = 0.90                       33.3 / 66.7 / 0.0        17.9 / 80.0 / 2.1        19.7 / 80.3 / 0.0        19.0 / 81.0 / 0.0        21.5 / 77.8 / 0.7
+    q = 0.95                       25.5 / 74.5 / 0.0        14.7 / 85.3 / 0.0         9.8 / 90.2 / 0.0         9.5 / 90.5 / 0.0        14.4 / 85.6 / 0.0
+    q = 0.99                        9.8 / 90.2 / 0.0         9.5 / 90.5 / 0.0         3.3 / 96.7 / 0.0         6.3 / 93.7 / 0.0         7.4 / 92.6 / 0.0
+  errors on present labels              CH4 (n=18.5)              H2O (n=43)            CO2 (n=23.5)              NH3 (n=24)             all (n=109)
+    q = 0.70                       56.8 / 43.2 / 0.0        37.2 / 51.2 /11.6        48.9 / 40.4 /10.6        50.0 / 41.7 / 8.3        45.9 / 45.4 / 8.7
+    q = 0.80                       51.4 / 48.6 / 0.0        23.3 / 69.8 / 7.0        38.3 / 57.4 / 4.3        29.2 / 66.7 / 4.2        32.6 / 62.8 / 4.6
+    q = 0.84                       37.8 / 62.2 / 0.0        22.1 / 70.9 / 7.0        34.0 / 61.7 / 4.3        29.2 / 66.7 / 4.2        28.9 / 66.5 / 4.6
+    q = 0.90                       37.8 / 62.2 / 0.0        18.6 / 79.1 / 2.3        10.6 / 89.4 / 0.0        12.5 / 87.5 / 0.0        18.8 / 80.3 / 0.9
+    q = 0.95                       27.0 / 73.0 / 0.0        16.3 / 83.7 / 0.0         4.3 / 95.7 / 0.0         6.2 / 93.8 / 0.0        13.3 / 86.7 / 0.0
+    q = 0.99                        8.1 / 91.9 / 0.0        10.5 / 89.5 / 0.0         0.0 /100.0 / 0.0         6.2 / 93.8 / 0.0         6.9 / 93.1 / 0.0
+  errors on absent labels                  CH4 (n=7)             H2O (n=4.5)               CO2 (n=7)             NH3 (n=7.5)              all (n=26)
+    q = 0.70                       50.0 / 50.0 / 0.0        22.2 / 55.6 /22.2        57.1 / 42.9 / 0.0        46.7 / 46.7 / 6.7        46.2 / 48.1 / 5.8
+    q = 0.80                       21.4 / 78.6 / 0.0        22.2 / 77.8 / 0.0        50.0 / 50.0 / 0.0        46.7 / 53.3 / 0.0        36.5 / 63.5 / 0.0
+    q = 0.84                       21.4 / 78.6 / 0.0        22.2 / 77.8 / 0.0        50.0 / 50.0 / 0.0        40.0 / 60.0 / 0.0        34.6 / 65.4 / 0.0
+    q = 0.90                       21.4 / 78.6 / 0.0        11.1 / 88.9 / 0.0        50.0 / 50.0 / 0.0        40.0 / 60.0 / 0.0        32.7 / 67.3 / 0.0
+    q = 0.95                       21.4 / 78.6 / 0.0         0.0 /100.0 / 0.0        28.6 / 71.4 / 0.0        20.0 / 80.0 / 0.0        19.2 / 80.8 / 0.0
+    q = 0.99                       14.3 / 85.7 / 0.0         0.0 /100.0 / 0.0        14.3 / 85.7 / 0.0         6.7 / 93.3 / 0.0         9.6 / 90.4 / 0.0
+
+-- classifier, four learners pooled; labels classed by pop1_noisy
+  errors on all labels                   CH4 (n=115)             H2O (n=205)             CO2 (n=135)             NH3 (n=135)             all (n=590)
+    q = 0.70                       53.0 / 31.3 /15.7        35.1 / 27.8 /37.1        44.4 / 30.4 /25.2        50.4 / 28.9 /20.7        44.2 / 29.3 /26.4
+    q = 0.80                       41.7 / 47.0 /11.3        27.8 / 46.8 /25.4        33.3 / 48.9 /17.8        37.8 / 46.7 /15.6        34.1 / 47.3 /18.6
+    q = 0.84                       38.3 / 50.4 /11.3        23.4 / 56.1 /20.5        28.9 / 55.6 /15.6        34.1 / 52.6 /13.3        30.0 / 54.1 /15.9
+    q = 0.90                       25.2 / 67.0 / 7.8        20.0 / 72.2 / 7.8        13.3 / 75.6 /11.1        28.9 / 63.0 / 8.1        21.5 / 69.8 / 8.6
+    q = 0.95                       19.1 / 75.7 / 5.2        13.2 / 82.9 / 3.9         9.6 / 82.2 / 8.1        19.3 / 77.8 / 3.0        14.9 / 80.2 / 4.9
+    q = 0.99                        7.8 / 88.7 / 3.5         4.9 / 95.1 / 0.0         7.4 / 92.6 / 0.0         8.9 / 88.1 / 3.0         6.9 / 91.7 / 1.4
+  errors on present labels                CH4 (n=77)             H2O (n=170)              CO2 (n=99)              NH3 (n=96)             all (n=442)
+    q = 0.70                       51.9 / 33.8 /14.3        32.9 / 31.2 /35.9        40.4 / 27.3 /32.3        44.8 / 29.2 /26.0        40.5 / 30.3 /29.2
+    q = 0.80                       39.0 / 46.8 /14.3        26.5 / 49.4 /24.1        32.3 / 45.5 /22.2        31.2 / 50.0 /18.8        31.0 / 48.2 /20.8
+    q = 0.84                       39.0 / 46.8 /14.3        21.8 / 58.2 /20.0        27.3 / 53.5 /19.2        27.1 / 57.3 /15.6        27.1 / 55.0 /17.9
+    q = 0.90                       28.6 / 62.3 / 9.1        18.2 / 74.7 / 7.1        10.1 / 74.7 /15.2        22.9 / 65.6 /11.5        19.2 / 70.6 /10.2
+    q = 0.95                       19.5 / 75.3 / 5.2        12.4 / 85.3 / 2.4         8.1 / 80.8 /11.1        17.7 / 78.1 / 4.2        13.8 / 81.0 / 5.2
+    q = 0.99                        5.2 / 89.6 / 5.2         4.1 / 95.9 / 0.0         6.1 / 93.9 / 0.0         9.4 / 86.5 / 4.2         5.9 / 92.3 / 1.8
+  errors on absent labels                 CH4 (n=38)              H2O (n=35)              CO2 (n=36)              NH3 (n=39)             all (n=148)
+    q = 0.70                       55.3 / 26.3 /18.4        45.7 / 11.4 /42.9        55.6 / 38.9 / 5.6        64.1 / 28.2 / 7.7        55.4 / 26.4 /18.2
+    q = 0.80                       47.4 / 47.4 / 5.3        34.3 / 34.3 /31.4        36.1 / 58.3 / 5.6        53.8 / 38.5 / 7.7        43.2 / 44.6 /12.2
+    q = 0.84                       36.8 / 57.9 / 5.3        31.4 / 45.7 /22.9        33.3 / 61.1 / 5.6        51.3 / 41.0 / 7.7        38.5 / 51.4 /10.1
+    q = 0.90                       18.4 / 76.3 / 5.3        28.6 / 60.0 /11.4        22.2 / 77.8 / 0.0        43.6 / 56.4 / 0.0        28.4 / 67.6 / 4.1
+    q = 0.95                       18.4 / 76.3 / 5.3        17.1 / 71.4 /11.4        13.9 / 86.1 / 0.0        23.1 / 76.9 / 0.0        18.2 / 77.7 / 4.1
+    q = 0.99                       13.2 / 86.8 / 0.0         8.6 / 91.4 / 0.0        11.1 / 88.9 / 0.0         7.7 / 92.3 / 0.0        10.1 / 89.9 / 0.0
+
+-- classifier, majority vote (split one half); labels classed by pop1_noisy
+  errors on all labels                  CH4 (n=25.5)            H2O (n=47.5)            CO2 (n=30.5)            NH3 (n=31.5)             all (n=135)
+    q = 0.70                       49.0 / 33.3 /17.6        29.5 / 29.5 /41.1        34.4 / 36.1 /29.5        44.4 / 30.2 /25.4        37.8 / 31.9 /30.4
+    q = 0.80                       35.3 / 51.0 /13.7        22.1 / 49.5 /28.4        24.6 / 54.1 /21.3        31.7 / 49.2 /19.0        27.4 / 50.7 /21.9
+    q = 0.84                       31.4 / 54.9 /13.7        17.9 / 60.0 /22.1        21.3 / 60.7 /18.0        28.6 / 55.6 /15.9        23.7 / 58.1 /18.1
+    q = 0.90                       15.7 / 74.5 / 9.8        13.7 / 77.9 / 8.4         6.6 / 80.3 /13.1        23.8 / 66.7 / 9.5        14.8 / 75.2 /10.0
+    q = 0.95                        9.8 / 84.3 / 5.9         8.4 / 87.4 / 4.2         6.6 / 83.6 / 9.8        15.9 / 81.0 / 3.2        10.0 / 84.4 / 5.6
+    q = 0.99                        3.9 / 92.2 / 3.9         1.1 / 98.9 / 0.0         6.6 / 93.4 / 0.0         4.8 / 92.1 / 3.2         3.7 / 94.8 / 1.5
+  errors on present labels              CH4 (n=18.5)              H2O (n=43)            CO2 (n=23.5)              NH3 (n=24)             all (n=109)
+    q = 0.70                       45.9 / 37.8 /16.2        30.2 / 32.6 /37.2        34.0 / 29.8 /36.2        39.6 / 31.2 /29.2        35.8 / 32.6 /31.7
+    q = 0.80                       29.7 / 54.1 /16.2        23.3 / 52.3 /24.4        25.5 / 48.9 /25.5        27.1 / 52.1 /20.8        25.7 / 51.8 /22.5
+    q = 0.84                       29.7 / 54.1 /16.2        18.6 / 61.6 /19.8        21.3 / 57.4 /21.3        22.9 / 60.4 /16.7        22.0 / 59.2 /18.8
+    q = 0.90                       16.2 / 73.0 /10.8        14.0 / 79.1 / 7.0         4.3 / 78.7 /17.0        18.8 / 68.8 /12.5        13.3 / 75.7 /11.0
+    q = 0.95                        8.1 / 86.5 / 5.4         9.3 / 88.4 / 2.3         4.3 / 83.0 /12.8        12.5 / 83.3 / 4.2         8.7 / 85.8 / 5.5
+    q = 0.99                        0.0 / 94.6 / 5.4         1.2 / 98.8 / 0.0         4.3 / 95.7 / 0.0         4.2 / 91.7 / 4.2         2.3 / 95.9 / 1.8
+  errors on absent labels                  CH4 (n=7)             H2O (n=4.5)               CO2 (n=7)             NH3 (n=7.5)              all (n=26)
+    q = 0.70                       57.1 / 21.4 /21.4        22.2 /  0.0 /77.8        35.7 / 57.1 / 7.1        60.0 / 26.7 /13.3        46.2 / 28.8 /25.0
+    q = 0.80                       50.0 / 42.9 / 7.1        11.1 / 22.2 /66.7        21.4 / 71.4 / 7.1        46.7 / 40.0 /13.3        34.6 / 46.2 /19.2
+    q = 0.84                       35.7 / 57.1 / 7.1        11.1 / 44.4 /44.4        21.4 / 71.4 / 7.1        46.7 / 40.0 /13.3        30.8 / 53.8 /15.4
+    q = 0.90                       14.3 / 78.6 / 7.1        11.1 / 66.7 /22.2        14.3 / 85.7 / 0.0        40.0 / 60.0 / 0.0        21.2 / 73.1 / 5.8
+    q = 0.95                       14.3 / 78.6 / 7.1         0.0 / 77.8 /22.2        14.3 / 85.7 / 0.0        26.7 / 73.3 / 0.0        15.4 / 78.8 / 5.8
+    q = 0.99                       14.3 / 85.7 / 0.0         0.0 /100.0 / 0.0        14.3 / 85.7 / 0.0         6.7 / 93.3 / 0.0         9.6 / 90.4 / 0.0
+
+-- classifier, four learners pooled; labels classed by pop1_popprior
+  errors on all labels                   CH4 (n=115)             H2O (n=205)             CO2 (n=135)             NH3 (n=135)             all (n=590)
+    q = 0.70                       57.4 / 41.7 / 0.9        49.8 / 43.4 / 6.8        58.5 / 37.8 / 3.7        54.8 / 43.0 / 2.2        54.4 / 41.7 / 3.9
+    q = 0.80                       47.8 / 51.3 / 0.9        32.7 / 62.4 / 4.9        45.9 / 51.9 / 2.2        38.5 / 61.5 / 0.0        40.0 / 57.6 / 2.4
+    q = 0.84                       43.5 / 56.5 / 0.0        29.3 / 67.3 / 3.4        37.0 / 63.0 / 0.0        34.8 / 65.2 / 0.0        35.1 / 63.7 / 1.2
+    q = 0.90                       39.1 / 60.9 / 0.0        21.0 / 79.0 / 0.0        25.9 / 74.1 / 0.0        23.7 / 76.3 / 0.0        26.3 / 73.7 / 0.0
+    q = 0.95                       33.0 / 67.0 / 0.0        17.6 / 82.4 / 0.0        12.6 / 87.4 / 0.0        16.3 / 83.7 / 0.0        19.2 / 80.8 / 0.0
+    q = 0.99                       16.5 / 83.5 / 0.0         7.8 / 92.2 / 0.0         5.2 / 94.8 / 0.0        11.9 / 88.1 / 0.0         9.8 / 90.2 / 0.0
+  errors on present labels                CH4 (n=77)             H2O (n=170)              CO2 (n=99)              NH3 (n=96)             all (n=442)
+    q = 0.70                       61.0 / 37.7 / 1.3        50.0 / 44.1 / 5.9        56.6 / 38.4 / 5.1        55.2 / 41.7 / 3.1        54.5 / 41.2 / 4.3
+    q = 0.80                       53.2 / 45.5 / 1.3        31.2 / 64.7 / 4.1        43.4 / 53.5 / 3.0        36.5 / 63.5 / 0.0        38.9 / 58.6 / 2.5
+    q = 0.84                       48.1 / 51.9 / 0.0        28.2 / 69.4 / 2.4        31.3 / 68.7 / 0.0        32.3 / 67.7 / 0.0        33.3 / 65.8 / 0.9
+    q = 0.90                       44.2 / 55.8 / 0.0        21.2 / 78.8 / 0.0        21.2 / 78.8 / 0.0        21.9 / 78.1 / 0.0        25.3 / 74.7 / 0.0
+    q = 0.95                       37.7 / 62.3 / 0.0        19.4 / 80.6 / 0.0         9.1 / 90.9 / 0.0        12.5 / 87.5 / 0.0        18.8 / 81.2 / 0.0
+    q = 0.99                       18.2 / 81.8 / 0.0         8.8 / 91.2 / 0.0         4.0 / 96.0 / 0.0        12.5 / 87.5 / 0.0        10.2 / 89.8 / 0.0
+  errors on absent labels                 CH4 (n=38)              H2O (n=35)              CO2 (n=36)              NH3 (n=39)             all (n=148)
+    q = 0.70                       50.0 / 50.0 / 0.0        48.6 / 40.0 /11.4        63.9 / 36.1 / 0.0        53.8 / 46.2 / 0.0        54.1 / 43.2 / 2.7
+    q = 0.80                       36.8 / 63.2 / 0.0        40.0 / 51.4 / 8.6        52.8 / 47.2 / 0.0        43.6 / 56.4 / 0.0        43.2 / 54.7 / 2.0
+    q = 0.84                       34.2 / 65.8 / 0.0        34.3 / 57.1 / 8.6        52.8 / 47.2 / 0.0        41.0 / 59.0 / 0.0        40.5 / 57.4 / 2.0
+    q = 0.90                       28.9 / 71.1 / 0.0        20.0 / 80.0 / 0.0        38.9 / 61.1 / 0.0        28.2 / 71.8 / 0.0        29.1 / 70.9 / 0.0
+    q = 0.95                       23.7 / 76.3 / 0.0         8.6 / 91.4 / 0.0        22.2 / 77.8 / 0.0        25.6 / 74.4 / 0.0        20.3 / 79.7 / 0.0
+    q = 0.99                       13.2 / 86.8 / 0.0         2.9 / 97.1 / 0.0         8.3 / 91.7 / 0.0        10.3 / 89.7 / 0.0         8.8 / 91.2 / 0.0
+
+-- classifier, majority vote (split one half); labels classed by pop1_popprior
+  errors on all labels                  CH4 (n=25.5)            H2O (n=47.5)            CO2 (n=30.5)            NH3 (n=31.5)             all (n=135)
+    q = 0.70                       51.0 / 49.0 / 0.0        46.3 / 45.3 / 8.4        54.1 / 41.0 / 4.9        49.2 / 47.6 / 3.2        49.6 / 45.6 / 4.8
+    q = 0.80                       41.2 / 58.8 / 0.0        29.5 / 64.2 / 6.3        41.0 / 55.7 / 3.3        31.7 / 68.3 / 0.0        34.8 / 62.2 / 3.0
+    q = 0.84                       37.3 / 62.7 / 0.0        25.3 / 70.5 / 4.2        32.8 / 67.2 / 0.0        28.6 / 71.4 / 0.0        30.0 / 68.5 / 1.5
+    q = 0.90                       33.3 / 66.7 / 0.0        17.9 / 82.1 / 0.0        23.0 / 77.0 / 0.0        19.0 / 81.0 / 0.0        22.2 / 77.8 / 0.0
+    q = 0.95                       33.3 / 66.7 / 0.0        16.8 / 83.2 / 0.0         9.8 / 90.2 / 0.0         9.5 / 90.5 / 0.0        16.7 / 83.3 / 0.0
+    q = 0.99                       13.7 / 86.3 / 0.0         7.4 / 92.6 / 0.0         1.6 / 98.4 / 0.0         6.3 / 93.7 / 0.0         7.0 / 93.0 / 0.0
+  errors on present labels              CH4 (n=18.5)              H2O (n=43)            CO2 (n=23.5)              NH3 (n=24)             all (n=109)
+    q = 0.70                       56.8 / 43.2 / 0.0        48.8 / 44.2 / 7.0        53.2 / 40.4 / 6.4        50.0 / 45.8 / 4.2        51.4 / 43.6 / 5.0
+    q = 0.80                       48.6 / 51.4 / 0.0        30.2 / 65.1 / 4.7        38.3 / 57.4 / 4.3        31.2 / 68.8 / 0.0        35.3 / 61.9 / 2.8
+    q = 0.84                       43.2 / 56.8 / 0.0        26.7 / 70.9 / 2.3        27.7 / 72.3 / 0.0        27.1 / 72.9 / 0.0        29.8 / 69.3 / 0.9
+    q = 0.90                       37.8 / 62.2 / 0.0        19.8 / 80.2 / 0.0        17.0 / 83.0 / 0.0        18.8 / 81.2 / 0.0        22.0 / 78.0 / 0.0
+    q = 0.95                       37.8 / 62.2 / 0.0        18.6 / 81.4 / 0.0         4.3 / 95.7 / 0.0         6.2 / 93.8 / 0.0        16.1 / 83.9 / 0.0
+    q = 0.99                       13.5 / 86.5 / 0.0         8.1 / 91.9 / 0.0         0.0 /100.0 / 0.0         6.2 / 93.8 / 0.0         6.9 / 93.1 / 0.0
+  errors on absent labels                  CH4 (n=7)             H2O (n=4.5)               CO2 (n=7)             NH3 (n=7.5)              all (n=26)
+    q = 0.70                       35.7 / 64.3 / 0.0        22.2 / 55.6 /22.2        57.1 / 42.9 / 0.0        46.7 / 53.3 / 0.0        42.3 / 53.8 / 3.8
+    q = 0.80                       21.4 / 78.6 / 0.0        22.2 / 55.6 /22.2        50.0 / 50.0 / 0.0        33.3 / 66.7 / 0.0        32.7 / 63.5 / 3.8
+    q = 0.84                       21.4 / 78.6 / 0.0        11.1 / 66.7 /22.2        50.0 / 50.0 / 0.0        33.3 / 66.7 / 0.0        30.8 / 65.4 / 3.8
+    q = 0.90                       21.4 / 78.6 / 0.0         0.0 /100.0 / 0.0        42.9 / 57.1 / 0.0        20.0 / 80.0 / 0.0        23.1 / 76.9 / 0.0
+    q = 0.95                       21.4 / 78.6 / 0.0         0.0 /100.0 / 0.0        28.6 / 71.4 / 0.0        20.0 / 80.0 / 0.0        19.2 / 80.8 / 0.0
+    q = 0.99                       14.3 / 85.7 / 0.0         0.0 /100.0 / 0.0         7.1 / 92.9 / 0.0         6.7 / 93.3 / 0.0         7.7 / 92.3 / 0.0
+
+-- classifier, four learners pooled; labels classed by pop1_noisy_popprior
+  errors on all labels                   CH4 (n=115)             H2O (n=205)             CO2 (n=135)             NH3 (n=135)             all (n=590)
+    q = 0.70                       56.5 / 24.3 /19.1        38.5 / 34.6 /26.8        45.9 / 34.8 /19.3        49.6 / 31.9 /18.5        46.3 / 32.0 /21.7
+    q = 0.80                       48.7 / 40.0 /11.3        29.8 / 50.7 /19.5        34.8 / 49.6 /15.6        34.8 / 54.8 /10.4        35.8 / 49.3 /14.9
+    q = 0.84                       36.5 / 52.2 /11.3        26.3 / 61.5 /12.2        21.5 / 64.4 /14.1        31.1 / 58.5 /10.4        28.3 / 59.7 /12.0
+    q = 0.90                       26.1 / 68.7 / 5.2        17.1 / 73.7 / 9.3        14.1 / 74.8 /11.1        23.7 / 68.1 / 8.1        19.7 / 71.7 / 8.6
+    q = 0.95                       19.1 / 75.7 / 5.2        10.7 / 87.3 / 2.0         9.6 / 82.2 / 8.1        17.8 / 79.3 / 3.0        13.7 / 82.0 / 4.2
+    q = 0.99                        5.2 / 91.3 / 3.5         5.4 / 94.6 / 0.0         3.7 / 96.3 / 0.0         8.9 / 91.1 / 0.0         5.8 / 93.6 / 0.7
+  errors on present labels                CH4 (n=77)             H2O (n=170)              CO2 (n=99)              NH3 (n=96)             all (n=442)
+    q = 0.70                       58.4 / 22.1 /19.5        38.8 / 37.6 /23.5        44.4 / 31.3 /24.2        49.0 / 28.1 /22.9        45.7 / 31.4 /22.9
+    q = 0.80                       51.9 / 33.8 /14.3        28.8 / 56.5 /14.7        34.3 / 46.5 /19.2        32.3 / 56.2 /11.5        34.8 / 50.2 /14.9
+    q = 0.84                       40.3 / 45.5 /14.3        25.3 / 67.6 / 7.1        18.2 / 62.6 /19.2        31.2 / 57.3 /11.5        27.6 / 60.4 /12.0
+    q = 0.90                       31.2 / 63.6 / 5.2        17.1 / 78.2 / 4.7        13.1 / 71.7 /15.2        22.9 / 68.8 / 8.3        19.9 / 72.2 / 7.9
+    q = 0.95                       20.8 / 74.0 / 5.2        10.6 / 89.4 / 0.0         8.1 / 80.8 /11.1        18.8 / 77.1 / 4.2        13.6 / 82.1 / 4.3
+    q = 0.99                        7.8 / 87.0 / 5.2         5.3 / 94.7 / 0.0         3.0 / 97.0 / 0.0         9.4 / 90.6 / 0.0         6.1 / 93.0 / 0.9
+  errors on absent labels                 CH4 (n=38)              H2O (n=35)              CO2 (n=36)              NH3 (n=39)             all (n=148)
+    q = 0.70                       52.6 / 28.9 /18.4        37.1 / 20.0 /42.9        50.0 / 44.4 / 5.6        51.3 / 41.0 / 7.7        48.0 / 33.8 /18.2
+    q = 0.80                       42.1 / 52.6 / 5.3        34.3 / 22.9 /42.9        36.1 / 58.3 / 5.6        41.0 / 51.3 / 7.7        38.5 / 46.6 /14.9
+    q = 0.84                       28.9 / 65.8 / 5.3        31.4 / 31.4 /37.1        30.6 / 69.4 / 0.0        30.8 / 61.5 / 7.7        30.4 / 57.4 /12.2
+    q = 0.90                       15.8 / 78.9 / 5.3        17.1 / 51.4 /31.4        16.7 / 83.3 / 0.0        25.6 / 66.7 / 7.7        18.9 / 70.3 /10.8
+    q = 0.95                       15.8 / 78.9 / 5.3        11.4 / 77.1 /11.4        13.9 / 86.1 / 0.0        15.4 / 84.6 / 0.0        14.2 / 81.8 / 4.1
+    q = 0.99                        0.0 /100.0 / 0.0         5.7 / 94.3 / 0.0         5.6 / 94.4 / 0.0         7.7 / 92.3 / 0.0         4.7 / 95.3 / 0.0
+
+-- classifier, majority vote (split one half); labels classed by pop1_noisy_popprior
+  errors on all labels                  CH4 (n=25.5)            H2O (n=47.5)            CO2 (n=30.5)            NH3 (n=31.5)             all (n=135)
+    q = 0.70                       52.9 / 25.5 /21.6        34.7 / 35.8 /29.5        37.7 / 39.3 /23.0        44.4 / 33.3 /22.2        41.1 / 34.1 /24.8
+    q = 0.80                       47.1 / 39.2 /13.7        24.2 / 54.7 /21.1        26.2 / 55.7 /18.0        28.6 / 58.7 /12.7        30.0 / 53.0 /17.0
+    q = 0.84                       29.4 / 56.9 /13.7        21.1 / 66.3 /12.6        11.5 / 72.1 /16.4        25.4 / 61.9 /12.7        21.5 / 64.8 /13.7
+    q = 0.90                       17.6 / 76.5 / 5.9        12.6 / 76.8 /10.5         6.6 / 80.3 /13.1        20.6 / 69.8 / 9.5        14.1 / 75.9 /10.0
+    q = 0.95                        9.8 / 84.3 / 5.9         6.3 / 91.6 / 2.1         6.6 / 83.6 / 9.8        15.9 / 81.0 / 3.2         9.3 / 85.9 / 4.8
+    q = 0.99                        0.0 / 96.1 / 3.9         2.1 / 97.9 / 0.0         1.6 / 98.4 / 0.0         4.8 / 95.2 / 0.0         2.2 / 97.0 / 0.7
+  errors on present labels              CH4 (n=18.5)              H2O (n=43)            CO2 (n=23.5)              NH3 (n=24)             all (n=109)
+    q = 0.70                       51.4 / 27.0 /21.6        37.2 / 38.4 /24.4        38.3 / 34.0 /27.7        43.8 / 31.2 /25.0        41.3 / 33.9 /24.8
+    q = 0.80                       45.9 / 37.8 /16.2        25.6 / 59.3 /15.1        27.7 / 51.1 /21.3        25.0 / 62.5 /12.5        29.4 / 54.6 /16.1
+    q = 0.84                       29.7 / 54.1 /16.2        22.1 / 70.9 / 7.0         8.5 / 70.2 /21.3        25.0 / 62.5 /12.5        21.1 / 66.1 /12.8
+    q = 0.90                       18.9 / 75.7 / 5.4        14.0 / 81.4 / 4.7         4.3 / 78.7 /17.0        18.8 / 72.9 / 8.3        13.8 / 78.0 / 8.3
+    q = 0.95                        8.1 / 86.5 / 5.4         7.0 / 93.0 / 0.0         4.3 / 83.0 /12.8        14.6 / 81.2 / 4.2         8.3 / 87.2 / 4.6
+    q = 0.99                        0.0 / 94.6 / 5.4         2.3 / 97.7 / 0.0         0.0 /100.0 / 0.0         4.2 / 95.8 / 0.0         1.8 / 97.2 / 0.9
+  errors on absent labels                  CH4 (n=7)             H2O (n=4.5)               CO2 (n=7)             NH3 (n=7.5)              all (n=26)
+    q = 0.70                       57.1 / 21.4 /21.4        11.1 / 11.1 /77.8        35.7 / 57.1 / 7.1        46.7 / 40.0 /13.3        40.4 / 34.6 /25.0
+    q = 0.80                       50.0 / 42.9 / 7.1        11.1 / 11.1 /77.8        21.4 / 71.4 / 7.1        40.0 / 46.7 /13.3        32.7 / 46.2 /21.2
+    q = 0.84                       28.6 / 64.3 / 7.1        11.1 / 22.2 /66.7        21.4 / 78.6 / 0.0        26.7 / 60.0 /13.3        23.1 / 59.6 /17.3
+    q = 0.90                       14.3 / 78.6 / 7.1         0.0 / 33.3 /66.7        14.3 / 85.7 / 0.0        26.7 / 60.0 /13.3        15.4 / 67.3 /17.3
+    q = 0.95                       14.3 / 78.6 / 7.1         0.0 / 77.8 /22.2        14.3 / 85.7 / 0.0        20.0 / 80.0 / 0.0        13.5 / 80.8 / 5.8
+    q = 0.99                        0.0 /100.0 / 0.0         0.0 /100.0 / 0.0         7.1 / 92.9 / 0.0         6.7 / 93.3 / 0.0         3.8 / 96.2 / 0.0
+
+-- classifier, four learners pooled; labels classed by pop1_freeradius
+  errors on all labels                   CH4 (n=115)             H2O (n=205)             CO2 (n=135)             NH3 (n=135)             all (n=590)
+    q = 0.70                       62.6 / 36.5 / 0.9        43.9 / 43.9 /12.2        52.6 / 40.7 / 6.7        55.6 / 32.6 /11.9        52.2 / 39.2 / 8.6
+    q = 0.80                       48.7 / 50.4 / 0.9        29.8 / 65.4 / 4.9        44.4 / 54.1 / 1.5        43.7 / 54.1 / 2.2        40.0 / 57.3 / 2.7
+    q = 0.84                       48.7 / 50.4 / 0.9        27.3 / 67.8 / 4.9        36.3 / 63.7 / 0.0        37.0 / 60.7 / 2.2        35.8 / 61.9 / 2.4
+    q = 0.90                       42.6 / 57.4 / 0.0        24.9 / 73.2 / 2.0        25.2 / 74.8 / 0.0        25.2 / 74.8 / 0.0        28.5 / 70.8 / 0.7
+    q = 0.95                       31.3 / 68.7 / 0.0        16.1 / 82.0 / 2.0        13.3 / 86.7 / 0.0        18.5 / 81.5 / 0.0        19.0 / 80.3 / 0.7
+    q = 0.99                       16.5 / 83.5 / 0.0         9.3 / 90.7 / 0.0         4.4 / 95.6 / 0.0        13.3 / 86.7 / 0.0        10.5 / 89.5 / 0.0
+  errors on present labels                CH4 (n=77)             H2O (n=170)              CO2 (n=99)              NH3 (n=96)             all (n=442)
+    q = 0.70                       66.2 / 32.5 / 1.3        42.4 / 43.5 /14.1        48.5 / 42.4 / 9.1        56.2 / 29.2 /14.6        50.9 / 38.2 /10.9
+    q = 0.80                       54.5 / 44.2 / 1.3        26.5 / 67.6 / 5.9        41.4 / 56.6 / 2.0        40.6 / 56.2 / 3.1        37.8 / 58.6 / 3.6
+    q = 0.84                       54.5 / 44.2 / 1.3        24.7 / 69.4 / 5.9        33.3 / 66.7 / 0.0        33.3 / 63.5 / 3.1        33.7 / 63.1 / 3.2
+    q = 0.90                       46.8 / 53.2 / 0.0        22.9 / 74.7 / 2.4        21.2 / 78.8 / 0.0        20.8 / 79.2 / 0.0        26.2 / 72.9 / 0.9
+    q = 0.95                       35.1 / 64.9 / 0.0        16.5 / 81.2 / 2.4         9.1 / 90.9 / 0.0        12.5 / 87.5 / 0.0        17.2 / 81.9 / 0.9
+    q = 0.99                       18.2 / 81.8 / 0.0        10.6 / 89.4 / 0.0         4.0 / 96.0 / 0.0        12.5 / 87.5 / 0.0        10.9 / 89.1 / 0.0
+  errors on absent labels                 CH4 (n=38)              H2O (n=35)              CO2 (n=36)              NH3 (n=39)             all (n=148)
+    q = 0.70                       55.3 / 44.7 / 0.0        51.4 / 45.7 / 2.9        63.9 / 36.1 / 0.0        53.8 / 41.0 / 5.1        56.1 / 41.9 / 2.0
+    q = 0.80                       36.8 / 63.2 / 0.0        45.7 / 54.3 / 0.0        52.8 / 47.2 / 0.0        51.3 / 48.7 / 0.0        46.6 / 53.4 / 0.0
+    q = 0.84                       36.8 / 63.2 / 0.0        40.0 / 60.0 / 0.0        44.4 / 55.6 / 0.0        46.2 / 53.8 / 0.0        41.9 / 58.1 / 0.0
+    q = 0.90                       34.2 / 65.8 / 0.0        34.3 / 65.7 / 0.0        36.1 / 63.9 / 0.0        35.9 / 64.1 / 0.0        35.1 / 64.9 / 0.0
+    q = 0.95                       23.7 / 76.3 / 0.0        14.3 / 85.7 / 0.0        25.0 / 75.0 / 0.0        33.3 / 66.7 / 0.0        24.3 / 75.7 / 0.0
+    q = 0.99                       13.2 / 86.8 / 0.0         2.9 / 97.1 / 0.0         5.6 / 94.4 / 0.0        15.4 / 84.6 / 0.0         9.5 / 90.5 / 0.0
+
+-- classifier, majority vote (split one half); labels classed by pop1_freeradius
+  errors on all labels                  CH4 (n=25.5)            H2O (n=47.5)            CO2 (n=30.5)            NH3 (n=31.5)             all (n=135)
+    q = 0.70                       54.9 / 45.1 / 0.0        38.9 / 47.4 /13.7        47.5 / 44.3 / 8.2        49.2 / 36.5 /14.3        46.3 / 43.7 /10.0
+    q = 0.80                       43.1 / 56.9 / 0.0        25.3 / 68.4 / 6.3        39.3 / 59.0 / 1.6        38.1 / 58.7 / 3.2        34.8 / 61.9 / 3.3
+    q = 0.84                       43.1 / 56.9 / 0.0        22.1 / 71.6 / 6.3        32.8 / 67.2 / 0.0        31.7 / 65.1 / 3.2        30.7 / 66.3 / 3.0
+    q = 0.90                       37.3 / 62.7 / 0.0        21.1 / 76.8 / 2.1        19.7 / 80.3 / 0.0        20.6 / 79.4 / 0.0        23.7 / 75.6 / 0.7
+    q = 0.95                       27.5 / 72.5 / 0.0        14.7 / 83.2 / 2.1         9.8 / 90.2 / 0.0        12.7 / 87.3 / 0.0        15.6 / 83.7 / 0.7
+    q = 0.99                       11.8 / 88.2 / 0.0         9.5 / 90.5 / 0.0         1.6 / 98.4 / 0.0         6.3 / 93.7 / 0.0         7.4 / 92.6 / 0.0
+  errors on present labels              CH4 (n=18.5)              H2O (n=43)            CO2 (n=23.5)              NH3 (n=24)             all (n=109)
+    q = 0.70                       62.2 / 37.8 / 0.0        40.7 / 44.2 /15.1        44.7 / 44.7 /10.6        50.0 / 33.3 /16.7        47.2 / 40.8 /11.9
+    q = 0.80                       51.4 / 48.6 / 0.0        25.6 / 67.4 / 7.0        38.3 / 59.6 / 2.1        35.4 / 60.4 / 4.2        34.9 / 61.0 / 4.1
+    q = 0.84                       51.4 / 48.6 / 0.0        23.3 / 69.8 / 7.0        31.9 / 68.1 / 0.0        29.2 / 66.7 / 4.2        31.2 / 65.1 / 3.7
+    q = 0.90                       43.2 / 56.8 / 0.0        22.1 / 75.6 / 2.3        17.0 / 83.0 / 0.0        16.7 / 83.3 / 0.0        23.4 / 75.7 / 0.9
+    q = 0.95                       32.4 / 67.6 / 0.0        15.1 / 82.6 / 2.3         4.3 / 95.7 / 0.0         6.2 / 93.8 / 0.0        13.8 / 85.3 / 0.9
+    q = 0.99                       10.8 / 89.2 / 0.0        10.5 / 89.5 / 0.0         0.0 /100.0 / 0.0         6.2 / 93.8 / 0.0         7.3 / 92.7 / 0.0
+  errors on absent labels                  CH4 (n=7)             H2O (n=4.5)               CO2 (n=7)             NH3 (n=7.5)              all (n=26)
+    q = 0.70                       35.7 / 64.3 / 0.0        22.2 / 77.8 / 0.0        57.1 / 42.9 / 0.0        46.7 / 46.7 / 6.7        42.3 / 55.8 / 1.9
+    q = 0.80                       21.4 / 78.6 / 0.0        22.2 / 77.8 / 0.0        42.9 / 57.1 / 0.0        46.7 / 53.3 / 0.0        34.6 / 65.4 / 0.0
+    q = 0.84                       21.4 / 78.6 / 0.0        11.1 / 88.9 / 0.0        35.7 / 64.3 / 0.0        40.0 / 60.0 / 0.0        28.8 / 71.2 / 0.0
+    q = 0.90                       21.4 / 78.6 / 0.0        11.1 / 88.9 / 0.0        28.6 / 71.4 / 0.0        33.3 / 66.7 / 0.0        25.0 / 75.0 / 0.0
+    q = 0.95                       14.3 / 85.7 / 0.0        11.1 / 88.9 / 0.0        28.6 / 71.4 / 0.0        33.3 / 66.7 / 0.0        23.1 / 76.9 / 0.0
+    q = 0.99                       14.3 / 85.7 / 0.0         0.0 /100.0 / 0.0         7.1 / 92.9 / 0.0         6.7 / 93.3 / 0.0         7.7 / 92.3 / 0.0
+
+-- classifier, majority vote (split one half), mean of ten draws; labels classed by mcs
+  errors on all labels                 CH4 (n=39.65)           H2O (n=48.15)             CO2 (n=4.1)            NH3 (n=7.45)           all (n=99.35)
+    q = 0.70                       59.8 / 33.2 / 7.1        74.5 / 15.3 /10.3        54.9 / 45.1 / 0.0        85.9 / 14.1 / 0.0        68.6 / 23.6 / 7.8
+    q = 0.80                       56.7 / 43.3 / 0.0        64.7 / 33.6 / 1.7        41.5 / 58.5 / 0.0        75.8 / 24.2 / 0.0        61.4 / 37.8 / 0.8
+    q = 0.84                       52.7 / 47.3 / 0.0        62.8 / 35.5 / 1.7        32.9 / 67.1 / 0.0        65.8 / 34.2 / 0.0        57.8 / 41.4 / 0.8
+    q = 0.90                       44.6 / 55.4 / 0.0        58.6 / 41.4 / 0.0        26.8 / 73.2 / 0.0        63.8 / 36.2 / 0.0        52.1 / 47.9 / 0.0
+    q = 0.95                       39.2 / 60.8 / 0.0        49.0 / 51.0 / 0.0        11.0 / 89.0 / 0.0        49.7 / 50.3 / 0.0        43.6 / 56.4 / 0.0
+    q = 0.99                       32.0 / 68.0 / 0.0        33.1 / 66.9 / 0.0         3.7 / 96.3 / 0.0        17.4 / 82.6 / 0.0        30.3 / 69.7 / 0.0
+  errors on present labels              CH4 (n=2.75)           H2O (n=30.65)            CO2 (n=1.85)             NH3 (n=2.8)           all (n=38.05)
+    q = 0.70                      100.0 /  0.0 / 0.0        93.3 /  6.7 / 0.0         0.0 /100.0 / 0.0        75.0 / 25.0 / 0.0        87.9 / 12.1 / 0.0
+    q = 0.80                       92.7 /  7.3 / 0.0        81.2 / 18.8 / 0.0         0.0 /100.0 / 0.0        51.8 / 48.2 / 0.0        76.0 / 24.0 / 0.0
+    q = 0.84                       85.5 / 14.5 / 0.0        78.3 / 21.7 / 0.0         0.0 /100.0 / 0.0        25.0 / 75.0 / 0.0        71.1 / 28.9 / 0.0
+    q = 0.90                       61.8 / 38.2 / 0.0        72.6 / 27.4 / 0.0         0.0 /100.0 / 0.0        25.0 / 75.0 / 0.0        64.8 / 35.2 / 0.0
+    q = 0.95                       38.2 / 61.8 / 0.0        59.4 / 40.6 / 0.0         0.0 /100.0 / 0.0        25.0 / 75.0 / 0.0        52.4 / 47.6 / 0.0
+    q = 0.99                       20.0 / 80.0 / 0.0        35.1 / 64.9 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        29.7 / 70.3 / 0.0
+  errors on absent labels               CH4 (n=36.9)            H2O (n=17.5)            CO2 (n=2.25)            NH3 (n=4.65)            all (n=61.3)
+    q = 0.70                       56.8 / 35.6 / 7.6        41.4 / 30.3 /28.3       100.0 /  0.0 / 0.0        92.5 /  7.5 / 0.0        56.7 / 30.7 /12.6
+    q = 0.80                       54.1 / 45.9 / 0.0        35.7 / 59.7 / 4.6        75.6 / 24.4 / 0.0        90.3 /  9.7 / 0.0        52.4 / 46.3 / 1.3
+    q = 0.84                       50.3 / 49.7 / 0.0        35.7 / 59.7 / 4.6        60.0 / 40.0 / 0.0        90.3 /  9.7 / 0.0        49.5 / 49.2 / 1.3
+    q = 0.90                       43.4 / 56.6 / 0.0        34.0 / 66.0 / 0.0        48.9 / 51.1 / 0.0        87.1 / 12.9 / 0.0        44.2 / 55.8 / 0.0
+    q = 0.95                       39.3 / 60.7 / 0.0        30.9 / 69.1 / 0.0        20.0 / 80.0 / 0.0        64.5 / 35.5 / 0.0        38.1 / 61.9 / 0.0
+    q = 0.99                       32.9 / 67.1 / 0.0        29.7 / 70.3 / 0.0         6.7 / 93.3 / 0.0        28.0 / 72.0 / 0.0        30.7 / 69.3 / 0.0
+
+-- matched ensemble, mean of ten draws; labels classed by mcs
+  errors on all labels                  CH4 (n=30.6)            H2O (n=27.1)            CO2 (n=12.9)             NH3 (n=8.6)            all (n=79.2)
+    q = 0.70                       46.4 / 43.8 / 9.8        38.7 / 39.5 /21.8        89.9 / 10.1 / 0.0        80.2 / 19.8 / 0.0        54.5 / 34.2 /11.2
+    q = 0.80                       43.1 / 56.9 / 0.0        34.7 / 61.6 / 3.7        76.7 / 23.3 / 0.0        62.8 / 37.2 / 0.0        47.9 / 50.9 / 1.3
+    q = 0.84                       37.6 / 62.4 / 0.0        34.3 / 62.0 / 3.7        66.7 / 33.3 / 0.0        62.8 / 37.2 / 0.0        43.9 / 54.8 / 1.3
+    q = 0.90                       28.4 / 71.6 / 0.0        29.2 / 70.8 / 0.0        51.9 / 48.1 / 0.0        55.8 / 44.2 / 0.0        35.5 / 64.5 / 0.0
+    q = 0.95                       23.2 / 76.8 / 0.0        24.4 / 75.6 / 0.0        30.2 / 69.8 / 0.0        40.7 / 59.3 / 0.0        26.6 / 73.4 / 0.0
+    q = 0.99                       17.6 / 82.4 / 0.0        15.1 / 84.9 / 0.0        13.2 / 86.8 / 0.0         9.3 / 90.7 / 0.0        15.2 / 84.8 / 0.0
+  errors on present labels               CH4 (n=0.1)             H2O (n=4.5)             CO2 (n=1.2)             NH3 (n=0.1)             all (n=5.9)
+    q = 0.70                      100.0 /  0.0 / 0.0        91.1 /  8.9 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        71.2 / 28.8 / 0.0
+    q = 0.80                      100.0 /  0.0 / 0.0        84.4 / 15.6 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        66.1 / 33.9 / 0.0
+    q = 0.84                      100.0 /  0.0 / 0.0        82.2 / 17.8 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        64.4 / 35.6 / 0.0
+    q = 0.90                      100.0 /  0.0 / 0.0        71.1 / 28.9 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        55.9 / 44.1 / 0.0
+    q = 0.95                        0.0 /100.0 / 0.0        62.2 / 37.8 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        47.5 / 52.5 / 0.0
+    q = 0.99                        0.0 /100.0 / 0.0        17.8 / 82.2 / 0.0         0.0 /100.0 / 0.0         0.0 /100.0 / 0.0        13.6 / 86.4 / 0.0
+  errors on absent labels               CH4 (n=30.5)            H2O (n=22.6)            CO2 (n=11.7)             NH3 (n=8.5)            all (n=73.3)
+    q = 0.70                       46.2 / 43.9 / 9.8        28.3 / 45.6 /26.1        99.1 /  0.9 / 0.0        81.2 / 18.8 / 0.0        53.2 / 34.7 /12.1
+    q = 0.80                       43.0 / 57.0 / 0.0        24.8 / 70.8 / 4.4        84.6 / 15.4 / 0.0        63.5 / 36.5 / 0.0        46.4 / 52.3 / 1.4
+    q = 0.84                       37.4 / 62.6 / 0.0        24.8 / 70.8 / 4.4        73.5 / 26.5 / 0.0        63.5 / 36.5 / 0.0        42.3 / 56.3 / 1.4
+    q = 0.90                       28.2 / 71.8 / 0.0        20.8 / 79.2 / 0.0        57.3 / 42.7 / 0.0        56.5 / 43.5 / 0.0        33.8 / 66.2 / 0.0
+    q = 0.95                       23.3 / 76.7 / 0.0        16.8 / 83.2 / 0.0        33.3 / 66.7 / 0.0        41.2 / 58.8 / 0.0        25.0 / 75.0 / 0.0
+    q = 0.99                       17.7 / 82.3 / 0.0        14.6 / 85.4 / 0.0        14.5 / 85.5 / 0.0         9.4 / 90.6 / 0.0        15.3 / 84.7 / 0.0

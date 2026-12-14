@@ -167,3 +167,13 @@ Optional, R8(f): a prospective test. The frozen ensemble can be applied to JWST 
 - The factorial may show that a simpler cell matches the ensemble. The paper then reports that; R6 says this would still be a finding.
 - The ladder may not bring the retrieval to the published water class on WASP-39 b even at L5. The result is then reported as an unresolved misspecification, with the fit quality at each rung as the evidence.
 - Nine thousand words is a cut of more than four fifths of the main text. Results that leave the main text keep their numbers in the supplement; none is deleted.
+
+## 9. Notes added while the work runs
+
+**13 December, after reading Radica et al. (notes in `jhss/r2_literature_notes.md`).**
+- Radica et al. retrieve three simulated benchmarks, WASP-39 b among them, with a model identical to the one that made the spectra: nine gases, abundances over 10⁻¹² to 10⁻¹, the radius free, a haze slope and patchy clouds, temperature free over 100 to 2,000 K. Their criterion is a posterior bounded away from the lower prior edge. Our rung L5 is close to their set-up, so the ladder ends where their study starts; the contrast the reviewer sees is between a bounded posterior under a correct model and an abundance class under a misspecified one.
+- The baseline's temperature floor, 0.7 of the catalogue temperature, is 819 K for WASP-39 b, above most published terminator temperatures (666 to 812 K). Two rungs were therefore added before any rung ran: L2t (temperature prior 0.3 to 1.5 of the catalogue value, alone) and L6 (L5 with that prior). They are outside the committed expectations AG9 to AG15 and are reported as additions.
+- Our baseline result on WASP-39 b (H₂O at 10⁻⁵·⁰, CO₂ at 10⁻⁷) has two published analogues, both from spectra without a short-wavelength baseline: Lueber et al. with G395H and a grey cloud (H₂O 10⁻⁵·³) and Constantinou et al. with PRISM at 3 to 5 µm (10⁻⁴·⁹). To cite in the new section.
+- Radica's Tier 1 for WASP-39 b is about 0.3 of a transit; this manuscript's is one transit. To state when the two are compared.
+- Corrections to make in the manuscript and repository: the note in `results/jwst_panel/label_sources.csv` that calls the Constantinou data G395H (it is PRISM, 3 to 5 µm); the sentence in Section 2.6 that no free retrieval prints a CH₄ limit for WASP-39 b (Niraula et al. print 10⁻⁵·⁵⁵; the absent label is unaffected); the significance quoted for Schlawin et al. (3.6σ in their abstract, 3.8σ in their text).
+- Not modelled in the ladder: patchy clouds, which this forward model does not have. If L5 and L6 do not reach the published water class, a patchy-cloud rung (a weighted sum of a cloudy and a clear spectrum) is the next step.
