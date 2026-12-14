@@ -53,7 +53,7 @@ One result of the new curves is reported although it went against the recorded e
 
 The manuscript now presents the matched ensemble as this decomposition, not as a new method whose parts are new. Of the eight expectations recorded before the factorial ran, three were met, three in part and two were not; the misses, an overestimate of the thresholds' effect and of the synergy, are reported in the text.
 
-**Where.** Sections 2.5, 2.6 and 3.5; {{Table:factorial}}; {{Figure:factorial}}; Section 4; Supplementary Section [[TODO: factorial tables]].
+**Where.** Sections 2.5, 2.6 and 3.5; {{Table:factorial}}; {{Figure:factorial}}; Section 4; Supplementary Section S12 (Tables S17 to S20).
 
 ## Comment 4. Comparators, significance, baselines and per-molecule rates
 
@@ -63,11 +63,11 @@ The manuscript now presents the matched ensemble as this decomposition, not as a
 
 1. *Principal baselines.* The matched ensemble is now compared first with the haze+deck-retrained design and with the four-learner classifier on the broader population. The routing method is no longer a principal comparator and has moved to the supplement.
 2. *Statistical separation.* On the held-out grids the ensemble leads the haze+deck-retrained design by 0.089 to 0.130 and the four-learner vote on the broad population by 0.031 to 0.054 on the primary metric, every interval above zero; against the four-learner classifier on the full broader population with matched inputs the lead is 0.000 to 0.035, above zero in three of four cases (Comment 3). On the real spectra the ensemble is not separated from either simple baseline at JWST precision (84.0 of 105 labels, against 83.0 and 86.0); at Tier-1 noise it leads the haze+deck-retrained design by 5.4 of 88 (0.3 to 10.5) and is level with the vote (+0.5; −2.0 to +3.2). The manuscript states both results.
-3. *All-absent baseline.* Every real-label score is now given beside the score of calling every label absent ({{Table:real}}): 64 of 105 at JWST precision and 54 of 88 at Tier-1 noise.
-4. *Per-molecule rates.* Sensitivity, specificity and false-present rate per molecule, and the positive predictive value expected at prevalences of 2, 10, 30 and 50 %, are tabulated for each design on each grid and precision (Supplementary [[TODO: table]]), with the main text giving the consequence: at 2 % prevalence a present call from the ensemble is right in 5-11 % of cases, and at 10 % in 21-40 %.
+3. *All-absent baseline.* Every real-label score is now given beside the score of calling every label absent ({{Table:real}}): 64 of 105 at JWST precision and 54 of 88 at Tier-1 noise. Paired intervals against that score are given for every design. At JWST precision every design exceeds it. At Tier-1 noise only the matched ensemble's interval excludes zero (+9.4; 1.2 to 17.8); the vote stands at +8.9 (−0.1 to 17.8), the haze+deck-retrained design at +4.0 (−0.5 to 8.6) and the re-implemented classifier at +1.8 (−1.3 to 4.7).
+4. *Per-molecule rates.* Sensitivity, specificity and false-present rate per molecule, and the positive predictive value expected at prevalences of 2, 10, 30 and 50 %, are tabulated for each design on each grid and precision (Supplementary Table S22), with the main text giving the consequence: at 2 % prevalence a present call from the ensemble is right in 5-11 % of cases, and at 10 % in 21-40 %.
 5. *Column headings.* The reviewer is right about the repository. The file `results/round3/ablation_vote.txt` printed its per-molecule values in the order routing method, matched ensemble, vote, under a heading that read routing method, vote, matched ensemble. The manuscript's per-molecule values were the ensemble's and were correct. The script and the file are corrected, and the file now states the order it prints. Checking it also showed two rounding slips in the former Table 13 (0.45 for 0.44 and 0.24 for 0.23, both in the present-credit column), now corrected in the supplement.
 
-**Where.** Sections 3.5 and 3.6; {{Table:real}}; Supplementary Sections S8 and [[TODO]]; repository files `checks/ablation_vote.py`, `checks/r2_baselines.py`.
+**Where.** Sections 3.5 and 3.6; {{Table:real}}; Supplementary Sections S8 and S13 (Tables S21 to S24); repository files `checks/ablation_vote.py`, `checks/r2_baselines.py`.
 
 ## Comment 5. The diagnostic objective
 
@@ -83,7 +83,7 @@ The manuscript takes up the reviewer's suggested framing and supports it with th
 
 *"{{R7}}"*
 
-**Response.** The comparison is removed from the Abstract and the Conclusion and is no longer presented as a result about classifiers and retrievals. It is kept, as the reviewer allows, as an illustration of misspecification in the Discussion: a four-gas hydrogen-helium retrieval misfits a photochemical grid that contains other absorbers and higher mean molecular weights, and a more expensive method then does worse than a cheaper one that was trained on a broader population. [[TODO: one sentence if a relaxed retrieval is run on a subset of the grid.]] The full comparison, with its operating points, is in the supplement.
+**Response.** The comparison is removed from the Abstract and the Conclusion and is no longer presented as a result about classifiers and retrievals. It is kept, as the reviewer allows, as an illustration of misspecification in the Discussion: a four-gas hydrogen-helium retrieval misfits a photochemical grid that contains other absorbers and higher mean molecular weights, and a more expensive method then does worse than a cheaper one that was trained on a broader population. The full comparison, with its operating points, is in the supplement.
 
 **Where.** Abstract and Section 5 (claim removed); Section 4, "Finding unreliable predictions and correcting them are separate problems"; Supplementary Section S8.
 
@@ -98,7 +98,7 @@ The manuscript takes up the reviewer's suggested framing and supports it with th
 3. The comparison with the strongest simple retraining baseline is given in {{Table:real}} and in the text whichever way it falls: the ensemble is not separated from the haze+deck-retrained design at JWST precision, and the vote on the broad population scores two labels higher than the ensemble there.
 4. The Abstract no longer cites the labels outside the routing method's panel. That split is described as post hoc and is reported only in the supplement.
 5. Section 2.4 states that CO₂ was not scored on WASP-39 b, with the reason, and that SO₂ is outside the classifier's four labels.
-6. A prospective evaluation was not added. [[TODO: confirm at submission.]] The frozen design and its thresholds are in the repository, so the test can be run on each newly published spectrum.
+6. A prospective evaluation was not added. The frozen design and its thresholds are in the repository, so the test can be run on each newly published spectrum.
 
 **Where.** Abstract; Sections 2.4, 2.5, 3.4 and 3.6; {{Table:real}}; Section 4, "Limitations".
 
