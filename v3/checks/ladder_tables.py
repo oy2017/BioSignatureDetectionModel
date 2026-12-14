@@ -1,0 +1,160 @@
+"""The retrieval ladder (REVISION2_PLAN.md, E2): tables, the outcome of expectations AG9 to AG15, and the supplement section.
+
+Reads results/ladder/ladder.csv (ladder_retrieval.py) and the scored labels of results/jwst_panel/label_sources.csv.
+Writes results/ladder/ladder_summary.txt (every run, the category of each scored label at each rung, the expectations),
+results/ladder/ladder_summary.csv (one row per planet, precision, rung and molecule) and jhss/r2_supplement_ladder.md (Supplementary
+Section S15, placed by jhss/r2_supplement_new.py). Runs that have not finished are reported as missing and nothing is filled in for them.
+
+Usage: python checks/ladder_tables.py
+"""
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+
+V3 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, V3)
+OUT = os.path.join(V3, "results", "ladder"); MOLS = ["CH4", "H2O", "CO2", "NH3"]; GAS = {"CH4": "CH₄", "H2O": "H₂O", "CO2": "CO₂", "NH3": "NH₃", "CO": "CO", "SO2": "SO₂", "H2S": "H₂S", "Na": "Na", "K": "K"}
+PLANETS = ["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]; NAME = {"WASP-39b": "WASP-39 b", "TOI-270d": "TOI-270 d", "K2-18b": "K2-18 b", "GJ1214b": "GJ 1214 b"}
+PREC = [("jwst", "JWST errors"), ("tier1", "Tier-1 σ")]
+RUNGS = ["L0", "L1", "L2", "L2t", "L3", "L3a", "L3m", "L4", "L5", "L6"]
+WHAT = {"L0": "Baseline", "L1": "Radius free", "L2": "Wide abundance prior", "L2t": "Wide temperature prior", "L3": "Cloud to 1 Pa and power-law haze", "L3a": "Cloud to 1 Pa only",
+        "L3m": "Cloud to 1 Pa and Mie haze", "L4": "Added absorbers", "L5": "L1 to L4 together", "L6": "L5 with the wide temperature prior"}
+Q = 0.95
+
+
+def mn(x, d=2):
+    return "" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.{d}f}".replace("-", "−")
+
+
+def table(head, rows, align=None):
+    align = align or [":--"] * len(head)
+    return "\n".join(["| " + " | ".join(head) + " |", "| " + " | ".join(align) + " |"] + ["| " + " | ".join(str(c) for c in r) + " |" for r in rows])
+
+
+def category(p_true, q=Q):
+    return "confidently recoverable" if p_true > q else ("confidently misclassified" if p_true < 1 - q else "unresolved")
+
+
+def load():
+    R = pd.read_csv(os.path.join(OUT, "ladder.csv")); R["sim"] = R["sim"].fillna(-1).astype(int)
+    L = pd.read_csv(os.path.join(V3, "results", "jwst_panel", "label_sources.csv")); L = L[L.reduction.isin(PLANETS)]
+    lab = {(r.reduction, r.molecule): r.label_in_code for r in L.itertuples()}
+    return R, lab
+
+
+def main():
+    R, lab = load(); real = R[R.sim < 0]; sim = R[R.sim >= 0]
+    def row(pl, prec, rung):
+        r = real[(real.planet == pl) & (real.precision == prec) & (real.rung == rung)]
+        return None if r.empty else r.iloc[-1]
+    T = []; rows_long = []
+    T.append(f"Retrieval ladder: {len(real)} runs on the real spectra and {len(sim)} on simulated spectra in results/ladder/ladder.csv. A label's category at q = {Q}: p_true > q confidently recoverable, p_true < 1 - q confidently misclassified, otherwise unresolved; p_true is P(log abundance > -4) for a label scored present and 1 minus it for one scored absent.")
+    missing = [(pl, p, g) for pl in PLANETS for p, _ in PREC for g in ["L0", "L1", "L2", "L2t", "L3", "L4", "L5", "L6"] if row(pl, p, g) is None] + [("WASP-39b", p, g) for p, _ in PREC for g in ("L3a", "L3m") if row("WASP-39b", p, g) is None]
+    T.append(f"Missing runs ({len(missing)}): " + (", ".join(f"{a} {b} {c}" for a, b, c in missing) if missing else "none")); capped = real[real.capped == 1]
+    T.append(f"Runs that reached the call cap ({len(capped)}): " + (", ".join(f"{r.planet} {r.precision} {r.rung}" for r in capped.itertuples()) if len(capped) else "none")); T.append("")
+    for pl in PLANETS:
+        scored = [(m, lab[(pl, m)]) for m in MOLS if lab.get((pl, m)) in ("present", "absent")]
+        for prec, pname in PREC:
+            T.append(f"== {NAME[pl]}, {pname}; scored labels: " + ", ".join(f"{m} {c}" for m, c in scored)); base = row(pl, prec, "L0")
+            T.append(f"{'rung':5s}{'ndim':>5s}{'dlnZ':>9s}{'chi2/bin':>9s}{'T':>7s}" + "".join(f"{m + ' med':>10s}{'p>1e-4':>8s}" for m in MOLS) + "  categories of the scored labels")
+            for g in RUNGS:
+                r = row(pl, prec, g)
+                if r is None: continue
+                cats = []
+                for m, c in scored:
+                    pt = r[f"{m}_p_present"] if c == "present" else 1 - r[f"{m}_p_present"]; cats.append(f"{m}: {category(pt)}")
+                T.append(f"{g:5s}{int(r['ndim']):5d}{(r.logz - base.logz) if base is not None else np.nan:9.2f}{r.chi2_per_bin:9.2f}{r.T_med:7.0f}" + "".join(f"{r[m + '_med']:10.2f}{r[m + '_p_present']:8.2f}" for m in MOLS) + "  " + "; ".join(cats))
+                for m in MOLS:
+                    c = lab.get((pl, m)); pp = r[f"{m}_p_present"]; pt = pp if c == "present" else (1 - pp if c == "absent" else np.nan)
+                    rows_long.append(dict(planet=pl, precision=prec, rung=g, molecule=m, label=c, ndim=int(r['ndim']), dlnz=(r.logz - base.logz) if base is not None else np.nan, chi2_per_bin=r.chi2_per_bin, T_med=r.T_med,
+                                          med=r[f"{m}_med"], lo=r[f"{m}_lo"], hi=r[f"{m}_hi"], p_present=pp, p_true=pt, category=category(pt) if c in ("present", "absent") else ""))
+            T.append("")
+    S = pd.DataFrame(rows_long); S.to_csv(os.path.join(OUT, "ladder_summary.csv"), index=False)
+    # the simulated-spectrum test (AG13)
+    if len(sim):
+        T.append("== Simulated spectra (Tier-1 noise drawn on the best-fitting relaxed model of WASP-39 b), H2O")
+        for g, s in sim.groupby("rung"):
+            p = s.H2O_p_present.to_numpy(); T.append(f"  retrieved with {g}: {len(p)} draws; p_present > 0.5 in {int((p > 0.5).sum())}, > 0.95 in {int((p > 0.95).sum())}, < 0.05 in {int((p < 0.05).sum())}; median of the posterior medians {np.median(s.H2O_med):.2f}")
+        T.append("")
+    # expectations
+    T.append("== Expectations AG9 to AG15 (REVISION_EXPECTATIONS.md, written before the ladder ran)")
+    def g(pl, prec, rung, col):
+        r = row(pl, prec, rung); return None if r is None else round(float(r[col]), 3)
+    def say(tag, cond, text): T.append(f"  {tag}: " + ("not yet testable; " if cond is None else ("MET; " if cond else "NOT MET; ")) + text)
+    a, b = g("WASP-39b", "jwst", "L0", "chi2_per_bin"), g("WASP-39b", "jwst", "L5", "chi2_per_bin")
+    say("AG9", None if None in (a, b) else (b < a / 2 and b > 2), f"chi2 per bin at JWST errors: L0 {a}, L5 {b} (expected: falls by more than half and stays above 2)")
+    for prec, _ in PREC:
+        d = {r_: (None if g("WASP-39b", prec, r_, "H2O_med") is None or g("WASP-39b", prec, "L0", "H2O_med") is None else g("WASP-39b", prec, r_, "H2O_med") - g("WASP-39b", prec, "L0", "H2O_med")) for r_ in ("L1", "L2", "L2t", "L3", "L4")}
+        ok = None if any(d[k] is None for k in ("L1", "L2", "L3", "L4")) else (d["L3"] == max(d[k] for k in ("L1", "L2", "L3", "L4")) and d["L3"] >= 1 and abs(d["L1"]) < 0.5)
+        say(f"AG10 ({prec})", ok, "shift of the H2O median from L0 in decades: " + ", ".join(f"{k} {v:+.2f}" for k, v in d.items() if v is not None) + " (expected: L3 the largest of L1 to L4, at least +1; L1 below 0.5; L2t was added after the expectation)")
+    a, b = g("WASP-39b", "jwst", "L5", "H2O_p_present"), g("WASP-39b", "tier1", "L5", "H2O_p_present")
+    say("AG11", None if None in (a, b) else (a > 0.5 and 0.05 <= b <= 0.95), f"H2O p_present at L5: JWST {a}, Tier-1 {b} (expected: above 0.5; between 0.05 and 0.95)")
+    a, lo, hi = g("WASP-39b", "jwst", "L5", "CO2_med"), g("WASP-39b", "jwst", "L5", "CO2_lo"), g("WASP-39b", "jwst", "L5", "CO2_hi")
+    say("AG12", None if a is None else (abs(a + 4.5) <= 1 and (hi - lo) < 2), f"CO2 at L5, JWST: median {a}, 16th to 84th percentile {lo} to {hi} (expected: bounded, within one decade of -4.5)")
+    if len(sim):
+        p5 = sim[sim.rung.isin(["L5", "L6"])].H2O_p_present.to_numpy(); p0 = sim[sim.rung == "L0"].H2O_p_present.to_numpy()
+        say("AG13", None if min(len(p5), len(p0)) < 20 else ((p5 > 0.5).sum() >= 15 and (p5 > 0.95).sum() < 10 and (p0 < 0.5).sum() >= 15), f"relaxed model: {int((p5 > 0.5).sum())} of {len(p5)} above 0.5, {int((p5 > 0.95).sum())} above 0.95; baseline: {int((p0 < 0.5).sum())} of {len(p0)} below 0.5")
+    else: say("AG13", None, "no simulated spectra retrieved yet")
+    v = {pl: (g(pl, "jwst", "L0", "CH4_p_present"), g(pl, "jwst", "L5", "CH4_p_present")) for pl in ("TOI-270d", "K2-18b", "GJ1214b")}
+    gj = [g("GJ1214b", "jwst", r_, "CH4_p_present") for r_ in ("L0", "L1", "L2", "L3", "L4", "L5")]
+    ok = None if any(x is None for t in v.values() for x in t) or any(x is None for x in gj) else (all(v[pl][1] > v[pl][0] and v[pl][1] > 0.5 for pl in ("TOI-270d", "K2-18b")) and max(gj) < 0.5)
+    say("AG14", ok, "CH4 p_present at JWST errors, L0 then L5: " + "; ".join(f"{pl} {a} -> {b}" for pl, (a, b) in v.items()) + " (expected: rises and exceeds 0.5 on TOI-270 d and K2-18 b; below 0.5 at every rung on GJ 1214 b)")
+    cross = {}
+    for r_ in ("L1", "L2", "L2t", "L3", "L4"):
+        n = 0; tot = 0
+        for pl in PLANETS:
+            for prec, _ in PREC:
+                for m in MOLS:
+                    if lab.get((pl, m)) not in ("present", "absent"): continue
+                    a, b = g(pl, prec, "L0", f"{m}_p_present"), g(pl, prec, r_, f"{m}_p_present")
+                    if None in (a, b): continue
+                    tot += 1; n += int((a > 0.5) != (b > 0.5))
+        cross[r_] = (n, tot)
+    full = all(t == max(t for _, t in cross.values()) and t > 0 for _, t in cross.values()) and not missing
+    say("AG15", (cross["L2"][0] <= cross["L3"][0]) if full else None, "scored labels that cross p = 0.5 from the baseline, by single relaxation: " + ", ".join(f"{k} {n} of {t}" for k, (n, t) in cross.items()) + " (expected: the wide abundance prior, L2, moves no more labels than the aerosol rung, L3)")
+    open(os.path.join(OUT, "ladder_summary.txt"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
+    supplement(real, sim, lab, row, missing)
+
+
+def supplement(real, sim, lab, row, missing):
+    out = ["## S15. The reference retrieval relaxed one assumption at a time\n"]
+    out.append("This section gives every run of the retrieval ladder of the main text. The baseline (L0) is the reference retrieval as it was run on the real spectra: CH₄, H₂O, CO₂ and NH₃ free over 10⁻⁹ to 10⁻² in a hydrogen-helium atmosphere, an isothermal temperature between 0.7 and 1.05 of the catalogue's equilibrium temperature, a grey cloud top between 5 × 10² and 10⁶ Pa, the radius fixed and a depth offset free. Each rung changes what Table S28 lists. Every run used nested sampling with 200 live points on the measured bins, once with the spectrum's JWST errors and once with Ariel's Tier-1 σ in the likelihood. The numbers are those of `results/ladder/ladder.csv`, written by `ladder_retrieval.py`, and of `results/ladder/ladder_summary.txt`, written by `checks/ladder_tables.py`." + (f" [[TODO: {len(missing)} runs had not finished when this was written.]]" if missing else "") + "\n")
+    out.append("**Table S28.** The rungs of the ladder. Rungs L2t and L6 were added after the expectations were recorded and before any rung ran.\n")
+    out.append(table(["Rung", "Change from the baseline"], [
+        ["L0", "None"], ["L1", "Planetary radius free between 0.8 and 1.2 of the catalogue value"], ["L2", "Abundance prior of every free gas widened to 10⁻¹² to 10⁻⁰·³"],
+        ["L2t", "Temperature prior widened to 0.3 to 1.5 of the equilibrium temperature"], ["L3", "Cloud top free between 1 and 10⁶ Pa, and a power-law haze with free amplitude and slope"],
+        ["L3a", "Cloud top free between 1 and 10⁶ Pa, no haze (WASP-39 b only)"], ["L3m", "Cloud top free between 1 and 10⁶ Pa, and a Mie haze with free density (WASP-39 b only)"],
+        ["L4", "CO, SO₂ and H₂S added as free gases over 10⁻⁹ to 10⁻²; Na and K as well for WASP-39 b"], ["L5", "L1, L2, L3 and L4 together"], ["L6", "L5 with the temperature prior of L2t"]]) + "\n")
+    rows = []
+    for pl in PLANETS:
+        for prec, pname in PREC:
+            base = row(pl, prec, "L0")
+            for k, g in enumerate(r_ for r_ in RUNGS if row(pl, prec, r_) is not None):
+                r = row(pl, prec, g)
+                rows.append([f"{NAME[pl]}, {pname}" if k == 0 else "", g, int(r['ndim']), mn(r.logz - base.logz, 1) if base is not None else "", mn(r.chi2_per_bin), f"{r.T_med:.0f}"] +
+                            [f"{mn(r[m + '_med'])} ({mn(r[m + '_lo'])} to {mn(r[m + '_hi'])}); {mn(r[m + '_p_present'])}" for m in MOLS])
+    out.append("**Table S29.** Every run of the ladder on the real spectra. Δ ln Z is the log-evidence minus the baseline's for the same spectrum and errors; χ² per bin is that of the best-fitting sample over the measured bins; T is the posterior median temperature. For each molecule the cell gives the posterior median of the logarithm of the abundance, its 16th to 84th percentiles and, after the semicolon, the posterior probability that the abundance exceeds 10⁻⁴.\n")
+    out.append(table(["Planet, errors", "Rung", "Free parameters", "Δ ln Z", "χ² per bin", "T (K)"] + [GAS[m] for m in MOLS], rows, [":--", ":--", "--:", "--:", "--:", "--:"] + [":--"] * 4) + "\n")
+    extra = [m for m in ("CO", "SO2", "H2S", "Na", "K") if f"{m}_med" in real.columns]
+    rows = []
+    for pl in PLANETS:
+        for prec, pname in PREC:
+            for g in ("L4", "L5", "L6"):
+                r = row(pl, prec, g)
+                if r is None: continue
+                rows.append([f"{NAME[pl]}, {pname}", g] + [("" if np.isnan(r[m + "_med"]) else f"{mn(r[m + '_med'])} ({mn(r[m + '_lo'])} to {mn(r[m + '_hi'])})") for m in extra])
+    if rows:
+        out.append("**Table S30.** The added absorbers on the rungs that include them: posterior median of the logarithm of the abundance with its 16th to 84th percentiles. An interval that spans most of the prior means that the gas is not constrained.\n")
+        out.append(table(["Planet, errors", "Rung"] + [GAS[m] for m in extra], rows) + "\n")
+    if len(sim):
+        rows = []
+        for g, s in sim.groupby("rung"):
+            p = s.H2O_p_present.to_numpy(); rows.append([g, len(p), int((p > 0.5).sum()), int((p > 0.95).sum()), int((p < 0.05).sum()), mn(float(np.median(s.H2O_med)))])
+        out.append("**Table S31.** Spectra simulated from the best-fitting relaxed model of WASP-39 b with Tier-1 noise, retrieved with the relaxed and the baseline models: the number of noise draws in which the posterior probability that H₂O exceeds 10⁻⁴ is above 0.5, above 0.95 and below 0.05, and the median over draws of the posterior median.\n")
+        out.append(table(["Retrieved with", "Draws", "Above 0.5", "Above 0.95", "Below 0.05", "Median log H₂O"], rows, [":--"] + ["--:"] * 5) + "\n")
+    open(os.path.join(V3, "jhss", "r2_supplement_ladder.md"), "w").write("\n".join(out)); print("wrote jhss/r2_supplement_ladder.md")
+
+
+if __name__ == "__main__":
+    main()

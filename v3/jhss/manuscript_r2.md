@@ -12,10 +12,6 @@ Owen Yang<sup>a</sup>
 
 **Keywords:** exoplanet atmospheres; transmission spectroscopy; Ariel; JWST; machine learning classification; identifiability; atmospheric retrieval; target selection; distribution shift; model misspecification; factorial ablation; aerosols; WASP-39 b
 
-### 3.4b The reference retrieval on the same spectra
-
-[[TODO: ladder results: the baseline's fit and posterior on WASP-39 b at both precisions; each rung; the methane planets; published constraints and Radica et al.; the simulated-spectrum test; table and figure.]]
-
 ## 1. Introduction
 
 When a planet transits its star, part of the starlight passes through the planet's atmosphere, and molecules there absorb it at their characteristic wavelengths. The resulting transmission spectrum shows which molecules are present. Ariel, a European Space Agency mission scheduled for launch in 2029 (1), will measure transmission spectra of about 1,000 exoplanets between 0.5 and 7.8 µm. Each target is observed first at low signal-to-noise in a Tier-1 reconnaissance survey, and a subset is re-observed at higher precision in Tier 2 (2-5). Tier-1 spectra are the basis for choosing that subset, so a planet dismissed at Tier 1 may never be observed again.

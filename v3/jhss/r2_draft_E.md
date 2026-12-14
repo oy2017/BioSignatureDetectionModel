@@ -4,10 +4,6 @@
 
 **Keywords:** exoplanet atmospheres; transmission spectroscopy; Ariel; JWST; machine learning classification; identifiability; atmospheric retrieval; target selection; distribution shift; model misspecification; factorial ablation; aerosols; WASP-39 b
 
-### 3.4b The reference retrieval on the same spectra
-
-[[TODO: ladder results: the baseline's fit and posterior on WASP-39 b at both precisions; each rung; the methane planets; published constraints and Radica et al.; the simulated-spectrum test; table and figure.]]
-
 ## 4. Discussion
 
 **Three sources of error, and what each one answers to.** [[TODO: write after the ladder: one paragraph per source with its measured size. Observational uncertainty: unresolved share at q = 0.95 and 0.80 under the two populations. Inference inefficiency: 38-48 % excess error; architecture and threshold effects of +0.011 and +0.007. Population misspecification: population effect +0.076, the largest; the retrieval on WASP-39 b by rung; the fallback result.]]
