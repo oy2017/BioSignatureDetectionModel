@@ -11,7 +11,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
-TITLE = "Population misspecification, observational uncertainty and inference inefficiency in simulator-trained molecular classification of Ariel Tier-1 spectra: a factorial analysis tested on model grids and James Webb Space Telescope spectra"
+TITLE = "Population misspecification, observational uncertainty and inference inefficiency in simulator-trained molecular classification of Ariel Tier-1 spectra: tests on model grids and James Webb Space Telescope spectra"
 # (heading to write, source file, heading to take there or None for literal text)
 PLAN = [("## Abstract", "r2_draft_E.md", "## Abstract"), ("## 1. Introduction", "r2_draft_D.md", "## 1. Introduction"),
         ("## 2. Materials and Methods", None, ""),

@@ -1,7 +1,7 @@
 # Reproducing every number in the paper
 
 Paper: *Which simulation choices matter for a machine-learning triage classifier of
-Ariel-like exoplanet transmission spectra* (submitted to NHSJS). Everything below runs
+Ariel-like exoplanet transmission spectra* (an earlier manuscript draft, not submitted to any journal). Everything below runs
 from this directory.
 
 ## Quickest check (no forward model, ~2 minutes)
