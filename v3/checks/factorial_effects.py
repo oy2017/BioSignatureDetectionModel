@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 V3 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(V3)
+np.seterr(all="ignore")     # macOS Accelerate raises spurious overflow warnings in matmul (as noted in checks/grid_crossed_bootstrap.py)
 MOLS = ["CH4", "H2O", "CO2", "NH3"]; BASE = lambda s: s.replace("-alt", "").replace("-hu", "").replace("-hm", ""); NB = 2000; FACT = "PITA"
 CELLS = [f"P{p}I{i}T{t}A{a}" for p in "-+" for i in "-+" for t in "-+" for a in "-+"]
 SIGN = np.array([[1 if c[2 * k + 1] == "+" else -1 for k in range(4)] for c in CELLS])                      # 16 x 4
@@ -32,7 +33,7 @@ OUT = "results/factorial"
 
 
 def seeds():
-    return sorted(d for d in os.listdir(OUT) if d == "equal" or (d.startswith("equal_seed") and d[10:].isdigit()))
+    return sorted(d for d in os.listdir(OUT) if (d == "equal" or (d.startswith("equal_seed") and d[10:].isdigit())) and os.path.exists(f"{OUT}/{d}/real.csv"))
 
 
 def load(tag, dirs):
