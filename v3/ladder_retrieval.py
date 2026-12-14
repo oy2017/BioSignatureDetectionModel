@@ -1,0 +1,150 @@
+"""The reference retrieval on real spectra with its assumptions relaxed one at a time (REVISION2_PLAN.md, E2; REVISION_EXPECTATIONS.md, AG9 to AG15).
+
+The baseline (L0) is the retrieval of panel_retrieval.py: CH4, H2O, CO2 and NH3 free over 10^-9 to 10^-2 in H2/He, an isothermal temperature over
+0.7 to 1.05 of the catalogue's, a grey cloud top between 5e2 and 1e6 Pa, the radius fixed at the catalogue's and an additive depth offset free.
+Each rung relaxes one assumption, alone, and L5 relaxes all of them:
+  L1   the radius free, 0.8 to 1.2 of the catalogue's
+  L2   the four abundances over 10^-12 to 10^-0.3 (the mean molecular weight follows the composition, as it always does in this model)
+  L3   aerosols: the cloud top free up to 1 Pa, and a power-law haze (cross-section at 1 um and slope free)
+  L3a  the cloud top free up to 1 Pa only                         (not in the committed expectations; run to split L3)
+  L3m  as L3 with the study's Lee-Mie haze, density free, in place of the power law   (not in the committed expectations)
+  L4   added absorbers, each free over the same range as the four gases: CO, SO2 and H2S, and for a giant planet Na and K
+  L5   L1 to L4 together
+The spectrum is the reduction's converted 104-bin spectrum with the filled bins given no weight, read at two precisions: its JWST per-bin errors
+('jwst'), and Ariel's Tier-1 sigma in the likelihood with the measured depths unchanged ('tier1'), as in panel_retrieval.py.
+With --sim <tag> the observed depths are replaced by spectra simulated from the best-fitting model of a finished run (--sim-from, default L5 at
+JWST precision) with Tier-1 noise added to the measured bins (AG13).
+
+Sampler: nestle, multi-ellipsoid, 200 live points (the baseline's 100 is too few for up to 15 free parameters; L0 is rerun at 200 so that the
+rungs are comparable). Opacities: Exo-Transmit tables; SO2, H2S, Na and K were added to data/opacities on 2026-12-13 from the same source.
+
+Usage: OMP_NUM_THREADS=1 python ladder_retrieval.py --planets WASP-39b --rungs L0 L1 --prec jwst tier1 --jobs 9
+Writes results/ladder/ladder.csv (one row per run) and results/ladder/samples/<planet>_<precision>_<rung>[_sim<k>].npz.
+"""
+import argparse
+import os
+import sys
+import time
+import warnings
+import zlib
+
+import numpy as np
+import pandas as pd
+from joblib import Parallel, delayed
+
+warnings.filterwarnings("ignore")
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE); sys.path.insert(0, HERE)
+from bin_spectra import bin_native  # noqa: E402
+from common import DATA, RESULTS, SEED  # noqa: E402
+import alfnoor_faithful as AF  # noqa: E402
+import forward_model as FM  # noqa: E402
+import jwst_to_ariel as J  # noqa: E402
+import router_real as RR  # noqa: E402
+
+OUT = os.path.join(RESULTS, "ladder"); os.makedirs(os.path.join(OUT, "samples"), exist_ok=True); MOLS = ["CH4", "H2O", "CO2", "NH3"]; BASE = lambda s: s.replace("-alt", "").replace("-hu", "").replace("-hm", "")
+THRESH = -4.0; T_RANGE = (0.7, 1.05); LOGP = (np.log10(5e2), 6.0); AB = (-9.0, -2.0); OFFSET = 0.02      # the baseline's values (identifiability.py; panel_retrieval.REAL_OFFSET)
+AB_WIDE = (-12.0, -0.3); LOGP_WIDE = (0.0, 6.0); RFAC = (0.8, 1.2); PL_SIGMA0 = (-34.0, -24.0); PL_ALPHA = (0.0, 10.0); LEE = {"radius": 0.1, "q": 40, "mix_ratio": 1e3}; LEE_LOG = (3.0, 10.0)
+EXTRA = {"giant": ["CO", "SO2", "H2S", "Na", "K"], "small": ["CO", "SO2", "H2S"]}; GIANTS = {"WASP-39b"}; BASE_GASES = ["H2O", "CO", "CO2", "NH3", "CH4", "O3"]
+RUNGS = {"L0": {}, "L1": {"radius": True}, "L2": {"ab": True}, "L3": {"cloud": True, "haze": "powerlaw"}, "L3a": {"cloud": True}, "L3m": {"cloud": True, "haze": "leemie"}, "L4": {"extra": True},
+         "L5": {"radius": True, "ab": True, "cloud": True, "haze": "powerlaw", "extra": True}}
+
+
+def target(pl, prec):
+    """The catalogue row, the observed 104-bin depths and the per-bin sigma (1.0 on filled bins, which then carry no weight), and the measured mask."""
+    d = RR.PANEL[pl]; M = pd.read_parquet(os.path.join(DATA, "mcs", "mcs_params.parquet")).drop_duplicates("name").set_index("name"); edges, _ = J.tier3_layout()
+    cov = pd.read_csv(d["coverage"]); x = cov.depth.to_numpy().copy(); filled = cov.filled.to_numpy(bool); x[filled] = np.nanmean(x[~filled]); err = cov.err.to_numpy()
+    sig = np.where(filled, 1.0, np.nan_to_num(err, nan=1.0)) if prec == "jwst" else np.where(filled, 1.0, J.ariel_sigma(BASE(pl), edges))
+    r = M.loc[BASE(pl)].to_dict(); r["name"] = pl; r["T_p"] = float(r["atm temperature"]); r["atm top_pressure"] = 1e-4
+    for g in BASE_GASES + EXTRA["giant"]: r[f"atm {g}"] = -15.0
+    return r, x, sig, ~filled, edges
+
+
+def setup(r, rung):
+    """The built model, and the free parameters of this rung: names, lower and upper bounds, and a setter."""
+    o = RUNGS[rung]; extra = EXTRA["giant" if BASE(r["name"]) in GIANTS else "small"] if o.get("extra") else []; gases = BASE_GASES + [g for g in extra if g not in BASE_GASES]
+    tm = FM.build_model(r, gases, AF.FILL, cloud_pressure=1e6, haze=LEE if o.get("haze") == "leemie" else None)
+    if o.get("haze") == "powerlaw": tm.add_contribution(FM.PowerLawHazeContribution()); tm.build()
+    ab = AB_WIDE if o.get("ab") else AB; free = MOLS + extra; names = ["T", "logP"] + free + ["offset"]
+    lo = [T_RANGE[0] * r["T_p"], (LOGP_WIDE if o.get("cloud") else LOGP)[0]] + [ab[0]] * len(free) + [-OFFSET]; hi = [T_RANGE[1] * r["T_p"], LOGP[1]] + [ab[1]] * len(free) + [OFFSET]
+    if o.get("haze") == "powerlaw": names += ["pl_logsigma0", "pl_alpha"]; lo += [PL_SIGMA0[0], PL_ALPHA[0]]; hi += [PL_SIGMA0[1], PL_ALPHA[1]]
+    if o.get("haze") == "leemie": names += ["haze"]; lo += [LEE_LOG[0]]; hi += [LEE_LOG[1]]
+    if o.get("radius"): names += ["rfac"]; lo += [RFAC[0]]; hi += [RFAC[1]]
+    ix = {n: k for k, n in enumerate(names)}; r0 = float(tm["planet_radius"])
+
+    def put(x):
+        if sum(10.0 ** x[ix[g]] for g in free) > 0.999: return False
+        tm["T"] = x[0]; tm["clouds_pressure"] = 10.0 ** x[1]
+        for g in free: tm[g] = 10.0 ** x[ix[g]]
+        if "pl_alpha" in ix: tm["haze_log_sigma0"] = x[ix["pl_logsigma0"]]; tm["haze_alpha"] = x[ix["pl_alpha"]]
+        if "haze" in ix: tm["lee_mie_mix_ratio"] = 10.0 ** x[ix["haze"]]
+        if "rfac" in ix: tm["planet_radius"] = r0 * x[ix["rfac"]]
+        return True
+    return tm, names, np.array(lo), np.array(hi), put, free
+
+
+def spectrum(tm, put, x, k_off, edges):
+    if not put(x): return None
+    wn, d = tm.model()[:2]; w = 1e4 / np.asarray(wn, float); o = np.argsort(w); d = np.asarray(d, float)[o]; w = w[o]; m = (w >= FM.WL_MIN) & (w <= FM.WL_MAX)
+    y = bin_native(d[m][None, :], w[m], edges)[0] + x[k_off]; return y if np.all(np.isfinite(y)) else None
+
+
+def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None):
+    import signal
+    import nestle
+    def _alarm(signum, frame): raise TimeoutError(f"timeout after {timeout} s")
+    signal.signal(signal.SIGALRM, _alarm); signal.alarm(int(timeout)); t0 = time.time(); tag = f"{pl}_{prec}_{rung}" + (f"_sim{sim[0]}" if sim else ""); out = dict(planet=pl, precision=prec, rung=rung, sim=sim[0] if sim else -1, npoints=npoints)
+    try:
+        r, obs, sig, meas, edges = target(pl, prec)
+        if sim: obs = sim[1]
+        tm, names, lo, hi, put, free = setup(r, rung); k_off = names.index("offset"); best = [-np.inf, None]
+
+        def loglike(x):
+            try: y = spectrum(tm, put, x, k_off, edges)
+            except TimeoutError: raise
+            except Exception: return -1e10
+            if y is None: return -1e10
+            ll = -0.5 * np.sum(((obs - y) / sig) ** 2)
+            if not np.isfinite(ll): return -1e10
+            if ll > best[0]: best[0], best[1] = ll, np.array(x)
+            return ll
+        res = nestle.sample(loglike, lambda u: lo + u * (hi - lo), len(lo), method="multi", npoints=npoints, maxcall=maxcall, rstate=np.random.RandomState(seed)); signal.alarm(0)
+        w = res.weights / res.weights.sum(); yb = spectrum(tm, put, best[1], k_off, edges); chi2 = float(np.sum(((obs - yb)[meas] / sig[meas]) ** 2))
+        out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60, logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=int(res.ncall >= maxcall))
+        for k, n in enumerate(names):
+            s = res.samples[:, k]; q = lambda f: float(np.interp(f, np.cumsum(w[np.argsort(s)]), np.sort(s))); out.update({f"{n}_med": q(0.5), f"{n}_lo": q(0.16), f"{n}_hi": q(0.84), f"{n}_best": float(best[1][k])})
+            if n in free: out[f"{n}_p_present"] = float(w[s > THRESH].sum())
+        np.savez_compressed(os.path.join(OUT, "samples", tag + ".npz"), samples=res.samples.astype(np.float32), weights=w, names=np.array(names), best=best[1], y_best=yb, obs=obs, sig=sig, meas=meas, lo=lo, hi=hi)
+    except Exception as e:
+        signal.alarm(0); out.update(minutes=(time.time() - t0) / 60, error=str(e)[:160])
+    return out
+
+
+def simulated(pl, src_rung, src_prec, n):
+    """n Tier-1 spectra from the best-fitting model of a finished run: its binned spectrum on the measured bins plus Tier-1 noise; filled bins at the measured mean."""
+    z = np.load(os.path.join(OUT, "samples", f"{pl}_{src_prec}_{src_rung}.npz")); _, _, sig, meas, _ = target(pl, "tier1"); rng = np.random.default_rng(SEED + 9100); out = []
+    for k in range(n):
+        y = z["y_best"].copy(); y[meas] += rng.normal(0, 1, meas.sum()) * sig[meas]; y[~meas] = y[meas].mean(); out.append((k, y))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--planets", nargs="*", default=["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]); ap.add_argument("--rungs", nargs="*", default=["L0", "L1", "L2", "L3", "L4", "L5"]); ap.add_argument("--prec", nargs="*", default=["tier1", "jwst"])
+    ap.add_argument("--jobs", type=int, default=9); ap.add_argument("--npoints", type=int, default=200); ap.add_argument("--maxcall", type=int, default=60000); ap.add_argument("--timeout", type=int, default=6 * 3600)
+    ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
+    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))
+    jobs = []
+    for pl in a.planets:
+        sims = simulated(pl, a.sim_from, "jwst", a.sim) if a.sim else [None]
+        for prec in (["tier1"] if a.sim else a.prec):
+            for rung in a.rungs:
+                for s in sims:
+                    if (pl, prec, rung, s[0] if s else -1, a.npoints) not in done: jobs.append((pl, prec, rung, s))
+    jobs.sort(key=lambda j: (j[1] != "tier1", len(RUNGS[j[2]])))            # the quick runs first
+    print(len(jobs), "runs", flush=True)
+    for res in Parallel(n_jobs=a.jobs, return_as="generator_unordered")(delayed(retrieve)(pl, prec, rung, a.npoints, a.maxcall, SEED + zlib.crc32(f"{pl}|{prec}|{rung}|{s[0] if s else -1}".encode()) % 100000, a.timeout, s) for pl, prec, rung, s in jobs):
+        old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(); pd.concat([old, pd.DataFrame([res])], ignore_index=True).to_csv(out, index=False)
+        print(res["planet"], res["precision"], res["rung"], res.get("sim"), round(res.get("minutes", 0), 1), res.get("logz"), res.get("chi2_per_bin"), res.get("H2O_med"), res.get("error", ""), flush=True)
+
+
+if __name__ == "__main__":
+    main()
