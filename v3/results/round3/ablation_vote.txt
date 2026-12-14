@@ -7,7 +7,7 @@ AD5: B+bal-vote, frozen, on the held-out grids (Table 13 scoring). Balanced cred
   ensemble minus B+bal-vote  +0.019 (-0.006 to +0.039)
   B+bal-vote minus routing   +0.117 (+0.100 to +0.135)
   ensemble minus routing     +0.137 (+0.110 to +0.156)
-  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.688/0.765/0.743, H2O 0.512/0.703/0.579, CO2 0.591/0.685/0.670, NH3 0.510/0.670/0.614
+  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.688/0.743/0.765, H2O 0.512/0.579/0.703, CO2 0.591/0.670/0.685, NH3 0.510/0.614/0.670
 
 == local condensation, Tier-1: 30400 labels, 35 planets, 36 % present
   routing method     0.531 (0.518 to 0.548)  present credit 0.141  false-present 0.054   Table 13 0.531 (0.14, 0.05) reproduced
@@ -16,7 +16,7 @@ AD5: B+bal-vote, frozen, on the held-out grids (Table 13 scoring). Balanced cred
   ensemble minus B+bal-vote  +0.028 (+0.009 to +0.043)
   B+bal-vote minus routing   +0.076 (+0.062 to +0.092)
   ensemble minus routing     +0.105 (+0.089 to +0.119)
-  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.582/0.712/0.674, H2O 0.485/0.604/0.531, CO2 0.532/0.607/0.587, NH3 0.509/0.612/0.537
+  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.582/0.674/0.712, H2O 0.485/0.531/0.604, CO2 0.532/0.587/0.607, NH3 0.509/0.537/0.612
 
 == photochemical, JWST: 27648 labels, 35 planets, 46 % present
   routing method     0.658 (0.630 to 0.690)  present credit 0.399  false-present 0.055   Table 13 0.658 (0.40, 0.06) reproduced
@@ -25,7 +25,7 @@ AD5: B+bal-vote, frozen, on the held-out grids (Table 13 scoring). Balanced cred
   ensemble minus B+bal-vote  -0.020 (-0.047 to +0.002)
   B+bal-vote minus routing   +0.135 (+0.116 to +0.156)
   ensemble minus routing     +0.115 (+0.089 to +0.136)
-  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.811/0.880/0.906, H2O 0.578/0.684/0.609, CO2 0.619/0.777/0.723, NH3 0.492/0.550/0.528
+  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.811/0.906/0.880, H2O 0.578/0.609/0.684, CO2 0.619/0.723/0.777, NH3 0.492/0.528/0.550
 
 == photochemical, Tier-1: 27648 labels, 35 planets, 46 % present
   routing method     0.567 (0.549 to 0.589)  present credit 0.183  false-present 0.030   Table 13 0.567 (0.18, 0.03) reproduced
@@ -34,7 +34,7 @@ AD5: B+bal-vote, frozen, on the held-out grids (Table 13 scoring). Balanced cred
   ensemble minus B+bal-vote  +0.018 (+0.006 to +0.029)
   B+bal-vote minus routing   +0.115 (+0.102 to +0.129)
   ensemble minus routing     +0.133 (+0.119 to +0.144)
-  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.630/0.828/0.815, H2O 0.535/0.632/0.550, CO2 0.519/0.618/0.600, NH3 0.501/0.552/0.494
+  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.630/0.815/0.828, H2O 0.535/0.550/0.632, CO2 0.519/0.600/0.618, NH3 0.501/0.494/0.552
 
 == rainout (development), JWST: 30400 labels, 35 planets, 43 % present
   routing method     0.643 (0.620 to 0.669)  present credit 0.385  false-present 0.069   Table 13 0.643 (0.39, 0.07) reproduced
@@ -43,7 +43,7 @@ AD5: B+bal-vote, frozen, on the held-out grids (Table 13 scoring). Balanced cred
   ensemble minus B+bal-vote  +0.003 (-0.026 to +0.024)
   B+bal-vote minus routing   +0.120 (+0.105 to +0.137)
   ensemble minus routing     +0.123 (+0.092 to +0.149)
-  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.763/0.811/0.803, H2O 0.547/0.722/0.690, CO2 0.695/0.824/0.769, NH3 0.495/0.638/0.580
+  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.763/0.803/0.811, H2O 0.547/0.690/0.722, CO2 0.695/0.769/0.824, NH3 0.495/0.580/0.638
 
 == rainout (development), Tier-1: 30400 labels, 35 planets, 43 % present
   routing method     0.566 (0.552 to 0.585)  present credit 0.182  false-present 0.031   Table 13 0.566 (0.18, 0.03) reproduced
@@ -52,7 +52,7 @@ AD5: B+bal-vote, frozen, on the held-out grids (Table 13 scoring). Balanced cred
   ensemble minus B+bal-vote  +0.023 (+0.002 to +0.039)
   B+bal-vote minus routing   +0.109 (+0.098 to +0.121)
   ensemble minus routing     +0.132 (+0.112 to +0.148)
-  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.623/0.764/0.747, H2O 0.517/0.646/0.603, CO2 0.567/0.707/0.680, NH3 0.505/0.609/0.520
+  per gas, balanced credit (routing / B+bal-vote / ensemble): CH4 0.623/0.747/0.764, H2O 0.517/0.603/0.646, CO2 0.567/0.680/0.707, NH3 0.505/0.520/0.609
 
 AD5 check (held-out grids): routing < B+bal-vote < ensemble, and ensemble - B+bal-vote >= 0.03
   local condensation   JWST    routing 0.574  vote 0.691  ensemble 0.711  between: yes  gap +0.019 (-0.006 to +0.039) >= 0.03: no

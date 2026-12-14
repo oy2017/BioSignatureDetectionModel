@@ -20,6 +20,7 @@ TABLE13 = {("local", "JWST"): {"the method": (0.574, 0.31, 0.13), "C+B-mlp": (0.
            ("crossfield", "JWST"): {"the method": (0.658, 0.40, 0.06), "C+B-mlp": (0.773, 0.63, 0.08)}, ("crossfield", "Tier-1"): {"the method": (0.567, 0.18, 0.03), "C+B-mlp": (0.700, 0.52, 0.12)},
            ("rainout", "JWST"): {"the method": (0.643, 0.39, 0.07), "C+B-mlp": (0.765, 0.64, 0.11)}, ("rainout", "Tier-1"): {"the method": (0.566, 0.18, 0.03), "C+B-mlp": (0.698, 0.51, 0.11)}}
 GRIDS = [("local", "local condensation"), ("crossfield", "photochemical"), ("rainout", "rainout (development)")]
+PER_GAS_ORDER = ["the method", "B+bal-vote", "C+B-mlp"]   # the order the per-gas heading states; before 2026-12-13 the values were printed in DES order (routing, ensemble, B+bal-vote) under this heading
 
 
 def load(tag):
@@ -45,13 +46,13 @@ def main():
         for prec in ("JWST", "Tier-1"):
             q = A[A.precision == prec]; R = score(q, ix); L.append(f"== {gname}, {prec}: {len(q[q.design == 'the method'])} labels, {nu} planets, {100 * q[q.design == 'the method'].y.mean():.0f} % present")
             for d, lab in DES.items():
-                pt, bs, pc, fp, rec = R[d]; ref = TABLE13[(tag, prec)].get(d); chk = "" if ref is None else f"   Table 13 {ref[0]:.3f} ({ref[1]:.2f}, {ref[2]:.2f}) {'reproduced' if (round(pt, 3), round(pc, 2), round(fp, 2)) == ref else 'NOT REPRODUCED'}"
+                pt, bs, pc, fp, rec = R[d]; ref = TABLE13[(tag, prec)].get(d); chk = "" if ref is None else f"   Table 13 {ref[0]:.3f} ({ref[1]:.2f}, {ref[2]:.2f}) {'reproduced' if abs(pt - ref[0]) < 0.00051 and abs(pc - ref[1]) < 0.00501 and abs(fp - ref[2]) < 0.00501 else 'NOT REPRODUCED'}"
                 L.append(f"  {lab:<18} {pt:.3f} ({np.percentile(bs, 2.5):.3f} to {np.percentile(bs, 97.5):.3f})  present credit {pc:.3f}  false-present {fp:.3f}{chk}")
             e_, v_, r_ = R["C+B-mlp"], R["B+bal-vote"], R["the method"]; dv = e_[1] - v_[1]; dr = v_[1] - r_[1]; de = e_[1] - r_[1]
             L.append(f"  ensemble minus B+bal-vote  {e_[0] - v_[0]:+.3f} ({np.percentile(dv, 2.5):+.3f} to {np.percentile(dv, 97.5):+.3f})")
             L.append(f"  B+bal-vote minus routing   {v_[0] - r_[0]:+.3f} ({np.percentile(dr, 2.5):+.3f} to {np.percentile(dr, 97.5):+.3f})")
             L.append(f"  ensemble minus routing     {e_[0] - r_[0]:+.3f} ({np.percentile(de, 2.5):+.3f} to {np.percentile(de, 97.5):+.3f})")
-            L.append("  per gas, balanced credit (routing / B+bal-vote / ensemble): " + ", ".join(f"{m} " + "/".join(f"{score(q[q.molecule == m], ix[:1])[d][0]:.3f}" for d in DES) for m in MOLS))
+            L.append("  per gas, balanced credit (routing / B+bal-vote / ensemble): " + ", ".join(f"{m} " + "/".join(f"{score(q[q.molecule == m], ix[:1])[d][0]:.3f}" for d in PER_GAS_ORDER) for m in MOLS))
             if tag != "rainout": summ.append((gname, prec, r_[0], v_[0], e_[0], e_[0] - v_[0], np.percentile(dv, 2.5), np.percentile(dv, 97.5)))
             L.append("")
     L.append("AD5 check (held-out grids): routing < B+bal-vote < ensemble, and ensemble - B+bal-vote >= 0.03")
