@@ -301,3 +301,41 @@ Results of AE1 (written 2026-11-04). Met: under POP-I's own prior the noisy post
 - AF4. On the 27 clean planets with both a clean-model and a free-haze retrieval, the two give the same label at p ≥ 0.5 on at least 95 % of the 108 labels, so scoring routed clean planets with the clean retrieval (an oracle-assisted model choice) changes the budget results by at most one target at f = 20 %.
 
 Results of AF (written 2026-11-04). AF1 in part: at the ensemble's false-present rate the ensemble-minus-retrieval gap is +0.245 (0.168, 0.301) at JWST precision and +0.154 (0.024, 0.205) at Tier-1 in the rerun, so the matched-rate clause is met; with the prior's head start removed (Bayes factor above one) +0.214 and +0.067 (0.006, 0.134); with both methods at their best per-gas thresholds on the same spectra, macro-averaged over gases, +0.159 (0.093, 0.224) and +0.081 (0.023, 0.150), so the oracle clause is met at JWST precision but under the label-pooled score at Tier-1 the sign depends on the pooling (`checks/retrieval_operating_point.py`). AF2 met: the ensemble's lead over the routing method at Tier-1 noise is +6.0 (0.9, 11.1) on the 65-label rule-consistent panel with the fourth batch, +6.5 (1.6, 11.5) on the 59-label judgement-free set, +5.6 (0.7, 10.7) under one uniform rule across all three batches (67 labels) and +4.7 (0.0, 9.7) with weak limits treated as uninformative (76 labels); every lead is in present labels (`checks/real_label_rules.py`). AF3 in part: class-conditional thresholds (present 1.60-1.99, absent 0.26-0.68) bring the clean recoverable share to within 5-12 points of the posterior (CH₄ 36.8 against 25.3, the only gas beyond 10 points), with the residual on absent-label errors; introduced errors recoverable under haze 75/49/76/62 %, spots 68/53/42/67 %, deck 71/41/35/68 %, noise ×2 33/22/12/31 %, noise ×3 18/8/5/17 % for CH₄/H₂O/CO₂/NH₃, so the majority clause holds for CH₄ and NH₃ but not for H₂O under haze or CO₂ under spots, and the noise clause holds and strengthens (`checks/class_conditional_calibration.py`). AF4 met: 106 of 108 labels agree (98 %); substituting the free-haze retrieval on routed clean planets wherever it exists changes no draw of Table 12's f = 20 % column; the bound from the unrun planets is ±0.6 targets for the optical-excess and oracle orderings and up to ±20 for the confidence rules (`checks/fallback_model_choice.py`).
+
+## AG. Second revision: the factorial, the retrieval ladder and the threshold curves (written 2026-12-13, before any of them ran)
+
+Written for the decision of 13 December 2026 (`jhss/decision_2026-12-13.md`; plan in `REVISION2_PLAN.md`). These are the author's recorded expectations, timestamped by the public commit that adds them; they are not a registration with an independent registry.
+
+Seen before writing: Table 13 and `results/round3/ablation_vote.txt` (the re-implemented classifier, the per-reduction design, the vote on the broad population and the matched ensemble on all three grids); a first pass today of the mean per-molecule balanced credit of those designs on the held-out grids (the ensemble leads the vote on the broad population by 0.031-0.054 and the haze+deck-retrained design by 0.089-0.130); and the existing retrievals of WASP-39 b (log-evidence −1,015 at JWST precision; H₂O at 10⁻⁵·⁰ and p_present 0.0006 at the Tier-1 σ, 0.031 with a free haze). No factorial cell other than those two corners has been trained, no ladder rung above the baseline has been run on a real spectrum except the free haze, and no threshold curve has been drawn.
+
+### The 2⁴ factorial (E1)
+
+Factors and levels as in `REVISION2_PLAN.md`, Section 2: population P, input and noise I, thresholds T, architecture A. Metric: mean over the four gases of the per-gas balanced credit, on the local-condensation and photochemical grids at JWST precision and Tier-1 noise (four cases). An effect "holds" when its crossed-bootstrap 95 % interval excludes zero.
+
+- AG1. P has the largest main effect of the four in all four cases, between +0.04 and +0.10.
+- AG2. I has a positive main effect, between +0.01 and +0.05, holding in at least three of the four cases, and larger at JWST precision than at Tier-1 noise on both grids.
+- AG3. T has a positive main effect, between +0.01 and +0.05, and raises the false-present rate in every one of the eight trained configurations.
+- AG4. A has the smallest main effect in absolute value, within ±0.03, in at least three of the four cases.
+- AG5. The P × I interaction is positive (the matched input gains more on the broader population), holding in at least three of the four cases. No three- or four-factor interaction exceeds 0.02 in absolute value.
+- AG6. By gas: P is the largest main effect for H₂O and CO₂; I is the largest for CH₄; no cell brings NH₃ above 0.65 on the photochemical grid at either precision.
+- AG7. No cell exceeds the all-plus cell by more than 0.01 on the mean over the four cases. The cell that differs from it only in architecture (P+, I+, T+, A−) lies 0.02 to 0.06 below it.
+- AG8. On the 105 real labels at JWST precision the eight cells with P+ differ from one another by at most 6 labels, and none is separated from the haze+deck-retrained design.
+
+### The retrieval ladder on real spectra (E2)
+
+Rungs L0 to L5 as in the plan: baseline; free radius; abundances to 10⁻⁰·³ with the mean molecular weight following; aerosols with the cloud top free up to 1 Pa; added absorbers; all together.
+
+- AG9. WASP-39 b at JWST precision: the best-fit χ² per measured bin falls by more than half from L0 to L5, and it stays above 2 at L5.
+- AG10. WASP-39 b: of the single relaxations, the aerosol rung (L3) moves the H₂O posterior median upward the most, by at least one decade; the free radius (L1) alone moves it by less than half a decade.
+- AG11. WASP-39 b at L5: p_present for H₂O exceeds 0.5 at JWST precision. At the Tier-1 σ it lies between 0.05 and 0.95, that is, the label is unresolved and no longer confidently misclassified.
+- AG12. WASP-39 b at L5: CO₂ is found with a bounded posterior at JWST precision, with its median within one decade of 10⁻⁴·⁵.
+- AG13. Spectra simulated from WASP-39 b's best L5 model at Tier-1 noise (20 draws): retrieved with L5, H₂O has p_present > 0.5 in at least 15 draws and > 0.95 in fewer than 10; retrieved with L0, p_present < 0.5 in at least 15. So the Tier-1 failure is mostly the model's, and Tier-1 data alone leave the label unresolved more often than not.
+- AG14. The methane planets (TOI-270 d, K2-18 b, GJ 1214 b) at JWST precision: p_present for CH₄ rises from L0 to L5 on TOI-270 d and K2-18 b and exceeds 0.5 at L5 on both; on GJ 1214 b it stays below 0.5 at every rung.
+- AG15. Taken together: the cause is graded model misspecification first (aerosols and mean molecular weight), prior second, information third. This expectation fails if widening the priors alone (L2 without L3 or L4) moves more labels across 0.5 than L3 does.
+
+### Threshold curves (E3)
+
+- AG16. For POP-I under POP-III's prior on noise-free spectra, the unresolved share of every gas falls by at least 15 points between q = 0.95 and q = 0.80, and is below 25 % for every gas at q = 0.70.
+- AG17. The confidently misclassified share stays below 2 % of labels for every gas, population and prior at every q ≥ 0.80 on noise-free spectra, and below 6 % on the noisy realisations.
+- AG18. The ordering of the populations holds at every q from 0.6 to 0.99: the Mission Candidate Sample under equilibrium chemistry has a smaller unresolved share than POP-I for every gas.
+- AG19. The share of the re-implemented classifier's clean errors that falls on unresolved labels is below one half for every gas at q = 0.70 (it is about four fifths at q = 0.95).
