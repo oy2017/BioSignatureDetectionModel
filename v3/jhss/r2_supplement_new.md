@@ -209,6 +209,8 @@ This section sets the matched ensemble against the simpler designs with paired i
 | Matched ensemble (frozen) minus four-learner vote, broad population | −2.0 (−10.5 to 7.0) | −2.5 (−7.0 to 2.0) | +0.5 (−6.5 to 9.0) | +0.5 (−2.0 to 3.2) | −2.5 (−4.3 to −0.6) | +3.0 (1.2 to 5.0) |
 | Matched ensemble (frozen) minus every label called absent | +20.0 (7.0 to 33.0) | +30.0 (20.0 to 41.0) | −10.0 (−17.0 to −4.0) | +9.4 (1.2 to 17.8) | +17.3 (11.1 to 24.1) | −7.8 (−11.8 to −4.3) |
 | Haze+deck-retrained design minus every label called absent | +19.0 (9.5 to 28.5) | +24.0 (16.5 to 32.0) | −5.0 (−9.0 to −1.5) | +4.0 (−0.5 to 8.6) | +7.1 (3.9 to 10.7) | −3.0 (−5.6 to −1.2) |
+| Four-learner vote, broad population minus every label called absent | +22.0 (8.0 to 35.0) | +32.5 (23.5 to 42.0) | −10.5 (−19.0 to −4.0) | +8.9 (−0.1 to 17.8) | +19.7 (13.5 to 26.2) | −10.8 (−15.3 to −6.8) |
+| Re-implemented classifier minus every label called absent | +11.0 (4.5 to 17.5) | +14.0 (8.5 to 20.0) | −3.0 (−6.0 to −0.5) | +1.8 (−1.3 to 4.7) | +3.3 (1.5 to 5.7) | −1.5 (−3.6 to −0.3) |
 
 ## S14. The label categories as a function of the probability threshold
 
@@ -312,3 +314,68 @@ This section tabulates the threshold curves of the main text. A label is confide
 |  | 0.9 | 28.4 / 71.6 / 0.0 (31) | 29.2 / 70.8 / 0.0 (27) | 51.9 / 48.1 / 0.0 (13) | 55.8 / 44.2 / 0.0 (9) |
 |  | 0.95 | 23.2 / 76.8 / 0.0 (31) | 24.4 / 75.6 / 0.0 (27) | 30.2 / 69.8 / 0.0 (13) | 40.7 / 59.3 / 0.0 (9) |
 |  | 0.99 | 17.6 / 82.4 / 0.0 (31) | 15.1 / 84.9 / 0.0 (27) | 13.2 / 86.8 / 0.0 (13) | 9.3 / 90.7 / 0.0 (9) |
+
+## S15. The reference retrieval relaxed one assumption at a time
+
+This section gives every run of the retrieval ladder of the main text. The baseline (L0) is the reference retrieval as it was run on the real spectra: CH₄, H₂O, CO₂ and NH₃ free over 10⁻⁹ to 10⁻² in a hydrogen-helium atmosphere, an isothermal temperature between 0.7 and 1.05 of the catalogue's equilibrium temperature, a grey cloud top between 5 × 10² and 10⁶ Pa, the radius fixed and a depth offset free. Each rung changes what Table S28 lists. Every run used nested sampling with 200 live points on the measured bins, once with the spectrum's JWST errors and once with Ariel's Tier-1 σ in the likelihood. The numbers are those of `results/ladder/ladder.csv`, written by `ladder_retrieval.py`, and of `results/ladder/ladder_summary.txt`, written by `checks/ladder_tables.py`. [[TODO: 38 runs had not finished when this was written.]]
+
+**Table S28.** The rungs of the ladder. Rungs L2t and L6 were added after the expectations were recorded and before any rung ran.
+
+| Rung | Change from the baseline |
+| :-- | :-- |
+| L0 | None |
+| L1 | Planetary radius free between 0.8 and 1.2 of the catalogue value |
+| L2 | Abundance prior of every free gas widened to 10⁻¹² to 10⁻⁰·³ |
+| L2t | Temperature prior widened to 0.3 to 1.5 of the equilibrium temperature |
+| L3 | Cloud top free between 1 and 10⁶ Pa, and a power-law haze with free amplitude and slope |
+| L3a | Cloud top free between 1 and 10⁶ Pa, no haze (WASP-39 b only) |
+| L3m | Cloud top free between 1 and 10⁶ Pa, and a Mie haze with free density (WASP-39 b only) |
+| L4 | CO, SO₂ and H₂S added as free gases over 10⁻⁹ to 10⁻²; Na and K as well for WASP-39 b |
+| L5 | L1, L2, L3 and L4 together |
+| L6 | L5 with the temperature prior of L2t |
+
+**Table S29.** Every run of the ladder on the real spectra. Δ ln Z is the log-evidence minus the baseline's for the same spectrum and errors; χ² per bin is that of the best-fitting sample over the measured bins; T is the posterior median temperature. For each molecule the cell gives the posterior median of the logarithm of the abundance, its 16th to 84th percentiles and, after the semicolon, the posterior probability that the abundance exceeds 10⁻⁴.
+
+| Planet, errors | Rung | Free parameters | Δ ln Z | χ² per bin | T (K) | CH₄ | H₂O | CO₂ | NH₃ |
+| :-- | :-- | --: | --: | --: | --: | :-- | :-- | :-- | :-- |
+| WASP-39 b, JWST errors | L0 | 7 | 0.0 | 19.27 | 820 | −8.87 (−8.96 to −8.75); 0.00 | −4.99 (−5.01 to −4.98); 0.00 | −7.05 (−7.08 to −7.01); 0.00 | −7.90 (−8.10 to −7.74); 0.00 |
+| WASP-39 b, Tier-1 σ | L0 | 7 | 0.0 | 0.24 | 871 | −8.25 (−8.75 to −7.69); 0.00 | −5.02 (−5.25 to −4.81); 0.00 | −7.14 (−7.56 to −6.77); 0.00 | −7.92 (−8.63 to −7.15); 0.00 |
+|  | L1 | 8 | 3.0 | 0.17 | 874 | −8.30 (−8.74 to −7.74); 0.00 | −4.73 (−5.01 to −4.45); 0.01 | −6.57 (−7.14 to −6.03); 0.00 | −8.08 (−8.68 to −7.44); 0.00 |
+|  | L2 | 7 | −0.1 | 0.23 | 871 | −9.80 (−11.20 to −8.27); 0.00 | −5.03 (−5.27 to −4.79); 0.00 | −7.17 (−7.60 to −6.78); 0.00 | −9.26 (−11.17 to −7.63); 0.00 |
+|  | L2t | 7 | 4.7 | 0.18 | 428 | −8.03 (−8.69 to −7.23); 0.00 | −3.51 (−3.97 to −3.03); 0.86 | −4.29 (−5.26 to −3.56); 0.34 | −7.64 (−8.53 to −6.69); 0.00 |
+|  | L3 | 9 | −1.1 | 0.23 | 883 | −7.79 (−8.58 to −6.75); 0.00 | −4.03 (−4.90 to −2.64); 0.49 | −6.16 (−7.08 to −4.82); 0.01 | −7.49 (−8.46 to −6.10); 0.00 |
+|  | L4 | 12 | −1.9 | 0.22 | 859 | −7.97 (−8.63 to −7.27); 0.00 | −4.28 (−4.66 to −3.95); 0.21 | −6.44 (−6.91 to −6.05); 0.00 | −7.54 (−8.45 to −6.63); 0.00 |
+| TOI-270 d, JWST errors | L0 | 7 | 0.0 | 8.96 | 274 | −3.21 (−3.50 to −3.01); 0.99 | −2.15 (−2.40 to −2.04); 1.00 | −7.88 (−8.65 to −6.95); 0.00 | −7.58 (−8.47 to −6.51); 0.00 |
+| TOI-270 d, Tier-1 σ | L0 | 7 | 0.0 | 0.74 | 304 | −4.57 (−6.86 to −3.49); 0.34 | −6.56 (−8.15 to −4.56); 0.08 | −7.53 (−8.40 to −6.25); 0.00 | −6.87 (−8.24 to −5.32); 0.04 |
+|  | L1 | 8 | 0.5 | 0.72 | 298 | −3.66 (−5.66 to −2.75); 0.58 | −6.21 (−7.98 to −4.03); 0.15 | −7.12 (−8.36 to −5.79); 0.01 | −6.12 (−8.03 to −3.56); 0.20 |
+|  | L2 | 7 | 1.6 | 0.69 | 300 | −1.96 (−6.77 to −0.92); 0.69 | −5.99 (−9.62 to −1.88); 0.32 | −7.51 (−10.39 to −4.47); 0.13 | −0.78 (−7.24 to −0.46); 0.79 |
+|  | L2t | 7 | 1.8 | 0.70 | 168 | −3.00 (−4.03 to −2.41); 0.83 | −5.87 (−7.97 to −3.68); 0.20 | −6.90 (−8.22 to −5.10); 0.06 | −5.61 (−7.84 to −2.87); 0.31 |
+|  | L3 | 9 | 3.8 | 0.62 | 316 | −3.25 (−6.70 to −2.36); 0.64 | −5.94 (−7.99 to −3.24); 0.26 | −6.43 (−8.03 to −4.46); 0.10 | −5.94 (−7.99 to −3.79); 0.19 |
+|  | L4 | 10 | −0.3 | 0.70 | 297 | −3.89 (−5.71 to −3.23); 0.54 | −6.24 (−7.85 to −4.34); 0.11 | −7.24 (−8.36 to −5.91); 0.00 | −6.78 (−8.16 to −5.10); 0.06 |
+| K2-18 b, JWST errors | L0 | 7 | 0.0 | 4.16 | 274 | −5.12 (−5.35 to −4.88); 0.00 | −8.77 (−8.94 to −8.45); 0.00 | −4.83 (−5.26 to −4.33); 0.04 | −8.47 (−8.84 to −7.99); 0.00 |
+| K2-18 b, Tier-1 σ | L0 | 7 | 0.0 | 1.41 | 242 | −5.09 (−5.91 to −3.93); 0.17 | −7.82 (−8.61 to −6.19); 0.02 | −4.88 (−6.18 to −3.25); 0.30 | −7.88 (−8.64 to −6.74); 0.00 |
+|  | L1 | 8 | −0.2 | 1.41 | 242 | −4.80 (−5.78 to −3.76); 0.22 | −7.77 (−8.58 to −6.22); 0.02 | −4.72 (−5.99 to −3.18); 0.32 | −7.81 (−8.62 to −6.63); 0.00 |
+|  | L2 | 7 | 0.0 | 1.39 | 246 | −5.46 (−6.26 to −4.04); 0.16 | −9.65 (−11.17 to −7.32); 0.03 | −5.41 (−6.58 to −3.13); 0.24 | −9.39 (−11.10 to −7.53); 0.00 |
+|  | L2t | 7 | −0.5 | 1.40 | 260 | −4.99 (−5.99 to −3.95); 0.18 | −7.72 (−8.59 to −5.96); 0.03 | −4.76 (−6.16 to −3.31); 0.30 | −7.72 (−8.52 to −6.59); 0.00 |
+|  | L3 | 9 | −1.2 | 1.41 | 248 | −4.65 (−5.75 to −3.49); 0.30 | −7.21 (−8.45 to −5.10); 0.07 | −4.13 (−5.66 to −2.69); 0.47 | −7.50 (−8.45 to −6.01); 0.02 |
+|  | L4 | 10 | 0.7 | 1.36 | 235 | −4.97 (−5.71 to −4.09); 0.14 | −7.77 (−8.63 to −6.26); 0.01 | −5.22 (−6.39 to −3.59); 0.21 | −7.75 (−8.59 to −6.70); 0.00 |
+| GJ 1214 b, JWST errors | L0 | 7 | 0.0 | 1.33 | 443 | −8.13 (−8.62 to −7.68); 0.00 | −6.14 (−7.10 to −5.53); 0.00 | −7.64 (−8.19 to −7.14); 0.00 | −8.22 (−8.69 to −7.59); 0.00 |
+| GJ 1214 b, Tier-1 σ | L0 | 7 | 0.0 | 0.00 | 471 | −7.32 (−8.31 to −6.16); 0.00 | −6.50 (−8.11 to −4.78); 0.04 | −7.55 (−8.48 to −6.41); 0.00 | −7.26 (−8.38 to −5.95); 0.00 |
+|  | L1 | 8 | 0.4 | 0.00 | 462 | −7.16 (−8.40 to −5.84); 0.01 | −6.30 (−7.96 to −4.38); 0.11 | −7.32 (−8.28 to −5.82); 0.00 | −6.98 (−8.30 to −5.59); 0.01 |
+|  | L2 | 7 | 0.8 | 0.01 | 478 | −8.28 (−10.48 to −4.54); 0.14 | −7.46 (−10.53 to −4.19); 0.15 | −8.15 (−10.60 to −0.71); 0.24 | −8.37 (−10.68 to −4.43); 0.15 |
+|  | L2t | 7 | 0.5 | 0.00 | 267 | −6.54 (−8.16 to −4.58); 0.06 | −6.23 (−7.99 to −4.08); 0.15 | −6.88 (−8.29 to −5.13); 0.05 | −6.89 (−8.35 to −5.08); 0.06 |
+|  | L3 | 9 | 2.1 | 0.01 | 469 | −6.17 (−7.96 to −4.53); 0.09 | −5.85 (−7.96 to −3.54); 0.22 | −6.39 (−8.03 to −4.65); 0.08 | −6.25 (−8.01 to −4.38); 0.09 |
+|  | L4 | 10 | −0.4 | 0.01 | 465 | −6.93 (−8.31 to −5.78); 0.00 | −6.59 (−8.05 to −4.81); 0.06 | −7.36 (−8.38 to −6.26); 0.00 | −6.88 (−8.14 to −5.64); 0.00 |
+|  | L5 | 13 | 2.0 | 0.01 | 476 | −6.81 (−10.38 to −3.29); 0.22 | −5.87 (−9.71 to −1.83); 0.30 | −6.12 (−9.66 to −2.02); 0.28 | −6.46 (−10.13 to −3.00); 0.26 |
+|  | L6 | 13 | 1.8 | 0.00 | 334 | −6.91 (−10.19 to −3.33); 0.22 | −6.22 (−9.60 to −1.77); 0.33 | −6.16 (−10.00 to −2.08); 0.30 | −6.37 (−9.78 to −3.16); 0.23 |
+
+**Table S30.** The added absorbers on the rungs that include them: posterior median of the logarithm of the abundance with its 16th to 84th percentiles. An interval that spans most of the prior means that the gas is not constrained.
+
+| Planet, errors | Rung | CO | SO₂ | H₂S | Na | K |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WASP-39 b, Tier-1 σ | L4 | −6.25 (−7.99 to −4.73) | −7.39 (−8.45 to −6.35) | −5.48 (−7.62 to −4.44) | −5.35 (−6.39 to −4.58) | −8.14 (−8.72 to −7.27) |
+| TOI-270 d, Tier-1 σ | L4 | −6.47 (−8.18 to −4.65) | −6.95 (−8.24 to −5.49) | −4.48 (−7.35 to −2.63) |  |  |
+| K2-18 b, Tier-1 σ | L4 | −4.37 (−6.57 to −2.84) | −5.41 (−7.60 to −3.23) | −7.55 (−8.48 to −6.19) |  |  |
+| GJ 1214 b, Tier-1 σ | L4 | −5.97 (−7.75 to −4.01) | −6.69 (−8.12 to −5.25) | −5.72 (−7.83 to −3.61) |  |  |
+| GJ 1214 b, Tier-1 σ | L5 | −5.42 (−9.41 to −1.36) | −5.19 (−9.46 to −1.21) | −5.29 (−9.62 to −1.29) |  |  |
+| GJ 1214 b, Tier-1 σ | L6 | −5.42 (−9.58 to −1.79) | −6.46 (−9.80 to −2.07) | −6.02 (−9.87 to −1.99) |  |  |

@@ -10,7 +10,7 @@
 
 **How the sources interact.** [[TODO: (1) the unresolved share depends on the population (32-54 % against 7-24 % at 0.95), so observational uncertainty cannot be stated without a population; (2) population and input matching were redundant for CH₄ and complementary for H₂O and CO₂; (3) a retrieval is a reference for the first two sources only where its model is adequate, and on real spectra it was not: ladder result.]]
 
-**Beyond Ariel.** [[TODO: condensed from the current Discussion paragraph of that name, with the three-source wording.]]
+**Beyond Ariel.** The decomposition does not depend on transmission spectroscopy. Any inference system that is trained on a simulator and used to make decisions can be audited by running the expensive method on the population the cheap one is tested on. Where the expensive method's model is adequate, this gives the share of answers the data resolve at a stated level under a stated population and prior, and the share of the cheap method's error that a reference rule removes. The two differed here: a reference rule removed 38-48 % of the classifier's error, although about four fifths of that error fell on labels unresolved at 0.95. A factorial then attributes a new design's gain to its parts, and a fallback can be tested for whether it shares the failure it is meant to repair. The audit was run on one classifier and its successor, so the procedure may transfer and these numbers do not.
 
 ## 5. Conclusion
 

@@ -137,7 +137,7 @@ def baselines(out):
     out.append("**Table S23.** Every design on the real labels, with the all-absent baseline: 105 labels at JWST precision (41 present, 64 absent) and 88 with Tier-1 noise added (34 present, 54 absent). A label scores 1 if right, one half if split or withheld and 0 if wrong; balanced credit is the mean of the fractions of present and absent labels credited. These results are descriptive.\n")
     out.append(table(["Design", "JWST: all (105)", "present (41)", "absent (64)", "balanced", "Tier-1: all (88)", "present (34)", "absent (54)", "balanced"], rows) + "\n")
     rows = []
-    for d, vs in [("C+B-mlp", "haze+deck-retrained"), ("C+B-mlp", "B+bal-vote"), ("C+B-mlp", "all-absent"), ("haze+deck-retrained", "all-absent")]:
+    for d, vs in [("C+B-mlp", "haze+deck-retrained"), ("C+B-mlp", "B+bal-vote"), ("C+B-mlp", "all-absent"), ("haze+deck-retrained", "all-absent"), ("B+bal-vote", "all-absent"), ("published", "all-absent")]:
         r = [f"{DESIGN[d]} minus {DESIGN[vs][0].lower() + DESIGN[vs][1:]}"]
         for p in ("JWST", "Tier-1"):
             for gz in ("all", "present", "absent"):

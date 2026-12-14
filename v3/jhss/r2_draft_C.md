@@ -44,17 +44,17 @@ Of the eight expectations recorded for the factorial, three were met, three in p
 
 <!-- words: 560 -->
 
-**[[Table:factorial]].** Effects of the four factors on the mean of per-molecule balanced credit on the two held-out grids, with 95 % intervals from a bootstrap crossed over planets and source models. Each cell is the mean of three training seeds. The last column is the mean over the four cases for each molecule. Effects whose interval excludes zero are in bold. [[TODO: set bold when the table is typeset]]
+**[[Table:factorial]].** Effects of the four factors on the mean of per-molecule balanced credit on the two held-out grids, with 95 % intervals from a bootstrap crossed over planets and source models. Each cell is the mean of three training seeds. The last column is the mean over the four cases for each molecule. Effects whose interval excludes zero are in bold.
 
 | Effect | Local condensation, JWST | Local condensation, Tier-1 | Photochemical, JWST | Photochemical, Tier-1 | Mean | CH₄ / H₂O / CO₂ / NH₃ |
 | :-- | :-- | :-- | :-- | :-- | --: | :-- |
-| Population (P) | +0.081 (0.057 to 0.099) | +0.064 (0.049 to 0.075) | +0.086 (0.065 to 0.104) | +0.073 (0.059 to 0.085) | +0.076 | +0.126 / +0.039 / +0.049 / +0.089 |
-| Input matching (I) | +0.040 (0.025 to 0.054) | +0.022 (0.014 to 0.031) | +0.033 (0.016 to 0.048) | +0.029 (0.019 to 0.038) | +0.031 | +0.064 / +0.030 / +0.031 / −0.002 |
-| Thresholds (T) | +0.012 (0.007 to 0.017) | +0.004 (−0.002 to 0.010) | +0.009 (0.004 to 0.013) | +0.004 (−0.001 to 0.009) | +0.007 | +0.005 / +0.008 / +0.015 / +0.000 |
-| Architecture (A) | +0.011 (0.003 to 0.017) | +0.018 (0.013 to 0.022) | −0.000 (−0.008 to 0.008) | +0.014 (0.009 to 0.020) | +0.011 | −0.001 / +0.021 / +0.012 / +0.011 |
-| P × I | +0.004 (−0.014 to 0.021) | −0.005 (−0.014 to 0.002) | +0.001 (−0.012 to 0.014) | −0.016 (−0.025 to −0.008) | −0.004 | −0.055 / +0.028 / +0.016 / −0.006 |
-| P × T | −0.011 (−0.014 to −0.007) | −0.012 (−0.017 to −0.006) | −0.014 (−0.019 to −0.009) | −0.013 (−0.018 to −0.009) | −0.013 | −0.027 / −0.004 / −0.007 / −0.013 |
-| P × A | +0.003 (−0.003 to 0.009) | +0.008 (0.005 to 0.011) | +0.015 (0.010 to 0.022) | +0.008 (0.004 to 0.012) | +0.009 | +0.015 / +0.006 / +0.005 / +0.009 |
-| All plus minus all minus | +0.143 (0.110 to 0.166) | +0.108 (0.091 to 0.122) | +0.125 (0.093 to 0.152) | +0.118 (0.099 to 0.136) | +0.123 | |
+| Population (P) | **+0.081 (0.057 to 0.099)** | **+0.064 (0.049 to 0.075)** | **+0.086 (0.065 to 0.104)** | **+0.073 (0.059 to 0.085)** | +0.076 | +0.126 / +0.039 / +0.049 / +0.089 |
+| Input matching (I) | **+0.040 (0.025 to 0.054)** | **+0.022 (0.014 to 0.031)** | **+0.033 (0.016 to 0.048)** | **+0.029 (0.019 to 0.038)** | +0.031 | +0.064 / +0.030 / +0.031 / −0.002 |
+| Thresholds (T) | **+0.012 (0.007 to 0.017)** | +0.004 (−0.002 to 0.010) | **+0.009 (0.004 to 0.013)** | +0.004 (−0.001 to 0.009) | +0.007 | +0.005 / +0.008 / +0.015 / +0.000 |
+| Architecture (A) | **+0.011 (0.003 to 0.017)** | **+0.018 (0.013 to 0.022)** | −0.000 (−0.008 to 0.008) | **+0.014 (0.009 to 0.020)** | +0.011 | −0.001 / +0.021 / +0.012 / +0.011 |
+| P × I | +0.004 (−0.014 to 0.021) | −0.005 (−0.014 to 0.002) | +0.001 (−0.012 to 0.014) | **−0.016 (−0.025 to −0.008)** | −0.004 | −0.055 / +0.028 / +0.016 / −0.006 |
+| P × T | **−0.011 (−0.014 to −0.007)** | **−0.012 (−0.017 to −0.006)** | **−0.014 (−0.019 to −0.009)** | **−0.013 (−0.018 to −0.009)** | −0.013 | −0.027 / −0.004 / −0.007 / −0.013 |
+| P × A | +0.003 (−0.003 to 0.009) | **+0.008 (0.005 to 0.011)** | **+0.015 (0.010 to 0.022)** | **+0.008 (0.004 to 0.012)** | +0.009 | +0.015 / +0.006 / +0.005 / +0.009 |
+| All plus minus all minus | **+0.143 (0.110 to 0.166)** | **+0.108 (0.091 to 0.122)** | **+0.125 (0.093 to 0.152)** | **+0.118 (0.099 to 0.136)** | +0.123 | |
 
 **[[Figure:factorial]].** The 2⁴ factorial on the two held-out grids. (a) Main effects of the four factors, and the interactions of the population with the other three, on the mean of per-molecule balanced credit; colour marks the grid, filled symbols JWST precision and open symbols Tier-1 noise; bars are 95 % intervals from the crossed bootstrap. (b) The sixteen cells ordered by their mean score over the four cases; a cell is named by the level of each factor, green for the broader population and grey for the original one, and the all-plus cell is outlined. Vertical lines mark the frozen designs. (c) The effects of panel a for each molecule.

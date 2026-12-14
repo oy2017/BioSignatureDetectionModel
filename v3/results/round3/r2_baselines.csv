@@ -1587,6 +1587,12 @@ real_diff,panel,JWST,C+B-mlp,all-absent,absent,"credit, difference",-8,-13,-3,,,
 real_diff,panel,JWST,haze+deck-retrained,all-absent,all,"credit, difference",12.5,5.5,19.5,,,64
 real_diff,panel,JWST,haze+deck-retrained,all-absent,present,"credit, difference",14.5,9,20.5,,,26
 real_diff,panel,JWST,haze+deck-retrained,all-absent,absent,"credit, difference",-2,-5,0,,,38
+real_diff,panel,JWST,B+bal-vote,all-absent,all,"credit, difference",15.5,7.5,24,,,64
+real_diff,panel,JWST,B+bal-vote,all-absent,present,"credit, difference",19.5,12.5,27.5,,,26
+real_diff,panel,JWST,B+bal-vote,all-absent,absent,"credit, difference",-4,-7.5,-1,,,38
+real_diff,panel,JWST,published,all-absent,all,"credit, difference",5.5,1.5,9.5,,,64
+real_diff,panel,JWST,published,all-absent,present,"credit, difference",7,4,10.5,,,26
+real_diff,panel,JWST,published,all-absent,absent,"credit, difference",-1.5,-4,0,,,38
 real_score,fourth,JWST,published,,all,credit,16,,,,,24
 real_score,fourth,JWST,published,,present,credit,0,,,,,8
 real_score,fourth,JWST,published,,absent,credit,16,,,,,16
@@ -1627,6 +1633,12 @@ real_diff,fourth,JWST,C+B-mlp,all-absent,absent,"credit, difference",-2,-6,0,,,1
 real_diff,fourth,JWST,haze+deck-retrained,all-absent,all,"credit, difference",0.5,-3,4.5,,,24
 real_diff,fourth,JWST,haze+deck-retrained,all-absent,present,"credit, difference",2.5,0,5.5,,,8
 real_diff,fourth,JWST,haze+deck-retrained,all-absent,absent,"credit, difference",-2,-4.5,0,,,16
+real_diff,fourth,JWST,B+bal-vote,all-absent,all,"credit, difference",2,-8,10,,,24
+real_diff,fourth,JWST,B+bal-vote,all-absent,present,"credit, difference",7,3,11,,,8
+real_diff,fourth,JWST,B+bal-vote,all-absent,absent,"credit, difference",-5,-12,0,,,16
+real_diff,fourth,JWST,published,all-absent,all,"credit, difference",0,0,0,,,24
+real_diff,fourth,JWST,published,all-absent,present,"credit, difference",0,0,0,,,8
+real_diff,fourth,JWST,published,all-absent,absent,"credit, difference",0,0,0,,,16
 real_score,independent,JWST,published,,all,credit,15.5,,,,,17
 real_score,independent,JWST,published,,present,credit,7,,,,,7
 real_score,independent,JWST,published,,absent,credit,8.5,,,,,10
@@ -1667,6 +1679,12 @@ real_diff,independent,JWST,C+B-mlp,all-absent,absent,"credit, difference",0,0,0,
 real_diff,independent,JWST,haze+deck-retrained,all-absent,all,"credit, difference",6,1.5,10,,,17
 real_diff,independent,JWST,haze+deck-retrained,all-absent,present,"credit, difference",7,3,10,,,7
 real_diff,independent,JWST,haze+deck-retrained,all-absent,absent,"credit, difference",-1,-2.5,0,,,10
+real_diff,independent,JWST,B+bal-vote,all-absent,all,"credit, difference",4.5,0,8.5,,,17
+real_diff,independent,JWST,B+bal-vote,all-absent,present,"credit, difference",6,3,9,,,7
+real_diff,independent,JWST,B+bal-vote,all-absent,absent,"credit, difference",-1.5,-4,0,,,10
+real_diff,independent,JWST,published,all-absent,all,"credit, difference",5.5,1,10,,,17
+real_diff,independent,JWST,published,all-absent,present,"credit, difference",7,3,10,,,7
+real_diff,independent,JWST,published,all-absent,absent,"credit, difference",-1.5,-3,0,,,10
 real_score,all,JWST,published,,all,credit,75,,,,,105
 real_score,all,JWST,published,,present,credit,14,,,,,41
 real_score,all,JWST,published,,absent,credit,61,,,,,64
@@ -1707,6 +1725,12 @@ real_diff,all,JWST,C+B-mlp,all-absent,absent,"credit, difference",-10,-17,-4,,,6
 real_diff,all,JWST,haze+deck-retrained,all-absent,all,"credit, difference",19,9.5,28.5,,,105
 real_diff,all,JWST,haze+deck-retrained,all-absent,present,"credit, difference",24,16.5,32,,,41
 real_diff,all,JWST,haze+deck-retrained,all-absent,absent,"credit, difference",-5,-9,-1.5,,,64
+real_diff,all,JWST,B+bal-vote,all-absent,all,"credit, difference",22,8,35,,,105
+real_diff,all,JWST,B+bal-vote,all-absent,present,"credit, difference",32.5,23.5,42,,,41
+real_diff,all,JWST,B+bal-vote,all-absent,absent,"credit, difference",-10.5,-19,-4,,,64
+real_diff,all,JWST,published,all-absent,all,"credit, difference",11,4.5,17.5,,,105
+real_diff,all,JWST,published,all-absent,present,"credit, difference",14,8.5,20,,,41
+real_diff,all,JWST,published,all-absent,absent,"credit, difference",-3,-6,-0.5,,,64
 real_score,panel,Tier-1,published,,all,credit,39.637,,,,,64
 real_score,panel,Tier-1,published,,present,credit,3.051,,,,,26
 real_score,panel,Tier-1,published,,absent,credit,36.586,,,,,38
@@ -1747,6 +1771,12 @@ real_diff,panel,Tier-1,C+B-mlp,all-absent,absent,"credit, difference",-5.035,-7.
 real_diff,panel,Tier-1,haze+deck-retrained,all-absent,all,"credit, difference",3.64,-0.478,7.522,,,64
 real_diff,panel,Tier-1,haze+deck-retrained,all-absent,present,"credit, difference",5.805,3.11497,8.81202,,,26
 real_diff,panel,Tier-1,haze+deck-retrained,all-absent,absent,"credit, difference",-2.165,-4.60703,-0.465,,,38
+real_diff,panel,Tier-1,B+bal-vote,all-absent,all,"credit, difference",9.0175,2.43738,15.2976,,,64
+real_diff,panel,Tier-1,B+bal-vote,all-absent,present,"credit, difference",15.2375,10.1725,20.5325,,,26
+real_diff,panel,Tier-1,B+bal-vote,all-absent,absent,"credit, difference",-6.22,-9.215,-3.515,,,38
+real_diff,panel,Tier-1,published,all-absent,all,"credit, difference",1.637,-1.422,4.51502,,,64
+real_diff,panel,Tier-1,published,all-absent,present,"credit, difference",3.051,1.236,5.26905,,,26
+real_diff,panel,Tier-1,published,all-absent,absent,"credit, difference",-1.414,-3.458,-0.185,,,38
 real_score,fourth,Tier-1,published,,all,credit,16.161,,,,,24
 real_score,fourth,Tier-1,published,,present,credit,0.294,,,,,8
 real_score,fourth,Tier-1,published,,absent,credit,15.867,,,,,16
@@ -1787,6 +1817,12 @@ real_diff,fourth,Tier-1,C+B-mlp,all-absent,absent,"credit, difference",-2.805,-5
 real_diff,fourth,Tier-1,haze+deck-retrained,all-absent,all,"credit, difference",0.396,-1.245,2.67805,,,24
 real_diff,fourth,Tier-1,haze+deck-retrained,all-absent,present,"credit, difference",1.272,0.185,3.15305,,,8
 real_diff,fourth,Tier-1,haze+deck-retrained,all-absent,absent,"credit, difference",-0.876,-1.60105,-0.277,,,16
+real_diff,fourth,Tier-1,B+bal-vote,all-absent,all,"credit, difference",-0.12,-5.74281,5.59506,,,24
+real_diff,fourth,Tier-1,B+bal-vote,all-absent,present,"credit, difference",4.4925,1.5675,8.01262,,,8
+real_diff,fourth,Tier-1,B+bal-vote,all-absent,absent,"credit, difference",-4.6125,-7.90256,-1.8125,,,16
+real_diff,fourth,Tier-1,published,all-absent,all,"credit, difference",0.161,-0.158,0.582,,,24
+real_diff,fourth,Tier-1,published,all-absent,present,"credit, difference",0.294,0.067,0.657025,,,8
+real_diff,fourth,Tier-1,published,all-absent,absent,"credit, difference",-0.133,-0.268,-0.028,,,16
 real_score,all,Tier-1,published,,all,credit,55.798,,,,,88
 real_score,all,Tier-1,published,,present,credit,3.345,,,,,34
 real_score,all,Tier-1,published,,absent,credit,52.453,,,,,54
@@ -1827,3 +1863,9 @@ real_diff,all,Tier-1,C+B-mlp,all-absent,absent,"credit, difference",-7.84,-11.84
 real_diff,all,Tier-1,haze+deck-retrained,all-absent,all,"credit, difference",4.036,-0.4581,8.57435,,,88
 real_diff,all,Tier-1,haze+deck-retrained,all-absent,present,"credit, difference",7.077,3.92095,10.6631,,,34
 real_diff,all,Tier-1,haze+deck-retrained,all-absent,absent,"credit, difference",-3.041,-5.56908,-1.154,,,54
+real_diff,all,Tier-1,B+bal-vote,all-absent,all,"credit, difference",8.8975,-0.0700625,17.7851,,,88
+real_diff,all,Tier-1,B+bal-vote,all-absent,present,"credit, difference",19.73,13.5324,26.2377,,,34
+real_diff,all,Tier-1,B+bal-vote,all-absent,absent,"credit, difference",-10.8325,-15.2775,-6.75238,,,54
+real_diff,all,Tier-1,published,all-absent,all,"credit, difference",1.798,-1.25905,4.74602,,,88
+real_diff,all,Tier-1,published,all-absent,present,"credit, difference",3.345,1.47097,5.65502,,,34
+real_diff,all,Tier-1,published,all-absent,absent,"credit, difference",-1.547,-3.64,-0.304,,,54

@@ -45,6 +45,8 @@ T15 = {("JWST", "panel"): (64, [43.5, 50.0, 50.5, 52.0, 49.0]), ("JWST", "fourth
 SETN = {"panel": "panel", "fourth": "fourth batch", "independent": "17 further labels", "all": "all"}; REAL_TXT = {("JWST", "panel"): (-1.5, -9.5, 7.5), ("JWST", "fourth"): (2.5, -2.5, 6.5), ("JWST", "independent"): (0.0, -2.5, 2.0), ("JWST", "all"): (1.0, -9.0, 11.5), ("Tier-1", "panel"): (4.9, 1.3, 8.5), ("Tier-1", "fourth"): (0.5, -2.9, 4.0), ("Tier-1", "all"): (5.4, 0.3, 10.5)}   # results/round3/round3_real.txt, ensemble minus haze+deck-retrained
 pct = lambda x: tuple(np.percentile(x[np.isfinite(x)], [2.5, 97.5]))
 
+CMP = [(ENS, "haze+deck-retrained"), (ENS, "B+bal-vote"), (ENS, "all-absent"), ("haze+deck-retrained", "all-absent"), ("B+bal-vote", "all-absent"), ("published", "all-absent")]   # real-label paired differences
+
 
 def load(tag):
     """Label rows of one grid for the six designs: credit c, outright present call, truth y, base planet u and source model file."""
@@ -132,7 +134,7 @@ def grids(rows, L, chk):
 def real(rows, L, chk):
     C = ["batch", "planet", "precision", "molecule", "design", "label", "credit"]; P = pd.read_csv("results/jwst_panel/panel_tier1.csv").assign(batch="panel"); F = pd.read_csv("results/jwst_panel_fourth/fourth_batch.csv").assign(batch="fourth"); I = pd.read_csv("results/independent_test/independent_test.csv").assign(batch="independent", precision="JWST")
     A = pd.concat([x[x.label.notna() & x.design.isin(DL)][C] for x in (P, F, I)] + [pd.read_csv(f"results/round3/real_{d}.csv")[C] for d in (ENS, "B+bal-vote")]); Z = A[A.design == ENS].assign(design="all-absent"); Z["credit"] = (Z.label == "absent").astype(float); A = pd.concat([A, Z]); A["u"] = A.planet.map(BASE)
-    RD = DL + ["all-absent"]; RN = dict(DES, **{"all-absent": "ALL-ABSENT baseline"}); nrep = [0, 0]; info = []; CMP = [(ENS, "haze+deck-retrained"), (ENS, "B+bal-vote"), (ENS, "all-absent"), ("haze+deck-retrained", "all-absent")]
+    RD = DL + ["all-absent"]; RN = dict(DES, **{"all-absent": "ALL-ABSENT baseline"}); nrep = [0, 0]; info = []
     for si, ((prec, b), (n15, ref)) in enumerate(T15.items()):
         q = A[(A.precision == prec) & ((A.batch == b) | (b == "all"))]; W = q.pivot_table(index=["u", "batch", "planet", "molecule"], columns="design", values="credit"); assert W.notna().all().all() and len(W) == n15, (prec, b, len(W)); lab = q[q.design == ENS].set_index(["u", "batch", "planet", "molecule"]).label.reindex(W.index); assert lab.notna().all() and (q.groupby(["u", "batch", "planet", "molecule"]).label.nunique() == 1).all() and (q.groupby(["u", "batch", "planet", "molecule"]).size() == len(RD)).all()
         pres = (lab == "present").to_numpy(); us = sorted(W.index.get_level_values("u").unique()); ui = W.index.get_level_values("u").map({u: i for i, u in enumerate(us)}).to_numpy(); ix = np.random.default_rng(4100 + si).integers(0, len(us), (20000, len(us)))
@@ -175,7 +177,7 @@ def main():
         z = gg[gg.versus == d]; neg = z[z.hi < 0]; inc = z[(z.lo <= 0) & (z.hi >= 0)]
         S.append(f"  per gas on the held-out grids against {DES[d]}: ensemble ahead with the interval above zero in {int((z.lo > 0).sum())} of {len(z)} gas-grid-precision cells; interval includes zero in {len(inc)}" + (" (" + ", ".join(f"{r.set} {r.precision} {r.gas} {r.value:+.3f}" for r in inc.itertuples()) + ")" if len(inc) else "") + f"; behind with the interval below zero in {len(neg)}" + (" (" + ", ".join(f"{r.set} {r.precision} {r.gas} {r.value:+.3f}" for r in neg.itertuples()) + ")" if len(neg) else ""))
     R = T[T.block == "real_diff"]; S.append("== Headline, real labels: paired difference in credit over all labels (95 % bootstrap over planets)")
-    for d1, d2 in [(ENS, "haze+deck-retrained"), (ENS, "B+bal-vote"), (ENS, "all-absent"), ("haze+deck-retrained", "all-absent")]:
+    for d1, d2 in CMP:
         z = R[(R.design == d1) & (R.versus == d2) & (R.gas == "all")]; S.append(f"  {dict(DES, **{'all-absent': 'all-absent'})[d1]} minus {dict(DES, **{'all-absent': 'all-absent'})[d2]}: " + "; ".join(f"{SETN[r.set]} {r.precision} (n={int(r.n)}) {r.value:+.1f} ({r.lo:+.1f}, {r.hi:+.1f}){'*' if r.lo > 0 or r.hi < 0 else ''}" for r in z.itertuples()))
     t = "\n".join(H + S + [""] + G + La + ["== Real labels (Table 15 with B+bal-vote and the all-absent baseline). Score: right 1, split or withheld 1/2, wrong 0; balanced = mean of the present and absent shares (0.5 for any fixed answer).", ""] + Lc)
     open("results/round3/r2_baselines.txt", "w").write(t + "\n"); T.to_csv("results/round3/r2_baselines.csv", index=False, float_format="%.6g"); print("\n".join(H + S)); print(f"\nwrote results/round3/r2_baselines.txt and results/round3/r2_baselines.csv ({len(T)} rows)")
