@@ -120,74 +120,74 @@ This section sets the matched ensemble against the simpler designs with paired i
 | Four-learner vote, broad population | 0.710; +0.039 (0.013 to 0.057) | 0.637; +0.044 (0.025 to 0.059) | 0.651; +0.054 (0.032 to 0.069) | 0.582; +0.052 (0.033 to 0.068) | 0.691; +0.031 (0.007 to 0.051) | 0.615; +0.043 (0.025 to 0.060) |
 | Matched ensemble (frozen) | 0.749 (0.721 to 0.769) | 0.681 (0.655 to 0.702) | 0.706 (0.682 to 0.724) | 0.634 (0.611 to 0.657) | 0.723 (0.699 to 0.746) | 0.658 (0.634 to 0.684) |
 
-**Table S22.** Per-molecule rates on the two held-out grids (%): sensitivity (truly present labels called present), specificity (truly absent labels called absent), the false-present rate, and the positive predictive value that these rates imply at a prevalence of 10, 30 and 50 % of present labels. Intervals are 95 % crossed-bootstrap intervals. The grids' own prevalences are not those of any observed population, so the predictive values are given at stated prevalences.
+**Table S22.** Per-molecule rates on the two held-out grids (%): sensitivity (truly present labels called present), specificity (truly absent labels called absent), the false-present rate, and the positive predictive value that these rates imply at a prevalence of 2, 10, 30 and 50 % of present labels. Intervals are 95 % crossed-bootstrap intervals. The grids' own prevalences are not those of any observed population, so the predictive values are given at stated prevalences.
 
-| Grid, precision | Molecule | Design | Sensitivity | Specificity | False-present rate | PPV at 10 % | PPV at 30 % | PPV at 50 % |
-| :-- | :-- | :-- | :-- | :-- | --: | --: | --: | --: |
-| Local condensation, JWST | CH₄ | Matched ensemble (frozen) | 87 (78 to 93) | 66 (54 to 77) | 34 | 22 | 52 | 72 |
-| Local condensation, JWST | CH₄ | Four-learner vote, broad population | 90 (83 to 94) | 59 (47 to 69) | 39 | 19 | 48 | 69 |
-| Local condensation, JWST | CH₄ | Haze+deck-retrained design | 72 (61 to 83) | 67 (57 to 75) | 30 | 19 | 48 | 69 |
-| Local condensation, JWST | CH₄ | Re-implemented classifier | 26 (16 to 38) | 90 (85 to 95) | 7 | 23 | 53 | 73 |
-| Local condensation, JWST | H₂O | Matched ensemble (frozen) | 58 (49 to 66) | 83 (75 to 88) | 17 | 27 | 59 | 77 |
-| Local condensation, JWST | H₂O | Four-learner vote, broad population | 67 (63 to 72) | 49 (43 to 56) | 46 | 13 | 36 | 57 |
-| Local condensation, JWST | H₂O | Haze+deck-retrained design | 27 (19 to 36) | 75 (65 to 85) | 20 | 11 | 32 | 52 |
-| Local condensation, JWST | H₂O | Re-implemented classifier | 16 (10 to 23) | 94 (90 to 98) | 3 | 24 | 55 | 74 |
-| Local condensation, JWST | CO₂ | Matched ensemble (frozen) | 49 (37 to 61) | 88 (84 to 92) | 12 | 31 | 64 | 80 |
-| Local condensation, JWST | CO₂ | Four-learner vote, broad population | 43 (31 to 54) | 91 (88 to 94) | 7 | 35 | 67 | 83 |
-| Local condensation, JWST | CO₂ | Haze+deck-retrained design | 30 (20 to 42) | 88 (81 to 93) | 11 | 21 | 51 | 71 |
-| Local condensation, JWST | CO₂ | Re-implemented classifier | 15 (8 to 23) | 98 (96 to 99) | 1 | 45 | 76 | 88 |
-| Local condensation, JWST | NH₃ | Matched ensemble (frozen) | 41 (25 to 51) | 93 (90 to 96) | 7 | 40 | 72 | 86 |
-| Local condensation, JWST | NH₃ | Four-learner vote, broad population | 35 (26 to 42) | 88 (83 to 92) | 9 | 24 | 55 | 74 |
-| Local condensation, JWST | NH₃ | Haze+deck-retrained design | 3 (1 to 5) | 99 (98 to 99) | 0 | 22 | 53 | 72 |
-| Local condensation, JWST | NH₃ | Re-implemented classifier | 2 (0 to 4) | 100 (100 to 100) | 0 | 69 | 89 | 95 |
-| Local condensation, Tier-1 | CH₄ | Matched ensemble (frozen) | 73 (65 to 79) | 69 (59 to 78) | 31 | 21 | 50 | 70 |
-| Local condensation, Tier-1 | CH₄ | Four-learner vote, broad population | 73 (65 to 81) | 62 (53 to 69) | 34 | 17 | 45 | 66 |
-| Local condensation, Tier-1 | CH₄ | Haze+deck-retrained design | 27 (20 to 36) | 86 (82 to 90) | 10 | 18 | 46 | 67 |
-| Local condensation, Tier-1 | CH₄ | Re-implemented classifier | 9 (5 to 14) | 97 (95 to 98) | 2 | 24 | 55 | 74 |
-| Local condensation, Tier-1 | H₂O | Matched ensemble (frozen) | 42 (36 to 48) | 79 (73 to 85) | 21 | 18 | 46 | 67 |
-| Local condensation, Tier-1 | H₂O | Four-learner vote, broad population | 51 (46 to 56) | 55 (50 to 62) | 36 | 11 | 33 | 53 |
-| Local condensation, Tier-1 | H₂O | Haze+deck-retrained design | 15 (10 to 20) | 84 (75 to 92) | 12 | 9 | 28 | 48 |
-| Local condensation, Tier-1 | H₂O | Re-implemented classifier | 7 (4 to 11) | 95 (92 to 98) | 2 | 15 | 40 | 61 |
-| Local condensation, Tier-1 | CO₂ | Matched ensemble (frozen) | 33 (24 to 44) | 88 (84 to 92) | 12 | 24 | 55 | 74 |
-| Local condensation, Tier-1 | CO₂ | Four-learner vote, broad population | 32 (23 to 42) | 85 (81 to 89) | 11 | 19 | 48 | 69 |
-| Local condensation, Tier-1 | CO₂ | Haze+deck-retrained design | 12 (5 to 20) | 95 (91 to 98) | 4 | 20 | 49 | 70 |
-| Local condensation, Tier-1 | CO₂ | Re-implemented classifier | 6 (2 to 12) | 99 (97 to 99) | 0 | 32 | 65 | 81 |
-| Local condensation, Tier-1 | NH₃ | Matched ensemble (frozen) | 31 (23 to 37) | 91 (89 to 94) | 9 | 29 | 61 | 78 |
-| Local condensation, Tier-1 | NH₃ | Four-learner vote, broad population | 27 (21 to 32) | 80 (75 to 85) | 14 | 13 | 37 | 58 |
-| Local condensation, Tier-1 | NH₃ | Haze+deck-retrained design | 3 (2 to 5) | 97 (96 to 98) | 1 | 13 | 37 | 58 |
-| Local condensation, Tier-1 | NH₃ | Re-implemented classifier | 2 (1 to 3) | 99 (99 to 100) | 0 | 28 | 60 | 78 |
-| Photochemical, JWST | CH₄ | Matched ensemble (frozen) | 80 (70 to 88) | 96 (93 to 98) | 4 | 68 | 89 | 95 |
-| Photochemical, JWST | CH₄ | Four-learner vote, broad population | 91 (87 to 94) | 91 (86 to 94) | 8 | 51 | 80 | 91 |
-| Photochemical, JWST | CH₄ | Haze+deck-retrained design | 72 (62 to 81) | 93 (89 to 96) | 6 | 54 | 82 | 91 |
-| Photochemical, JWST | CH₄ | Re-implemented classifier | 26 (15 to 39) | 98 (96 to 99) | 1 | 61 | 86 | 93 |
-| Photochemical, JWST | H₂O | Matched ensemble (frozen) | 58 (50 to 66) | 78 (65 to 89) | 22 | 23 | 54 | 73 |
-| Photochemical, JWST | H₂O | Four-learner vote, broad population | 80 (75 to 85) | 42 (31 to 55) | 51 | 13 | 37 | 58 |
-| Photochemical, JWST | H₂O | Haze+deck-retrained design | 40 (29 to 53) | 79 (69 to 88) | 13 | 18 | 45 | 66 |
-| Photochemical, JWST | H₂O | Re-implemented classifier | 25 (16 to 37) | 95 (89 to 99) | 4 | 38 | 70 | 85 |
-| Photochemical, JWST | CO₂ | Matched ensemble (frozen) | 68 (58 to 79) | 87 (81 to 92) | 13 | 37 | 70 | 84 |
-| Photochemical, JWST | CO₂ | Four-learner vote, broad population | 56 (45 to 69) | 89 (83 to 93) | 9 | 35 | 68 | 83 |
-| Photochemical, JWST | CO₂ | Haze+deck-retrained design | 36 (26 to 49) | 86 (77 to 92) | 13 | 22 | 52 | 72 |
-| Photochemical, JWST | CO₂ | Re-implemented classifier | 24 (15 to 34) | 96 (93 to 98) | 2 | 38 | 71 | 85 |
-| Photochemical, JWST | NH₃ | Matched ensemble (frozen) | 16 (7 to 24) | 94 (91 to 96) | 6 | 23 | 53 | 73 |
-| Photochemical, JWST | NH₃ | Four-learner vote, broad population | 19 (12 to 27) | 87 (82 to 90) | 10 | 14 | 38 | 59 |
-| Photochemical, JWST | NH₃ | Haze+deck-retrained design | 2 (0 to 5) | 98 (97 to 99) | 1 | 14 | 38 | 59 |
-| Photochemical, JWST | NH₃ | Re-implemented classifier | 1 (0 to 2) | 100 (99 to 100) | 0 | 20 | 49 | 69 |
-| Photochemical, Tier-1 | CH₄ | Matched ensemble (frozen) | 72 (66 to 78) | 94 (90 to 96) | 6 | 55 | 83 | 92 |
-| Photochemical, Tier-1 | CH₄ | Four-learner vote, broad population | 76 (71 to 82) | 87 (82 to 90) | 10 | 39 | 71 | 85 |
-| Photochemical, Tier-1 | CH₄ | Haze+deck-retrained design | 29 (22 to 40) | 96 (93 to 98) | 3 | 44 | 75 | 87 |
-| Photochemical, Tier-1 | CH₄ | Re-implemented classifier | 9 (5 to 13) | 99 (99 to 100) | 0 | 60 | 85 | 93 |
-| Photochemical, Tier-1 | H₂O | Matched ensemble (frozen) | 52 (44 to 61) | 74 (64 to 83) | 26 | 18 | 46 | 67 |
-| Photochemical, Tier-1 | H₂O | Four-learner vote, broad population | 63 (56 to 69) | 48 (38 to 57) | 43 | 12 | 34 | 54 |
-| Photochemical, Tier-1 | H₂O | Haze+deck-retrained design | 24 (17 to 33) | 86 (77 to 92) | 10 | 16 | 42 | 63 |
-| Photochemical, Tier-1 | H₂O | Re-implemented classifier | 14 (8 to 22) | 96 (92 to 99) | 3 | 27 | 59 | 77 |
-| Photochemical, Tier-1 | CO₂ | Matched ensemble (frozen) | 39 (29 to 50) | 85 (79 to 89) | 15 | 22 | 52 | 72 |
-| Photochemical, Tier-1 | CO₂ | Four-learner vote, broad population | 39 (32 to 49) | 81 (74 to 86) | 16 | 18 | 47 | 67 |
-| Photochemical, Tier-1 | CO₂ | Haze+deck-retrained design | 11 (5 to 19) | 92 (87 to 96) | 6 | 14 | 38 | 59 |
-| Photochemical, Tier-1 | CO₂ | Re-implemented classifier | 6 (2 to 12) | 97 (95 to 99) | 1 | 22 | 52 | 72 |
-| Photochemical, Tier-1 | NH₃ | Matched ensemble (frozen) | 21 (15 to 28) | 89 (86 to 92) | 11 | 18 | 46 | 66 |
-| Photochemical, Tier-1 | NH₃ | Four-learner vote, broad population | 22 (16 to 29) | 76 (72 to 81) | 17 | 10 | 29 | 49 |
-| Photochemical, Tier-1 | NH₃ | Haze+deck-retrained design | 3 (1 to 6) | 97 (96 to 98) | 1 | 11 | 33 | 53 |
-| Photochemical, Tier-1 | NH₃ | Re-implemented classifier | 1 (0 to 3) | 99 (99 to 100) | 0 | 14 | 39 | 60 |
+| Grid, precision | Molecule | Design | Sensitivity | Specificity | False-present rate | PPV at 2 % | PPV at 10 % | PPV at 30 % | PPV at 50 % |
+| :-- | :-- | :-- | :-- | :-- | --: | --: | --: | --: | --: |
+| Local condensation, JWST | CH₄ | Matched ensemble (frozen) | 87 (78 to 93) | 66 (54 to 77) | 34 | 5 | 22 | 52 | 72 |
+| Local condensation, JWST | CH₄ | Four-learner vote, broad population | 90 (83 to 94) | 59 (47 to 69) | 39 | 4 | 19 | 48 | 69 |
+| Local condensation, JWST | CH₄ | Haze+deck-retrained design | 72 (61 to 83) | 67 (57 to 75) | 30 | 4 | 19 | 48 | 69 |
+| Local condensation, JWST | CH₄ | Re-implemented classifier | 26 (16 to 38) | 90 (85 to 95) | 7 | 5 | 23 | 53 | 73 |
+| Local condensation, JWST | H₂O | Matched ensemble (frozen) | 58 (49 to 66) | 83 (75 to 88) | 17 | 6 | 27 | 59 | 77 |
+| Local condensation, JWST | H₂O | Four-learner vote, broad population | 67 (63 to 72) | 49 (43 to 56) | 46 | 3 | 13 | 36 | 57 |
+| Local condensation, JWST | H₂O | Haze+deck-retrained design | 27 (19 to 36) | 75 (65 to 85) | 20 | 2 | 11 | 32 | 52 |
+| Local condensation, JWST | H₂O | Re-implemented classifier | 16 (10 to 23) | 94 (90 to 98) | 3 | 5 | 24 | 55 | 74 |
+| Local condensation, JWST | CO₂ | Matched ensemble (frozen) | 49 (37 to 61) | 88 (84 to 92) | 12 | 8 | 31 | 64 | 80 |
+| Local condensation, JWST | CO₂ | Four-learner vote, broad population | 43 (31 to 54) | 91 (88 to 94) | 7 | 9 | 35 | 67 | 83 |
+| Local condensation, JWST | CO₂ | Haze+deck-retrained design | 30 (20 to 42) | 88 (81 to 93) | 11 | 5 | 21 | 51 | 71 |
+| Local condensation, JWST | CO₂ | Re-implemented classifier | 15 (8 to 23) | 98 (96 to 99) | 1 | 13 | 45 | 76 | 88 |
+| Local condensation, JWST | NH₃ | Matched ensemble (frozen) | 41 (25 to 51) | 93 (90 to 96) | 7 | 11 | 40 | 72 | 86 |
+| Local condensation, JWST | NH₃ | Four-learner vote, broad population | 35 (26 to 42) | 88 (83 to 92) | 9 | 6 | 24 | 55 | 74 |
+| Local condensation, JWST | NH₃ | Haze+deck-retrained design | 3 (1 to 5) | 99 (98 to 99) | 0 | 5 | 22 | 53 | 72 |
+| Local condensation, JWST | NH₃ | Re-implemented classifier | 2 (0 to 4) | 100 (100 to 100) | 0 | 29 | 69 | 89 | 95 |
+| Local condensation, Tier-1 | CH₄ | Matched ensemble (frozen) | 73 (65 to 79) | 69 (59 to 78) | 31 | 5 | 21 | 50 | 70 |
+| Local condensation, Tier-1 | CH₄ | Four-learner vote, broad population | 73 (65 to 81) | 62 (53 to 69) | 34 | 4 | 17 | 45 | 66 |
+| Local condensation, Tier-1 | CH₄ | Haze+deck-retrained design | 27 (20 to 36) | 86 (82 to 90) | 10 | 4 | 18 | 46 | 67 |
+| Local condensation, Tier-1 | CH₄ | Re-implemented classifier | 9 (5 to 14) | 97 (95 to 98) | 2 | 5 | 24 | 55 | 74 |
+| Local condensation, Tier-1 | H₂O | Matched ensemble (frozen) | 42 (36 to 48) | 79 (73 to 85) | 21 | 4 | 18 | 46 | 67 |
+| Local condensation, Tier-1 | H₂O | Four-learner vote, broad population | 51 (46 to 56) | 55 (50 to 62) | 36 | 2 | 11 | 33 | 53 |
+| Local condensation, Tier-1 | H₂O | Haze+deck-retrained design | 15 (10 to 20) | 84 (75 to 92) | 12 | 2 | 9 | 28 | 48 |
+| Local condensation, Tier-1 | H₂O | Re-implemented classifier | 7 (4 to 11) | 95 (92 to 98) | 2 | 3 | 15 | 40 | 61 |
+| Local condensation, Tier-1 | CO₂ | Matched ensemble (frozen) | 33 (24 to 44) | 88 (84 to 92) | 12 | 5 | 24 | 55 | 74 |
+| Local condensation, Tier-1 | CO₂ | Four-learner vote, broad population | 32 (23 to 42) | 85 (81 to 89) | 11 | 4 | 19 | 48 | 69 |
+| Local condensation, Tier-1 | CO₂ | Haze+deck-retrained design | 12 (5 to 20) | 95 (91 to 98) | 4 | 4 | 20 | 49 | 70 |
+| Local condensation, Tier-1 | CO₂ | Re-implemented classifier | 6 (2 to 12) | 99 (97 to 99) | 0 | 8 | 32 | 65 | 81 |
+| Local condensation, Tier-1 | NH₃ | Matched ensemble (frozen) | 31 (23 to 37) | 91 (89 to 94) | 9 | 7 | 29 | 61 | 78 |
+| Local condensation, Tier-1 | NH₃ | Four-learner vote, broad population | 27 (21 to 32) | 80 (75 to 85) | 14 | 3 | 13 | 37 | 58 |
+| Local condensation, Tier-1 | NH₃ | Haze+deck-retrained design | 3 (2 to 5) | 97 (96 to 98) | 1 | 3 | 13 | 37 | 58 |
+| Local condensation, Tier-1 | NH₃ | Re-implemented classifier | 2 (1 to 3) | 99 (99 to 100) | 0 | 7 | 28 | 60 | 78 |
+| Photochemical, JWST | CH₄ | Matched ensemble (frozen) | 80 (70 to 88) | 96 (93 to 98) | 4 | 28 | 68 | 89 | 95 |
+| Photochemical, JWST | CH₄ | Four-learner vote, broad population | 91 (87 to 94) | 91 (86 to 94) | 8 | 16 | 51 | 80 | 91 |
+| Photochemical, JWST | CH₄ | Haze+deck-retrained design | 72 (62 to 81) | 93 (89 to 96) | 6 | 18 | 54 | 82 | 91 |
+| Photochemical, JWST | CH₄ | Re-implemented classifier | 26 (15 to 39) | 98 (96 to 99) | 1 | 22 | 61 | 86 | 93 |
+| Photochemical, JWST | H₂O | Matched ensemble (frozen) | 58 (50 to 66) | 78 (65 to 89) | 22 | 5 | 23 | 54 | 73 |
+| Photochemical, JWST | H₂O | Four-learner vote, broad population | 80 (75 to 85) | 42 (31 to 55) | 51 | 3 | 13 | 37 | 58 |
+| Photochemical, JWST | H₂O | Haze+deck-retrained design | 40 (29 to 53) | 79 (69 to 88) | 13 | 4 | 18 | 45 | 66 |
+| Photochemical, JWST | H₂O | Re-implemented classifier | 25 (16 to 37) | 95 (89 to 99) | 4 | 10 | 38 | 70 | 85 |
+| Photochemical, JWST | CO₂ | Matched ensemble (frozen) | 68 (58 to 79) | 87 (81 to 92) | 13 | 10 | 37 | 70 | 84 |
+| Photochemical, JWST | CO₂ | Four-learner vote, broad population | 56 (45 to 69) | 89 (83 to 93) | 9 | 9 | 35 | 68 | 83 |
+| Photochemical, JWST | CO₂ | Haze+deck-retrained design | 36 (26 to 49) | 86 (77 to 92) | 13 | 5 | 22 | 52 | 72 |
+| Photochemical, JWST | CO₂ | Re-implemented classifier | 24 (15 to 34) | 96 (93 to 98) | 2 | 10 | 38 | 71 | 85 |
+| Photochemical, JWST | NH₃ | Matched ensemble (frozen) | 16 (7 to 24) | 94 (91 to 96) | 6 | 5 | 23 | 53 | 73 |
+| Photochemical, JWST | NH₃ | Four-learner vote, broad population | 19 (12 to 27) | 87 (82 to 90) | 10 | 3 | 14 | 38 | 59 |
+| Photochemical, JWST | NH₃ | Haze+deck-retrained design | 2 (0 to 5) | 98 (97 to 99) | 1 | 3 | 14 | 38 | 59 |
+| Photochemical, JWST | NH₃ | Re-implemented classifier | 1 (0 to 2) | 100 (99 to 100) | 0 | 4 | 20 | 49 | 69 |
+| Photochemical, Tier-1 | CH₄ | Matched ensemble (frozen) | 72 (66 to 78) | 94 (90 to 96) | 6 | 19 | 55 | 83 | 92 |
+| Photochemical, Tier-1 | CH₄ | Four-learner vote, broad population | 76 (71 to 82) | 87 (82 to 90) | 10 | 10 | 39 | 71 | 85 |
+| Photochemical, Tier-1 | CH₄ | Haze+deck-retrained design | 29 (22 to 40) | 96 (93 to 98) | 3 | 12 | 44 | 75 | 87 |
+| Photochemical, Tier-1 | CH₄ | Re-implemented classifier | 9 (5 to 13) | 99 (99 to 100) | 0 | 22 | 60 | 85 | 93 |
+| Photochemical, Tier-1 | H₂O | Matched ensemble (frozen) | 52 (44 to 61) | 74 (64 to 83) | 26 | 4 | 18 | 46 | 67 |
+| Photochemical, Tier-1 | H₂O | Four-learner vote, broad population | 63 (56 to 69) | 48 (38 to 57) | 43 | 2 | 12 | 34 | 54 |
+| Photochemical, Tier-1 | H₂O | Haze+deck-retrained design | 24 (17 to 33) | 86 (77 to 92) | 10 | 3 | 16 | 42 | 63 |
+| Photochemical, Tier-1 | H₂O | Re-implemented classifier | 14 (8 to 22) | 96 (92 to 99) | 3 | 6 | 27 | 59 | 77 |
+| Photochemical, Tier-1 | CO₂ | Matched ensemble (frozen) | 39 (29 to 50) | 85 (79 to 89) | 15 | 5 | 22 | 52 | 72 |
+| Photochemical, Tier-1 | CO₂ | Four-learner vote, broad population | 39 (32 to 49) | 81 (74 to 86) | 16 | 4 | 18 | 47 | 67 |
+| Photochemical, Tier-1 | CO₂ | Haze+deck-retrained design | 11 (5 to 19) | 92 (87 to 96) | 6 | 3 | 14 | 38 | 59 |
+| Photochemical, Tier-1 | CO₂ | Re-implemented classifier | 6 (2 to 12) | 97 (95 to 99) | 1 | 5 | 22 | 52 | 72 |
+| Photochemical, Tier-1 | NH₃ | Matched ensemble (frozen) | 21 (15 to 28) | 89 (86 to 92) | 11 | 4 | 18 | 46 | 66 |
+| Photochemical, Tier-1 | NH₃ | Four-learner vote, broad population | 22 (16 to 29) | 76 (72 to 81) | 17 | 2 | 10 | 29 | 49 |
+| Photochemical, Tier-1 | NH₃ | Haze+deck-retrained design | 3 (1 to 6) | 97 (96 to 98) | 1 | 2 | 11 | 33 | 53 |
+| Photochemical, Tier-1 | NH₃ | Re-implemented classifier | 1 (0 to 3) | 99 (99 to 100) | 0 | 3 | 14 | 39 | 60 |
 
 **Table S23.** Every design on the real labels, with the all-absent baseline: 105 labels at JWST precision (41 present, 64 absent) and 88 with Tier-1 noise added (34 present, 54 absent). A label scores 1 if right, one half if split or withheld and 0 if wrong; balanced credit is the mean of the fractions of present and absent labels credited. These results are descriptive.
 
@@ -276,6 +276,22 @@ This section tabulates the threshold curves of the main text. A label is confide
 |  | 0.95 | 71.5 / 28.5 / 0.0 | 43.0 / 56.5 / 0.5 | 54.0 / 46.0 / 0.0 | 68.5 / 31.5 / 0.0 |
 |  | 0.99 | 50.5 / 49.5 / 0.0 | 26.5 / 73.5 / 0.0 | 35.0 / 65.0 / 0.0 | 54.5 / 45.5 / 0.0 |
 |  | 0.999 | 31.5 / 68.5 / 0.0 | 18.0 / 82.0 / 0.0 | 22.0 / 78.0 / 0.0 | 37.5 / 62.5 / 0.0 |
+| Hazed POP-I (3 × 10⁷ m⁻³), haze density free, noise-free (954) | 0.5 | 92.3 / 0.0 / 7.7 | 87.3 / 0.0 / 12.7 | 93.7 / 0.0 / 6.3 | 91.4 / 0.0 / 8.6 |
+|  | 0.6 | 90.3 / 4.9 / 4.8 | 82.6 / 8.2 / 9.2 | 91.1 / 4.7 / 4.2 | 87.8 / 7.0 / 5.1 |
+|  | 0.7 | 87.3 / 9.2 / 3.5 | 77.9 / 16.4 / 5.8 | 87.4 / 10.8 / 1.8 | 83.4 / 12.9 / 3.7 |
+|  | 0.8 | 83.5 / 15.1 / 1.4 | 69.6 / 27.7 / 2.7 | 81.8 / 17.7 / 0.5 | 77.3 / 20.8 / 2.0 |
+|  | 0.9 | 73.7 / 26.1 / 0.2 | 49.9 / 49.8 / 0.3 | 72.5 / 27.5 / 0.0 | 69.5 / 29.8 / 0.7 |
+|  | 0.95 | 63.5 / 36.5 / 0.0 | 33.6 / 66.0 / 0.3 | 62.8 / 37.2 / 0.0 | 60.9 / 39.0 / 0.1 |
+|  | 0.99 | 43.9 / 56.1 / 0.0 | 18.2 / 81.4 / 0.3 | 46.0 / 54.0 / 0.0 | 41.4 / 58.6 / 0.0 |
+|  | 0.999 | 31.1 / 68.9 / 0.0 | 11.0 / 88.7 / 0.3 | 32.6 / 67.4 / 0.0 | 25.4 / 74.6 / 0.0 |
+| Hazed POP-I (3 × 10⁷ m⁻³), clear-model retrieval, noise-free (936 completed of 954) | 0.5 | 62.5 / 0.0 / 37.5 | 61.5 / 0.0 / 38.5 | 59.3 / 0.0 / 40.7 | 60.3 / 0.0 / 39.7 |
+|  | 0.6 | 62.5 / 0.0 / 37.5 | 61.5 / 0.0 / 38.5 | 59.3 / 0.0 / 40.7 | 60.3 / 0.0 / 39.7 |
+|  | 0.7 | 62.5 / 0.0 / 37.5 | 61.5 / 0.0 / 38.5 | 59.3 / 0.0 / 40.7 | 60.3 / 0.0 / 39.7 |
+|  | 0.8 | 62.5 / 0.0 / 37.5 | 61.5 / 0.0 / 38.5 | 59.3 / 0.0 / 40.7 | 60.3 / 0.0 / 39.7 |
+|  | 0.9 | 62.5 / 0.0 / 37.5 | 61.5 / 0.0 / 38.5 | 59.3 / 0.0 / 40.7 | 60.3 / 0.0 / 39.7 |
+|  | 0.95 | 62.5 / 0.0 / 37.5 | 61.5 / 0.0 / 38.5 | 59.3 / 0.0 / 40.7 | 60.3 / 0.0 / 39.7 |
+|  | 0.99 | 62.4 / 0.2 / 37.4 | 61.5 / 0.0 / 38.5 | 59.3 / 0.0 / 40.7 | 60.3 / 0.0 / 39.7 |
+|  | 0.999 | 62.4 / 0.4 / 37.2 | 61.2 / 0.4 / 38.4 | 59.2 / 0.1 / 40.7 | 60.3 / 0.1 / 39.6 |
 
 **Table S26.** The shares of Table S25 for truly present and truly absent labels separately, at *q* = 0.80 and 0.95.
 

@@ -124,9 +124,9 @@ def baselines(out):
                 def v(metric, with_ci=True):
                     x = get(block="grid_rates", set=g, precision=p, design=d, gas=m, metric=metric)
                     return f"{100 * x['value']:.0f} ({100 * x['lo']:.0f} to {100 * x['hi']:.0f})" if with_ci else f"{100 * x['value']:.0f}"
-                rows.append([lab, GAS[m], DESIGN[d], v("sensitivity"), v("specificity"), v("false-present rate, outright", False), v("PPV at prevalence 0.10", False), v("PPV at prevalence 0.30", False), v("PPV at prevalence 0.50", False)])
-    out.append("**Table S22.** Per-molecule rates on the two held-out grids (%): sensitivity (truly present labels called present), specificity (truly absent labels called absent), the false-present rate, and the positive predictive value that these rates imply at a prevalence of 10, 30 and 50 % of present labels. Intervals are 95 % crossed-bootstrap intervals. The grids' own prevalences are not those of any observed population, so the predictive values are given at stated prevalences.\n")
-    out.append(table(["Grid, precision", "Molecule", "Design", "Sensitivity", "Specificity", "False-present rate", "PPV at 10 %", "PPV at 30 %", "PPV at 50 %"], rows, [":--", ":--", ":--", ":--", ":--", "--:", "--:", "--:", "--:"]) + "\n")
+                rows.append([lab, GAS[m], DESIGN[d], v("sensitivity"), v("specificity"), v("false-present rate, outright", False), v("PPV at prevalence 0.02", False), v("PPV at prevalence 0.10", False), v("PPV at prevalence 0.30", False), v("PPV at prevalence 0.50", False)])
+    out.append("**Table S22.** Per-molecule rates on the two held-out grids (%): sensitivity (truly present labels called present), specificity (truly absent labels called absent), the false-present rate, and the positive predictive value that these rates imply at a prevalence of 2, 10, 30 and 50 % of present labels. Intervals are 95 % crossed-bootstrap intervals. The grids' own prevalences are not those of any observed population, so the predictive values are given at stated prevalences.\n")
+    out.append(table(["Grid, precision", "Molecule", "Design", "Sensitivity", "Specificity", "False-present rate", "PPV at 2 %", "PPV at 10 %", "PPV at 30 %", "PPV at 50 %"], rows, [":--", ":--", ":--", ":--", ":--", "--:", "--:", "--:", "--:", "--:"]) + "\n")
     rows = []
     for d in ["published", "AIRS-only", "haze+deck-retrained", "the method", "B+bal-vote", "C+B-mlp", "all-absent"]:
         r = [DESIGN[d]]
@@ -158,7 +158,8 @@ def thresholds(out):
     out.append("This section tabulates the threshold curves of the main text. A label is confidently recoverable at level *q* if the reference retrieval gives its true class a posterior probability above *q*, confidently misclassified if below 1 − *q*, and unresolved otherwise. The numbers are those of `results/threshold_curves.csv`, written by `checks/threshold_curves.py`, which holds the curves on a grid of 108 values of *q* for every set and for present and absent labels separately.\n")
     SETS = [("pop1_nf", "POP-I, POP-III prior, noise-free (955 planets)"), ("mcs", "Mission Candidate Sample, POP-III prior, noise-free (200)"), ("pop1_nf_sub200", "POP-I, POP-III prior, noise-free (200-planet subsample)"),
             ("pop1_popprior", "POP-I, its own prior, noise-free (200)"), ("pop1_noisy", "POP-I, POP-III prior, noisy realisation (200)"), ("pop1_noisy_popprior", "POP-I, its own prior, noisy realisation (200)"),
-            ("pop1_freeradius", "POP-I, POP-III prior, noise-free, radius free (200)")]
+            ("pop1_freeradius", "POP-I, POP-III prior, noise-free, radius free (200)"),
+            ("haze_freehaze", "Hazed POP-I (3 × 10⁷ m⁻³), haze density free, noise-free (954)"), ("haze_clear", "Hazed POP-I (3 × 10⁷ m⁻³), clear-model retrieval, noise-free (936 completed of 954)")]
     rows = [[lab if k == 0 else "", f"{q:g}"] + [trio(get("labels", st, m, "all", q)) for m in MOLS] for st, lab in SETS for k, q in enumerate(QS)]
     out.append("**Table S25.** Shares of labels that are confidently recoverable / unresolved / confidently misclassified (%) at eight values of *q*, for each population, prior and spectrum. At *q* = 0.5 no label is unresolved and the first share is the accuracy of the reference rule.\n")
     out.append(table(["Population, prior and spectrum (planets)", "*q*"] + [GAS[m] for m in MOLS], rows, [":--", "--:"] + [":--"] * 4) + "\n")

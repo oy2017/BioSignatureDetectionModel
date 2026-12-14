@@ -13,6 +13,7 @@ for m in MOLS:
     out = [f"{m:<4} classifier error {100*e_cls:5.1f} %"]
     for tag, C in (("POP-III prior", A), ("POP-I prior  ", B)):
         right = (C[f"{m}_p_present"].to_numpy(float) >= 0.5) == (y == 1); e_ref = 1 - right.mean(); ex = e_cls - e_ref; fix = np.tile(right, 4)[wrong].mean()
-        out.append(f"{tag}: reference error {100*e_ref:5.1f} %  excess {100*ex:5.1f} points ({100*ex/e_cls:4.1f} % of the classifier's error)  reference right on {100*fix:4.1f} % of its errors")
+        W = wrong.reshape(4, -1).mean(0); rng = np.random.default_rng(405); ix = rng.integers(0, len(right), (4000, len(right))); ec = W[ix].mean(1); er = 1 - right[ix].mean(1); lo, hi = np.percentile(100 * (ec - er) / ec, [2.5, 97.5]); plo, phi = np.percentile(100 * (ec - er), [2.5, 97.5])   # bootstrap over the planets
+        out.append(f"{tag}: reference error {100*e_ref:5.1f} %  excess {100*ex:5.1f} points [{plo:.1f} to {phi:.1f}] ({100*ex/e_cls:4.1f} % of the classifier's error [{lo:.0f} to {hi:.0f}; 95 % bootstrap over planets])  reference right on {100*fix:4.1f} % of its errors")
     L.append("  |  ".join(out))
 t = "\n".join(L); open("results/excess_error_popprior.txt", "w").write(t + "\n"); print(t)

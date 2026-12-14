@@ -19,7 +19,9 @@ MAIN = {"threshold curves for each population and prior": "Section 3.2 of the ma
         "consequences for target selection": "Section 3.7 of the main text"}
 NEW_REFS = {"Niraula 2023": "Niraula, P., de Wit, J., Gordon, I. E., Hargreaves, R. J., & Sousa-Silva, C. (2023). Origin and extent of the opacity challenge for atmospheric retrievals of WASP-39 b. *The Astrophysical Journal Letters*, *950*(2), L17. https://doi.org/10.3847/2041-8213/acd6f8",
             "Constantinou 2023": "Constantinou, S., Madhusudhan, N., & Gandhi, S. (2023). Early insights for atmospheric retrievals of exoplanets using JWST transit spectroscopy. *The Astrophysical Journal Letters*, *943*(2), L10. https://doi.org/10.3847/2041-8213/acaead"}
-SENT = [("Citations of the form [@n] refer to the reference list of the main text. A reference of the form [[Main: …]] points to material that is in the main text only.",
+SENT = [("The irreducible loss is the clean accuracy minus", "The loss after retraining is the clean accuracy minus"), ("the irreducible loss is that of the design retrained", "the loss after retraining is that of the design retrained"),
+        ("| Departure | Accuracy (%) | Loss | Irreducible loss | Loss after randomised training |", "| Departure | Accuracy (%) | Loss | Loss after retraining with the departure | Loss after randomised training |"),
+        ("Citations of the form [@n] refer to the reference list of the main text. A reference of the form [[Main: …]] points to material that is in the main text only.",
          "Citations refer to the reference list at the end of this supplement. References to the main text give its section numbers.")]
 
 
