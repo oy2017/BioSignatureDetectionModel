@@ -359,7 +359,7 @@ p("T", "Bins with no data are filled flat, and that alone misled the re-implemen
   "Bins with no data are filled flat, and that alone made the re-implemented classifier miss present labels.")
 p("T", "In the operational sense of Section 2.5, these errors are recoverable.",
   "In the operational sense of Section 2.5, these errors are repairable.")
-p("F", "the largest water feature of the set, 88)", "the largest water feature of the set [@88])")
+p("F", "the largest water feature of the set, 88)", "the largest water feature of the set [@91])")
 p("X", "Aerosol training recovered five of the shape losses (Appendix E).",
   "Aerosol training recovered five of the shape losses (Supplementary Section S5.3).")
 p("C", "HIP 67522 b's false CO₂, on which no flag fires, is not explained by these tests (Appendix E).",
@@ -1246,7 +1246,7 @@ def write_map(log, checks, block_lines, excl_lines, where, src, text):
     w("Further slips of manuscript.md met while assembling, for the main text as well:")
     w("")
     w("- Appendix E, \"The grid scores through the full conversion\": \"Table E6 gives the scores\" names the wrong table; the scores are in Table E1. Fixed in the supplement (Table SE1).")
-    w("- Section 3.4, \"Muting\": \"(1.5, 1.4-1.6; the largest water feature of the set, 88)\" for WASP-96 b. Reference 88 is Bell et al. (2023) on WASP-80 b; Table 2 gives reference 91 for WASP-96 b, and 88 is also WASP-96 b's number of measured bins in Table D1. Converted as `[@88]` and not changed; to be checked.")
+    w("- Section 3.4, \"Muting\": \"(1.5, 1.4-1.6; the largest water feature of the set, 88)\" for WASP-96 b. Reference 88 is Bell et al. (2023) on WASP-80 b; Table 2 gives reference 91 for WASP-96 b, and 88 is also WASP-96 b's number of measured bins in Table D1. Corrected to `[@91]`, the source of WASP-96 b's spectrum (Radica et al., 2023).")
     w("- Table E4, row \"Committed\": the routing method's present credit is 7.1 of 34, where Section 3.7 and Table C1 (row R4) give 7.2. Not changed.")
     w("- Table C2 gives the posterior share of clean errors as 25 / 22 / 20 / 20 %, where Table 7 gives 25 / 20 / 20 / 19 %. Not changed.")
     w("- Table 15 has no column for calling every label absent. One was added in Table S15 from counts already in the manuscript (38, 16, 10, 64, 54 absent labels).")

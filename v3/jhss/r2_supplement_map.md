@@ -291,7 +291,7 @@ Every per-passage rewrite (old text -> new text, each asserted by the script to 
 | 52 | T | After the two withdrawals of Section 2.6, the literature decides 64 labels over the 26 reductions: 38 absent … | After the two withdrawals of Section 2.6, the literature fixes 64 labels over the 26 reductions: 38 absent an… | 1 |
 | 53 | T | Bins with no data are filled flat, and that alone misled the re-implemented classifier. | Bins with no data are filled flat, and that alone made the re-implemented classifier miss present labels. | 1 |
 | 54 | T | In the operational sense of Section 2.5, these errors are recoverable. | In the operational sense of Section 2.5, these errors are repairable. | 1 |
-| 55 | F | the largest water feature of the set, 88) | the largest water feature of the set [@88]) | 1 |
+| 55 | F | the largest water feature of the set, 88) | the largest water feature of the set [@91]) | 1 |
 | 56 | X | Aerosol training recovered five of the shape losses (Appendix E). | Aerosol training recovered five of the shape losses (Supplementary Section S5.3). | 1 |
 | 57 | C | HIP 67522 b's false CO₂, on which no flag fires, is not explained by these tests (Appendix E). | HIP 67522 b's false CO₂, on which no flag fires, is not explained by these tests (Supplementary Section S4.3)… | 1 |
 | 58 | T | No present label was decided right, and the highest p_true of any present label was 0.37. | No present label was confidently recoverable, and the highest p_true of any present label was 0.37. | 1 |
@@ -626,7 +626,7 @@ Searched without regard to case. The script stops if an occurrence has no stated
 Further slips of manuscript.md met while assembling, for the main text as well:
 
 - Appendix E, "The grid scores through the full conversion": "Table E6 gives the scores" names the wrong table; the scores are in Table E1. Fixed in the supplement (Table SE1).
-- Section 3.4, "Muting": "(1.5, 1.4-1.6; the largest water feature of the set, 88)" for WASP-96 b. Reference 88 is Bell et al. (2023) on WASP-80 b; Table 2 gives reference 91 for WASP-96 b, and 88 is also WASP-96 b's number of measured bins in Table D1. Converted as `[@88]` and not changed; to be checked.
+- Section 3.4, "Muting": "(1.5, 1.4-1.6; the largest water feature of the set, 88)" for WASP-96 b. Reference 88 is Bell et al. (2023) on WASP-80 b; Table 2 gives reference 91 for WASP-96 b, and 88 is also WASP-96 b's number of measured bins in Table D1. Corrected to `[@91]`, the source of WASP-96 b's spectrum (Radica et al., 2023).
 - Table E4, row "Committed": the routing method's present credit is 7.1 of 34, where Section 3.7 and Table C1 (row R4) give 7.2. Not changed.
 - Table C2 gives the posterior share of clean errors as 25 / 22 / 20 / 20 %, where Table 7 gives 25 / 20 / 20 / 19 %. Not changed.
 - Table 15 has no column for calling every label absent. One was added in Table S15 from counts already in the manuscript (38, 16, 10, 64, 54 absent labels).
