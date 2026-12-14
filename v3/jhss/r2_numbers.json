@@ -1,0 +1,16 @@
+{
+ "title": "Population misspecification, observational uncertainty and inference inefficiency in simulator-trained molecular classification of Ariel Tier-1 spectra: tests on model grids and James Webb Space Telescope spectra",
+ "Table": {
+  "populations": 1,
+  "categories": 2,
+  "departures": 3,
+  "causes": 4,
+  "factorial": 5,
+  "real": 6,
+  "targets": 7
+ },
+ "Figure": {
+  "threshold": 1,
+  "factorial": 2
+ }
+}

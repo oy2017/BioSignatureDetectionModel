@@ -167,7 +167,7 @@ INSERTS["preamble"] = """# Supplementary Material
 
 Supplement to the revised manuscript ([[Main: title of the revised manuscript]]).
 
-**About this supplement.** This supplement holds the analyses, tables, figures and records of the first revision that the main text of the second revision does not carry, so that nothing is removed from the record. It has eleven sections, S1 to S11, followed by the abbreviations. Each section head gives, in parentheses, the section or appendix of the first revision from which its text comes. Tables, figures and equations keep the numbers they had in the first revision, with the prefix S: Table 13 is Table S13, Table C1 is Table SC1, Figure 6 is Figure S6 and (eq1) is (eqS1). Citations of the form [@n] refer to the reference list of the main text. A reference of the form [[Main: …]] points to material that is in the main text only.
+**About this supplement.** This supplement holds the analyses, tables, figures and records of the first revision that the main text of the second revision does not carry, so that nothing is removed from the record. That material is in Sections S1 to S11. Sections S12 onwards are new in the second revision: the factorial in full, the baselines and per-molecule rates, the threshold curves and the retrieval ladder, with tables numbered on from Table S16. The abbreviations follow. Each section head of S1 to S11 gives, in parentheses, the section or appendix of the first revision from which its text comes. Tables, figures and equations keep the numbers they had in the first revision, with the prefix S: Table 13 is Table S13, Table C1 is Table SC1, Figure 6 is Figure S6 and (eq1) is (eqS1). Citations of the form [@n] refer to the reference list of the main text. A reference of the form [[Main: …]] points to material that is in the main text only.
 
 **Terminology.** A label is confidently recoverable at level *q* if the reference retrieval gives its true class a posterior probability p_true > *q* under the stated model and prior. It is unresolved if 1 − *q* ≤ p_true ≤ *q*, and confidently misclassified if p_true < 1 − *q*. The level is *q* = 0.95 unless stated otherwise. These categories measure posterior assurance under a stated model and prior. The reference retrieval is a reference rule, not an information limit. Under a departure from the simulator (haze, deck, spots or noise), no error is classed by the clean-spectrum posterior alone: a count that uses that posterior is described as a count on labels resolved on the clean spectrum, and a count that uses the departure-aware test is described as a count on labels that test resolves. The result files and the file of recorded expectations in the repository keep the terms of the first revision. There, decidable, undecidable and misled name the three label categories, and recoverable and irrecoverable name errors on confidently recoverable and on unresolved labels.
 
@@ -953,8 +953,13 @@ def main():
     words = len(re.findall(r"\S+", text))
     checks["words"] = words
 
+    final = text; new = os.path.join(HERE, "r2_supplement_new.md")     # Sections S12 onwards (r2_supplement_new.py), placed after every check on S1 to S11
+    if os.path.exists(new):
+        head = "\n## Abbreviations and notation"
+        if final.count(head) != 1: die("cannot place the new sections: the abbreviations head is not unique")
+        final = final.replace(head, "\n" + open(new, encoding="utf-8").read().rstrip() + "\n" + head)
     with open(OUT, "w", encoding="utf-8") as f:
-        f.write(text)
+        f.write(final)
     write_map(log, checks, block_lines, excl_lines, where, src, text)
     print("wrote %s: %d words, %d lines" % (os.path.basename(OUT), words, text.count("\n")))
     print("pipe-table blocks: %d in manuscript.md, %d in the supplement" % checks["tables"])

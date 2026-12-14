@@ -10,7 +10,7 @@ Written by `r2_build_supplement.py` together with `supplement_r2.md`. Do not edi
 | Table captions | 34 | 34 |
 | Figure image lines | 6 | 6 |
 | Figure captions | 6 | 6 |
-| Words | 51992 | 44264 |
+| Words | 51992 | 44300 |
 
 Dangling references found by the script: 0. The script stops if it finds an old section, appendix, table, figure or equation number, a reference to a supplementary section, table, figure or equation that has no head, caption or definition, or a citation outside 1 to 124.
 

@@ -29,7 +29,14 @@ PLAN = [("## Abstract", "r2_draft_E.md", "## Abstract"), ("## 1. Introduction", 
         ("## 4. Discussion", "r2_draft_E.md", "## 4. Discussion"), (None, "r2_draft_B.md", "### 4.x"),
         ("## 5. Conclusion", "r2_draft_E.md", "## 5. Conclusion"),
         ("## Acknowledgements", "r2_draft_E.md", "## Acknowledgements"), ("## Data and Code Availability", "r2_draft_E.md", "## Data and Code Availability")]
-S_MAP = {}           # "Table:S-tag" -> "Supplementary Table S13", filled from r2_supplement_map.md when the supplement is final
+# Supplementary targets (supplement_r2.md: S1 to S11 by r2_build_supplement.py, S12 onwards by r2_supplement_new.py). The drafts write "Supplementary" before the tag.
+S_MAP = {"Table:S-design": "Table SA1", "Table:S-accuracies": "Table SA2", "Figure:S-reproduction": "Figure S1", "Section:S-forward-model": "Section S2.1", "Section:S-departures": "Section S2.2",
+         "Table:S-departures-full": "Section S2.3", "Table:S-departure-categories": "Table S7", "Section:S-dchi2": "Section S3.1", "Section:S-noise": "Section S3.3", "Section:S-conversion": "Section S4.1",
+         "Section:S-labels": "Sections S4.1 and S4.3", "Section:S-muting": "Section S4.2", "Table:S-panel": "Table S10", "Section:S-routing": "Section S5", "Section:S-decline": "Section S6",
+         "Section:S-selection": "Section S7.1", "Section:S-fallback": "Section S7.2", "Section:S-ensemble": "Section S8", "Table:S-absent-errors": "Section S8.2", "Table:S-real-split": "Section S8.2",
+         "Section:S-second": "Section S9", "Section:S-expectations": "Section S10", "Section:S-limitations": "Section S11", "Section:S-factorial": "Section S12", "Table:S-factorial-cells": "Table S17",
+         "Table:S-factorial-effects": "Table S18", "Table:S-factorial-gases": "Table S19", "Table:S-factorial-real": "Table S20", "Table:S-baselines": "Table S21", "Table:S-rates": "Table S22",
+         "Table:S-real-baselines": "Tables S23 and S24", "Table:S-threshold-curves": "Tables S25 and S26", "Table:S-error-categories": "Table S27", "Section:S-ladder": "Section S15"}
 NEW_REFS = {"Yang 2026 ML4PS": "Yang, O. (2026). *Did your model learn the physics or the simulator? Intervening on a generative process, one ingredient at a time* [Workshop paper]. 9th Workshop on Machine Learning and the Physical Sciences (ML4PS 2026). https://github.com/oy2017/BioSignatureDetectionModel/blob/main/papers/ML4PS2026_Did_your_model_learn_the_physics_or_the_simulator.pdf"}
 
 
