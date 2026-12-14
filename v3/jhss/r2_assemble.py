@@ -91,6 +91,15 @@ def main():
         r = NEW_REFS.get(key[4:]) if key.startswith("NEW:") else refs_old.get(key)
         if r is None: missing.append(key); r = f"[[TODO: reference for {key}]]"
         R.append(f"{k + 1}. {r}")
+    # Abbreviations: of manuscript.md's list, only the entries whose term the revised main text uses; notation tied to equations that moved to the supplement is dropped, and OVERRIDE rewords the rest
+    OVERRIDE = {"q": "q, the posterior threshold of the label categories", "Δχ²": "Δχ², the noise-weighted misfit of the best-fitting atmosphere with the molecule held at the 10⁻⁴ boundary"}
+    keep = []
+    for ent in [x.strip().rstrip(".") for x in abbr.replace("\n", " ").split(";") if x.strip()]:
+        key = ent.split(",")[0].strip()
+        if key in OVERRIDE: ent = OVERRIDE[key]
+        elif "(eq" in ent or key in ("a", "c"): continue      # a and c are symbols of the supplement; as words they occur everywhere
+        if re.search(r"(?<![A-Za-z])" + re.escape(key) + r"(?![A-Za-z])", text): keep.append(ent)
+    abbr = "; ".join(keep) + "."
     doc = f"# {TITLE}\n\n{front}\n\n{text}\n\n## Abbreviations and notation\n\n{abbr}\n\n## References\n\n" + "\n".join(R) + "\n"; open("manuscript_r2.md", "w").write(doc)
     import json; json.dump({"title": TITLE, "Table": num["Table"], "Figure": num["Figure"]}, open("r2_numbers.json", "w"), indent=1)
     prose = [l for l in text.split("\n") if l.strip() and not l.startswith("|") and not l.startswith("#") and not re.match(r"^\*\*(Table|Figure) \d+\.\*\*", l) and not l.startswith("![")]
