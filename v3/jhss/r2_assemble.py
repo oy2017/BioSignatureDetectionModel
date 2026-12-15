@@ -11,7 +11,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
-TITLE = "Population misspecification, observational uncertainty and inference inefficiency in simulator-trained molecular classification of Ariel Tier-1 spectra: tests on model grids and James Webb Space Telescope spectra"
+TITLE = "Separating population misspecification, observational uncertainty and inference inefficiency in molecular classification of Ariel Tier-1 spectra"
 # (heading to write, source file, heading to take there or None for literal text)
 PLAN = [("## Abstract", "r2_draft_E.md", "## Abstract"), ("## 1. Introduction", "r2_draft_D.md", "## 1. Introduction"),
         ("## 2. Materials and Methods", None, ""),
@@ -34,7 +34,7 @@ S_MAP = {"Table:S-design": "Table SA1", "Table:S-accuracies": "Table SA2", "Figu
          "Table:S-departures-full": "Section S2.3", "Table:S-departure-categories": "Table S7", "Section:S-dchi2": "Section S3.1", "Section:S-noise": "Section S3.3", "Section:S-conversion": "Section S4.1",
          "Section:S-labels": "Sections S4.1 and S4.3", "Section:S-muting": "Section S4.2", "Table:S-panel": "Table S10", "Section:S-routing": "Section S5", "Section:S-decline": "Section S6",
          "Section:S-selection": "Section S7.1", "Section:S-fallback": "Section S7.2", "Section:S-ensemble": "Section S8", "Table:S-absent-errors": "Section S8.2", "Table:S-real-split": "Section S8.2",
-         "Section:S-second": "Section S9", "Section:S-expectations": "Section S10", "Section:S-limitations": "Section S11", "Section:S-factorial": "Section S12", "Table:S-factorial-cells": "Table S17",
+         "Section:S-second": "Section S9", "Section:S-expectations": "Sections S10 and S16", "Section:S-limitations": "Section S11", "Section:S-factorial": "Section S12", "Table:S-factorial-cells": "Table S17",
          "Table:S-factorial-effects": "Table S18", "Table:S-factorial-gases": "Table S19", "Table:S-factorial-real": "Table S20", "Table:S-baselines": "Table S21", "Table:S-rates": "Table S22",
          "Table:S-real-baselines": "Tables S23 and S24", "Table:S-threshold-curves": "Tables S25 and S26", "Table:S-error-categories": "Table S27", "Table:S-targets": "Table S16", "Section:S-ladder": "Section S15"}
 NEW_REFS = {"Niraula 2023": "Niraula, P., de Wit, J., Gordon, I. E., Hargreaves, R. J., & Sousa-Silva, C. (2023). Origin and extent of the opacity challenge for atmospheric retrievals of WASP-39 b. *The Astrophysical Journal Letters*, *950*(2), L17. https://doi.org/10.3847/2041-8213/acd6f8",
@@ -99,8 +99,11 @@ def main():
     for ent in [x.strip().rstrip(".") for x in abbr.replace("\n", " ").split(";") if x.strip()]:
         key = ent.split(",")[0].strip()
         if key in OVERRIDE: ent = OVERRIDE[key]
-        elif "(eq" in ent or key in ("a", "c"): continue      # a and c are symbols of the supplement; as words they occur everywhere
+        elif "(eq" in ent or key in ("a", "c", "f", "h"): continue      # symbols of the supplement only; as letters they occur everywhere
         if re.search(r"(?<![A-Za-z])" + re.escape(key) + r"(?![A-Za-z])", text): keep.append(ent)
+    # terms introduced by the second revision
+    keep += ["L0 to L6 and L2t, the rungs of the retrieval ladder (Table 2)", "P, I, T and A, the four factors of the factorial: training population, input matching, thresholds and architecture",
+             "cell, one of the sixteen combinations of the factorial's levels", "case, one held-out grid at one precision"]
     abbr = "; ".join(keep) + "."
     doc = f"# {TITLE}\n\n{front}\n\n{text}\n\n## Abbreviations and notation\n\n{abbr}\n\n## References\n\n" + "\n".join(R) + "\n"; open("manuscript_r2.md", "w").write(doc)
     import json; json.dump({"title": TITLE, "Table": num["Table"], "Figure": num["Figure"]}, open("r2_numbers.json", "w"), indent=1)

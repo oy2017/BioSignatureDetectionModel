@@ -58,3 +58,5 @@ v3/jhss/response_to_reviewer_comments.docx
 
 # Second-round decision letter (kept local, as the first round's)
 v3/jhss/decision_*.md
+# Rendered files of the second resubmission (built by v3/jhss/r2_package.py)
+v3/jhss/submission_r2/

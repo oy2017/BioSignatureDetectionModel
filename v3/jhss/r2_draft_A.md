@@ -68,7 +68,7 @@ In the selection simulation, 60 % (573) of the 955 POP-I planets received Tier-2
 
 ### 2.9 Recorded expectations
 
-Expected outcomes were recorded by the author before each run, in timestamped commits of the public project repository. The 19 recorded for this revision were committed on 13 December 2026, before the runs, and became public on 14 December, when most of the runs had finished. This is not a registration with an independent registry. Expectations were recorded for the label categories, the classifier's errors by category, the tests on real spectra, the flags, the mixed-population test, each step of the matched ensemble and the threshold curves. Of the 104 expectations recorded before their runs, 51 were met as written, 36 in part and 15 not met, and two were never run [[TODO: update totals with AG1-AG19]]. Supplementary [[Section:S-expectations]] lists every expectation with its outcome, those not met included, and names the analyses that had no prior expectation.
+Expected outcomes were recorded by the author before each run, in timestamped commits of the public project repository. The 19 recorded for this revision were committed on 13 December 2026, before the runs, and became public on 14 December, when most of the runs had finished. This is not a registration with an independent registry. Expectations were recorded for the label categories, the classifier's errors by category, the tests on real spectra, the flags, the mixed-population test, each step of the matched ensemble and the threshold curves. Of the 104 expectations recorded for the first revision, 51 were met as written, 36 in part and 15 not met, and two were never run. Of the 19 recorded for this revision, [[TODO: totals of AG1-AG19; 6 met, 3 in part and 3 not met of the 12 settled before the ladder]]. Supplementary [[Section:S-expectations]] lists every expectation with its outcome, those not met included, and names the analyses that had no prior expectation.
 
 <!-- words: 110 -->
 
@@ -76,7 +76,7 @@ Expected outcomes were recorded by the author before each run, in timestamped co
 
 ### 3.1 Reproduction of the published accuracies
 
-The re-implementation reproduced the 48 published accuracies (four learners, four molecules and three abundance thresholds) to within 3.7 points, with a mean absolute difference of 1.4 points and a correlation of 0.96 (Supplementary [[Figure:S-reproduction]] and [[Table:S-accuracies]]). The scatter is of the size that seed, test-set and rounding variation predict. The agreement shows that the re-implementation follows the published recipe. It says nothing about the consortium's own trained models.
+The re-implementation reproduced the 48 published accuracies (four learners, four molecules and three abundance thresholds) to within 3.7 points, with a mean absolute difference of 1.4 points and a correlation of 0.96 (Supplementary [[Figure:S-reproduction]] and [[Table:S-accuracies]]). The scatter is of the size that seed, test-set and rounding variation predict (Supplementary Section S1.2). The agreement shows that the re-implementation follows the published recipe. It says nothing about the consortium's own trained models.
 
 <!-- words: 142 -->
 

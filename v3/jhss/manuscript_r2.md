@@ -1,4 +1,4 @@
-# Population misspecification, observational uncertainty and inference inefficiency in simulator-trained molecular classification of Ariel Tier-1 spectra: tests on model grids and James Webb Space Telescope spectra
+# Separating population misspecification, observational uncertainty and inference inefficiency in molecular classification of Ariel Tier-1 spectra
 
 Owen Yang<sup>a</sup>
 

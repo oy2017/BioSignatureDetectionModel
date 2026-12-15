@@ -55,7 +55,7 @@ def factorial(out):
     rows += [cellrow(n, cell_name(n)) for n in order]
     rows += [cellrow(n + "@full", cell_name(n) + ", all 23,111 spectra") for n in CELLS if n.startswith("P+")]
     rows += [cellrow(k, DESIGN[k]) for k in ["published", "haze+deck-retrained", "the method", "B+bal-vote", "C+B-mlp"]]
-    out.append("**Table S17.** The sixteen cells of the factorial on the two held-out grids, ordered by their mean over the four cases, with the eight cells of the broader population trained on all 23,111 spectra (one seed) and the frozen designs scored by the same script on the same spectra. Columns five to eight are means over the four cases; the last two are the share of truly present labels called present and the false-present rate, pooled over the molecules.\n")
+    out.append("**Table S17.** The sixteen cells of the factorial on the two held-out grids, ordered by their mean over the four cases, with the eight cells of the combined population trained on all 23,111 spectra (one seed) and the frozen designs scored by the same script on the same spectra. Columns five to eight are means over the four cases; the last two are the share of truly present labels called present and the false-present rate, pooled over the molecules.\n")
     out.append(table(["Cell (P I T A) or design"] + [c[2] for c in CASES] + ["Mean", "Present called present (%)", "False-present rate (%)"], rows) + "\n")
     # Table S18: all effects
     rows = []
@@ -177,12 +177,35 @@ def thresholds(out):
     out.append(table(["Design and label set", "*q*"] + [GAS[m] for m in MOLS], rows, [":--", "--:"] + [":--"] * 4) + "\n")
 
 
+def expectations(out):
+    """Section S16: the 19 expectations recorded for the second revision (REVISION_EXPECTATIONS.md, AG1 to AG19), quoted as recorded, with their outcomes.
+    Outcomes are read from the same file: list items "- AGn met. ..." (or "in part", "not met") and running text "AGn met: ...". An expectation with no
+    recorded outcome is marked with a TODO, which stops the final build."""
+    import re
+    t = open(os.path.join(V3, "REVISION_EXPECTATIONS.md"), encoding="utf-8").read(); t = t[t.index("Written for the decision of 13 December 2026"):]
+    exp = {int(n): x.strip() for n, x in re.findall(r"^- AG(\d+)\. (.+)$", t, re.M)}; res = {}
+    for n, verdict, qual, x in re.findall(r"AG(\d+) (not met|in part|met)\b([^:.\n]*)[:.]\s*([^\n]*?)(?=\s+AG\d+ (?:not met|in part|met)\b|\n|$)", t):
+        x = x.strip(); res.setdefault(int(n), (verdict + qual.rstrip(), x[:1].upper() + x[1:]))
+    assert sorted(exp) == list(range(1, 20)), sorted(exp)
+    group = lambda n: "Factorial" if n <= 8 else "Retrieval ladder" if n <= 15 else "Threshold curves"; rows = []; tally = {}
+    for n in range(1, 20):
+        if n in res: v, x = res[n]; k = next(w for w in ("not met", "in part", "met") if v.startswith(w)); tally[k] = tally.get(k, 0) + 1; o = f"{v.capitalize()}. {x}"
+        else: tally["pending"] = tally.get("pending", 0) + 1; o = "[[TODO: outcome not yet recorded]]"
+        rows.append([f"AG{n}", group(n), exp[n], o])
+    out.append("## S16. The expectations recorded for the second revision and their outcomes\n")
+    out.append("Nineteen expectations were recorded for the new runs of the second revision, in `REVISION_EXPECTATIONS.md` of the repository. They were committed on 13 December 2026, before the runs, and pushed to the public repository on 14 December, after most of the runs had finished. They are the author's own record and not a registration with an independent registry. Table S32 quotes each as it was recorded, with its outcome. The quotations keep the wording of the record: a gas is a molecule, the broader population is the combined population of the main text, and the vote on the broad population is its broad-population vote. "
+               + f"Of the 19, {tally.get('met', 0)} were met, {tally.get('in part', 0)} in part and {tally.get('not met', 0)} not met" + (f"; {tally['pending']} had no outcome when this was written.\n" if tally.get("pending") else ".\n"))
+    out.append("**Table S32.** The expectations AG1 to AG19 and their outcomes.\n"); out.append(table(["No.", "Experiment", "Expectation as recorded", "Outcome"], rows, [":--", ":--", ":--", ":--"]))
+    print("expectations AG1 to AG19:", tally)
+
+
 def main():
     out = []
     factorial(out); baselines(out); thresholds(out)
     lad = os.path.join(HERE, "r2_supplement_ladder.md")
     if os.path.exists(lad): out.append(open(lad).read().strip() + "\n")
     else: print("r2_supplement_ladder.md is not written yet: Section S15 is absent")
+    expectations(out)
     open(os.path.join(HERE, "r2_supplement_new.md"), "w").write("\n".join(out)); print("wrote r2_supplement_new.md:", sum(len(x.split()) for x in out), "words,", sum(x.startswith("**Table") for x in out), "tables")
 
 
