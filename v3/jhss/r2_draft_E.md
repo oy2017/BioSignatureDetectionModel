@@ -6,9 +6,9 @@
 
 ## 4. Discussion
 
-**Three sources of error, and what each one answers to.** [[Table:sources]] sets the three sources side by side. They were measured by different experiments on different scales, so their sizes can be compared within a source and cannot be ranked against each other.
+**Three sources of error, and what reduces each.** [[Table:sources]] sets the three sources side by side. They were measured by different experiments on different scales, so their sizes cannot be ranked against each other.
 
-Three points qualify the table. Observational uncertainty is a share of labels under a stated population, model and prior, and it is not a share of errors: the reference rule was right on 81-86 % of the labels it left unresolved at 0.95. The two measures of inference inefficiency are not measures of one gap. The first was taken inside the classifier's own population against a retrieval, and the second on held-out grids against one alternative learner. [[TODO: ladder: one or two sentences on which relaxation moved WASP-39 b's H2O and what remained of the misfit.]]
+Three points qualify the table. Observational uncertainty is a share of labels under a stated population, model and prior, and it is not a share of errors: the reference rule was right on most of the labels it left unresolved (Section 3.2). The two measures of inference inefficiency are not measures of one gap. The first was taken inside the classifier's own population against a retrieval, and the second on held-out grids against one alternative learner. [[TODO: ladder: one or two sentences on which relaxation moved WASP-39 b's H2O and what remained of the misfit.]]
 
 Input matching (+0.031) does not belong to one source. It removes a mismatch between the bins, errors and scaling used in training and those of the spectrum being read, which is a misspecification of the observation and not of the atmosphere. It also gives the learner each spectrum's coverage and errors, which is a matter of efficiency. The factorial did not split the two.
 
@@ -24,9 +24,9 @@ Input matching (+0.031) does not belong to one source. It removes a mismatch bet
 | | Population factor of the factorial (Section 3.5) | +0.076 of the 0.123 between the all-minus and all-plus cells | |
 | | A correct flag routed to a fallback that shares the model (Section 3.7) | 71 CH₄ targets lost, against 29 with no flag | |
 
-**How the sources interact.** Three interactions were measured. First, observational uncertainty cannot be stated without a population. Under the same prior and noise, the unresolved share at 0.95 was 32 to 54 % for POP-I and 7 to 24 % for the Mission Candidate Sample. The partition of the classifier's errors moved with it: 88 % of the errors of the re-implemented classifier's majority vote fell on unresolved labels for POP-I and 56 % for the Mission Candidate Sample on the same planets.
+**How the sources interact.** Three interactions were measured. First, observational uncertainty cannot be stated without a population. Under the same prior and noise, the unresolved share was smaller for the Mission Candidate Sample than for POP-I for every gas ([[Table:sources]]), and the partition of the classifier's errors moved with it (Section 3.3).
 
-Second, the remedies for misspecification interacted by molecule. Population and input matching were partly redundant for CH₄ (an interaction of −0.036 to −0.076) and complementary for H₂O and CO₂ at JWST precision. Calibration interacted negatively with the population (−0.011 to −0.014), because it moved the operating point in opposite directions on the two populations.
+Second, the remedies for misspecification interacted by molecule. The combined population and input matching were partly redundant for CH₄ and complementary for H₂O and CO₂ at JWST precision. Calibration interacted negatively with the population, because it moved the operating point in opposite directions on the two populations (Section 3.5).
 
 Third, misspecification limits the reference itself. A retrieval measures the first two sources only where its model is adequate. Given hazed spectra and a clear model, it confidently misclassified 37.5-40.7 % of labels. [[TODO: ladder: the same on real spectra, with the verdict among misspecification, prior and information.]] The unresolved shares and the excess error in this paper were measured inside the simulator, and their values for real atmospheres are not established.
 

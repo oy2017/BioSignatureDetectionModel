@@ -2,13 +2,14 @@
  "title": "Separating population misspecification, observational uncertainty and inference inefficiency in molecular classification of Ariel Tier-1 spectra",
  "Table": {
   "populations": 1,
-  "rungs": 2,
-  "categories": 3,
-  "departures": 4,
-  "causes": 5,
-  "factorial": 6,
-  "real": 7,
-  "sources": 8
+  "labels": 2,
+  "rungs": 3,
+  "categories": 4,
+  "departures": 5,
+  "causes": 6,
+  "factorial": 7,
+  "real": 8,
+  "sources": 9
  },
  "Figure": {
   "threshold": 1,

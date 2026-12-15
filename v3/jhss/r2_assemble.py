@@ -94,7 +94,7 @@ def main():
         if r is None: missing.append(key); r = f"[[TODO: reference for {key}]]"
         R.append(f"{k + 1}. {r}")
     # Abbreviations: of manuscript.md's list, only the entries whose term the revised main text uses; notation tied to equations that moved to the supplement is dropped, and OVERRIDE rewords the rest
-    OVERRIDE = {"q": "q, the posterior threshold of the label categories", "Δχ²": "Δχ², the noise-weighted misfit of the best-fitting atmosphere with the molecule held at the 10⁻⁴ boundary"}
+    OVERRIDE = {"balanced credit": "balanced credit, the mean of the fractions of truly present and of truly absent labels called correctly", "q": "q, the posterior threshold of the label categories", "Δχ²": "Δχ², the noise-weighted misfit of the best-fitting atmosphere with the molecule held at the 10⁻⁴ boundary"}
     keep = []
     for ent in [x.strip().rstrip(".") for x in abbr.replace("\n", " ").split(";") if x.strip()]:
         key = ent.split(",")[0].strip()
@@ -102,7 +102,7 @@ def main():
         elif "(eq" in ent or key in ("a", "c", "f", "h"): continue      # symbols of the supplement only; as letters they occur everywhere
         if re.search(r"(?<![A-Za-z])" + re.escape(key) + r"(?![A-Za-z])", text): keep.append(ent)
     # terms introduced by the second revision
-    keep += ["L0 to L6 and L2t, the rungs of the retrieval ladder (Table 2)", "P, I, T and A, the four factors of the factorial: training population, input matching, thresholds and architecture",
+    keep += [f"L0 to L6 and L2t, the rungs of the retrieval ladder (Table {num['Table']['rungs']})", "P, I, T and A, the four factors of the factorial: training population, input matching, thresholds and architecture",
              "cell, one of the sixteen combinations of the factorial's levels", "case, one held-out grid at one precision"]
     abbr = "; ".join(keep) + "."
     doc = f"# {TITLE}\n\n{front}\n\n{text}\n\n## Abbreviations and notation\n\n{abbr}\n\n## References\n\n" + "\n".join(R) + "\n"; open("manuscript_r2.md", "w").write(doc)
