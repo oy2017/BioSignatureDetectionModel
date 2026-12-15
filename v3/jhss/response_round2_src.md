@@ -98,7 +98,7 @@ The manuscript takes up the reviewer's suggested framing and supports it with th
 3. The comparison with the strongest simple retraining baseline is given in {{Table:real}} and in the text whichever way it falls: the ensemble is not separated from the haze+deck-retrained design at JWST precision, and the broad-population vote scores two labels higher than the ensemble there.
 4. The Abstract no longer cites the labels outside the routing method's panel. That split is described as post hoc and is reported only in the supplement.
 5. Section 2.4 states that CO₂ was not scored on WASP-39 b, with the reason, and that SO₂ is outside the classifier's four labels.
-6. A prospective evaluation was not added. The frozen design and its thresholds are in the repository, so the test can be run on each newly published spectrum.
+6. A prospective evaluation was considered and not run, for a stated reason. The systematic search of 30 October 2026 was repeated on 14 December 2026, with labels read from the papers only and no design run on any spectrum. It found five further eligible planets with nine scored labels, all absent; accepting a third-party re-analysis would add three planets and five labels, two of them present. Such a set can count false presents but cannot test whether a design finds a molecule, and the all-absent answer would score nine of nine. The Limitations say so, the survey record is in the repository (`v3/jwst_prospective_survey_2026-12-14.md`), and the frozen design and its thresholds are there too, so the test can be run when spectra with present labels are published.
 
 **Where.** Abstract; Sections 2.4, 2.5, 3.4 and 3.6; {{Table:real}}; Section 4, "Limitations".
 
