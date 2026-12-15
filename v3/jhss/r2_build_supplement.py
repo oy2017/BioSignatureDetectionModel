@@ -308,7 +308,7 @@ p("T", "Only 19-25 % fell on labels the spectrum decides, and effectively none o
 p("T", "It shows that a sizeable share of the error on unsettled labels can be removed.",
   "It shows that a sizeable share of the error on unresolved labels can be removed.")
 p("T", "The decidable fractions changed by at most 6 points, while 5-11 % of labels lost decidability and 5-12 % gained it.",
-  "The confidently recoverable fractions changed by at most 6 points, while 5-11 % of labels ceased to be confidently recoverable and 5-12 % became so.")
+  "The confidently recoverable fractions changed by at most 6 points, while 5.5-11 % of labels ceased to be confidently recoverable and 4.5-12.5 % became so.")
 p("T", "Of these, 18.5 % were recoverable by the noise-free posterior and 14.9 % were decidable by the noisy one.",
   "Of these, 18.5 % lay on labels confidently recoverable by the noise-free posterior and 14.9 % on labels confidently recoverable by the noisy one.")
 p("T", "The recoverable share defined by the noise-free posterior is therefore an upper bound.",

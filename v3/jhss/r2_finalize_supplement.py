@@ -19,7 +19,11 @@ MAIN = {"threshold curves for each population and prior": "Section 3.2 of the ma
         "consequences for target selection": "Section 3.7 of the main text"}
 NEW_REFS = {"Niraula 2023": "Niraula, P., de Wit, J., Gordon, I. E., Hargreaves, R. J., & Sousa-Silva, C. (2023). Origin and extent of the opacity challenge for atmospheric retrievals of WASP-39 b. *The Astrophysical Journal Letters*, *950*(2), L17. https://doi.org/10.3847/2041-8213/acd6f8",
             "Constantinou 2023": "Constantinou, S., Madhusudhan, N., & Gandhi, S. (2023). Early insights for atmospheric retrievals of exoplanets using JWST transit spectroscopy. *The Astrophysical Journal Letters*, *943*(2), L10. https://doi.org/10.3847/2041-8213/acaead"}
-SENT = [("The irreducible loss is the clean accuracy minus", "The loss after retraining is the clean accuracy minus"), ("the irreducible loss is that of the design retrained", "the loss after retraining is that of the design retrained"),
+SENT = [("Bayes factor of 47 and an absent label with 8", "Bayes factor of 48 and an absent label with 8"), ("whereas a present label needs 47", "whereas a present label needs 48"),      # 19/0.4 = 47.5
+        ("muted by a factor of 2.3 to 5.3 against their clear twins", "muted by a factor of 2.4 to 5.3 against their clear twins"),      # 2.35 to 5.34 (results/jwst_panel/muting_census.csv)
+        ("At Tier-1 noise the routing method scored 15.9 against 16.2. The interval on the difference, −3.5 to 4.3, is wide enough",      # the interval is that of the JWST-precision difference (results/jwst_panel_fourth/fourth_batch.txt)
+         "At Tier-1 noise the routing method scored 15.9 against 16.2, a difference of −0.2 (−2.3 to 2.0). The interval on the difference at JWST precision, −3.5 to 4.3, is wide enough"),
+        ("The irreducible loss is the clean accuracy minus", "The loss after retraining is the clean accuracy minus"), ("the irreducible loss is that of the design retrained", "the loss after retraining is that of the design retrained"),
         ("| Departure | Accuracy (%) | Loss | Irreducible loss | Loss after randomised training |", "| Departure | Accuracy (%) | Loss | Loss after retraining with the departure | Loss after randomised training |"),
         ("Citations of the form [@n] refer to the reference list of the main text. A reference of the form [[Main: …]] points to material that is in the main text only.",
          "Citations refer to the reference list at the end of this supplement. References to the main text give its section numbers.")]

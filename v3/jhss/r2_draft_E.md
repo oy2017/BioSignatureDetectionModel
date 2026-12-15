@@ -20,7 +20,7 @@ Input matching (+0.031) does not belong to one source. It removes a mismatch bet
 | Inference inefficiency | Excess error of the re-implemented classifier over the reference rule on the same noisy spectra (Section 3.3) | 6.4-9.6 points, or 38-48 % of the classifier's error, with intervals spanning 16-69 % | A better rule for reading the same spectrum |
 | | Architecture and threshold factors of the factorial (Section 3.5) | +0.011 and +0.007 of mean balanced credit | |
 | Population misspecification | Departures added to the simulator, and the loss that retraining recovers (Section 3.3) | 9.3-18.8 points of accuracy lost; 65-87 % recovered for aerosols and spots, 13-21 % for noise | A training population, and a retrieval model, that contain the atmospheres observed |
-| | The classifier and the reference retrieval on real spectra (Section 3.4) | 3 of 26 present labels found by the classifier at JWST precision; none confidently recovered by the retrieval | |
+| | The classifier and the reference retrieval on real spectra (Section 3.4) | 3 of 26 present labels found by the classifier at JWST precision; none confidently recovered by the retrieval at the Tier-1 σ | |
 | | Population factor of the factorial (Section 3.5) | +0.076 of the 0.123 between the all-minus and all-plus cells | |
 | | A correct flag routed to a fallback that shares the model (Section 3.7) | 71 CH₄ targets lost, against 29 with no flag | |
 
