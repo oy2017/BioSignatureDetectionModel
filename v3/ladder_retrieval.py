@@ -120,11 +120,16 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
             return ll
         res = nestle.sample(loglike, lambda u: lo + u * (hi - lo), len(lo), method="multi", npoints=npoints, maxcall=maxcall, maxiter=Deadline(t0 + timeout), rstate=np.random.RandomState(seed)); signal.alarm(0)
         w = res.weights / res.weights.sum(); yb = spectrum(tm, put, best[1], k_off, edges); chi2 = float(np.sum(((obs - yb)[meas] / sig[meas]) ** 2))
+        # How far the run was from nestle's own stopping rule when it ended. nestle stops when the evidence still to come, bounded by the best live point
+        # times the remaining prior volume, would raise log Z by less than 0.5; it then adds the live points. dlogz_end is that bound at the end of the run
+        # (below 0.5 for a run that stopped by the rule), and live_share is the share of the posterior weight carried by the final live points.
+        zd = float(res.weights[:-npoints].sum()); dlogz_end = float(np.log1p(np.exp(res.logl[-npoints:].max() - res.niter / npoints - res.logz) / max(zd, 1e-300))); live_share = float(w[-npoints:].sum())
+        out.update(dlogz_end=dlogz_end, live_share=live_share, niter=int(res.niter))
         out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60, logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=1 if res.ncall >= maxcall else (2 if time.time() - t0 >= timeout else 0))      # 1: call cap; 2: time cap (not converged)
         for k, n in enumerate(names):
             s = res.samples[:, k]; q = lambda f: float(np.interp(f, np.cumsum(w[np.argsort(s)]), np.sort(s))); out.update({f"{n}_med": q(0.5), f"{n}_lo": q(0.16), f"{n}_hi": q(0.84), f"{n}_best": float(best[1][k])})
             if n in free: out[f"{n}_p_present"] = float(w[s > THRESH].sum())
-        np.savez_compressed(os.path.join(OUT, "samples", tag + ".npz"), samples=res.samples.astype(np.float32), weights=w, names=np.array(names), best=best[1], y_best=yb, obs=obs, sig=sig, meas=meas, lo=lo, hi=hi)
+        np.savez_compressed(os.path.join(OUT, "samples", tag + ".npz"), samples=res.samples.astype(np.float32), weights=w, logl=res.logl, logvol=res.logvol, names=np.array(names), best=best[1], y_best=yb, obs=obs, sig=sig, meas=meas, lo=lo, hi=hi)
     except Exception as e:
         signal.alarm(0); out.update(minutes=(time.time() - t0) / 60, error=str(e)[:160])
     return out
@@ -142,8 +147,8 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--planets", nargs="*", default=["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]); ap.add_argument("--rungs", nargs="*", default=["L0", "L1", "L2", "L3", "L4", "L5"]); ap.add_argument("--prec", nargs="*", default=["tier1", "jwst"])
     ap.add_argument("--jobs", type=int, default=9); ap.add_argument("--npoints", type=int, default=200); ap.add_argument("--maxcall", type=int, default=60000); ap.add_argument("--timeout", type=int, default=6 * 3600)
     ap.add_argument("--npoints-combined", type=int, default=0, help="live points for L5 and L6 (0: as --npoints)"); ap.add_argument("--suffix", default="", help="added to the sample file names (tests)"); ap.add_argument("--order", default="quick", choices=["quick", "given", "priority"])
-    ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
-    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
+    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
+    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; old = old[~(old.capped > 0)] if (a.redo_capped and "capped" in old) else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
     jobs = []; NP = lambda rung: a.npoints_combined if (a.npoints_combined and rung in ("L5", "L6")) else a.npoints
     for pl in a.planets:
         sims = simulated(pl, a.sim_from, "jwst", a.sim) if a.sim else [None]
