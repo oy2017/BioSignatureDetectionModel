@@ -1,6 +1,6 @@
 # Pre-registered predictions for the ExoSim2-derived axes
 
-> Note added 14 December 2026. "Pre-registered" and "committed" in this file mean that the author recorded these expectations in a timestamped public commit of this repository before the runs. They were not registered with an independent registry.
+> Note added 14 December 2026. "Pre-registered" and "committed" in this file mean that the author recorded these expectations in a timestamped commit of this repository before the runs. They were not registered with an independent registry. The commit time is the author's own record.
 
 Committed 2026-09-11, **before** any ExoSim2-derived perturbation has been scored
 against any classifier. The point of this file is its commit timestamp: the

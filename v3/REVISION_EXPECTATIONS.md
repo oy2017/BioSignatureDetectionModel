@@ -1,6 +1,6 @@
 # Expectations for the revision, written before any run
 
-> Note added 14 December 2026. "Pre-registered" and "committed" in this file mean that the author recorded these expectations in a timestamped public commit of this repository before the runs. They were not registered with an independent registry.
+> Note added 14 December 2026. "Pre-registered" and "committed" in this file mean that the author recorded these expectations in a timestamped commit of this repository before the runs. They were not registered with an independent registry. The commit time is the author's own record; the expectations AG1 to AG19 of the second revision were committed on 13 December 2026 and pushed to the public repository on 14 December, after most of their runs had finished.
 
 Written 2026-10-16, before the JWST spectra were downloaded and before any identifiability or
 diagnostic code existed. Companion to `REVISION_PLAN.md`; same practice as
@@ -306,7 +306,7 @@ Results of AF (written 2026-11-04). AF1 in part: at the ensemble's false-present
 
 ## AG. Second revision: the factorial, the retrieval ladder and the threshold curves (written 2026-12-13, before any of them ran)
 
-Written for the decision of 13 December 2026 (`jhss/decision_2026-12-13.md`; plan in `REVISION2_PLAN.md`). These are the author's recorded expectations, timestamped by the public commit that adds them; they are not a registration with an independent registry.
+Written for the decision of 13 December 2026 (`jhss/decision_2026-12-13.md`; plan in `REVISION2_PLAN.md`). These are the author's recorded expectations, timestamped by the commit that adds them (13 December 2026; pushed to the public repository on 14 December, after most of the runs had finished); they are not a registration with an independent registry.
 
 Seen before writing: Table 13 and `results/round3/ablation_vote.txt` (the re-implemented classifier, the per-reduction design, the vote on the broad population and the matched ensemble on all three grids); a first pass today of the mean per-molecule balanced credit of those designs on the held-out grids (the ensemble leads the vote on the broad population by 0.031-0.054 and the haze+deck-retrained design by 0.089-0.130); and the existing retrievals of WASP-39 b (log-evidence −1,015 at JWST precision; H₂O at 10⁻⁵·⁰ and p_present 0.0006 at the Tier-1 σ, 0.031 with a free haze). No factorial cell other than those two corners has been trained, no ladder rung above the baseline has been run on a real spectrum except the free haze, and no threshold curve has been drawn.
 
