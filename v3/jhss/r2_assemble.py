@@ -71,6 +71,8 @@ def main():
         num[kind].setdefault(t, len(num[kind]) + 1); return f"{kind} {num[kind][t]}"
     text = re.sub(r"\[\[(Table|Figure|Section):([^\]]+)\]\]", tag, text)
     text = re.sub(r"\b(Table|Figure) (Table|Figure) (\d)", r"\2 \3", text)      # captions written as "**Table [[Table:x]].**"
+    # a caption that names its file, "**Figure n.** Title (`figures/x.png`). ...", gets the image line that build_manuscript.py embeds, and loses the file name
+    text = re.sub(r"^\*\*Figure (\d+)\.\*\*([^\n]*?) \(`(figures/[^`]+)`\)", lambda m: f"![Figure {m.group(1)}]({m.group(3)})\n\n**Figure {m.group(1)}.**{m.group(2)}", text, flags=re.M)
     order = []; new_used = []
     def cite(m):
         out = []

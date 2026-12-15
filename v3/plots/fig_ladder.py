@@ -28,14 +28,14 @@ def main():
             if r is None: continue
             a.plot([k + dx, k + dx], [r["H2O_lo"], r["H2O_hi"]], color=SERIES[0], lw=1.0, solid_capstyle="butt"); a.plot([k + dx], [r["H2O_med"]], marker="o", ms=4.2, mfc=SERIES[0] if filled else "white", mec=SERIES[0], mew=1.0, ls="none", label=lab if k == 0 else None)
     a.set_xticks(range(len(RUNGS))); a.set_xticklabels(RUNGS, fontsize=7); a.set_xlim(-0.5, len(RUNGS) - 0.5); a.set_ylim(-6.2, -0.8); a.set_ylabel("log$_{10}$ H$_2$O, WASP-39 b", fontsize=7.5); a.grid(axis="x", visible=False); a.tick_params(axis="y", labelsize=7)
-    a.text(len(RUNGS) - 0.55, PUB[1] - 0.12, "Published Range", fontsize=6.2, color=INK2, ha="right", va="top"); a.text(len(RUNGS) - 0.55, -4.08, "Label Threshold", fontsize=6.2, color=INK2, ha="right", va="top")
+    a.text(-0.42, PUB[1] - 0.12, "Published Range", fontsize=6.2, color=INK2, ha="left", va="top"); a.text(-0.42, -3.93, "Label Threshold", fontsize=6.2, color=INK2, ha="left", va="bottom")      # at the left, where the first three rungs lie a decade below
     a.legend(fontsize=6.4, loc="lower left", handletextpad=0.3, borderaxespad=0.2); panel_label(a, "a")
     b = fig.add_subplot(gs[0, 1])
     for j, pl in enumerate(NAME):
         y = [None if row(pl, "jwst", g) is None else row(pl, "jwst", g)["chi2_per_bin"] for g in RUNGS]; k = [i for i, v in enumerate(y) if v is not None]
         b.plot(k, [y[i] for i in k], marker="o", ms=3.6, lw=1.1, color=SERIES[j], label=NAME[pl])
     b.axhline(1, color=INK2, lw=0.7, ls=(0, (4, 2))); b.set_yscale("log"); b.set_xticks(range(len(RUNGS))); b.set_xticklabels(RUNGS, fontsize=7); b.set_xlim(-0.5, len(RUNGS) - 0.5); b.set_ylabel("χ² per Bin, JWST Errors", fontsize=7.5)
-    b.grid(axis="x", visible=False); b.tick_params(axis="y", labelsize=7); b.legend(fontsize=6.2, loc="upper right", handlelength=1.6, labelspacing=0.3); panel_label(b, "b")
+    b.grid(axis="x", visible=False); b.tick_params(axis="y", labelsize=7); b.set_ylim(0.7, 90); b.legend(fontsize=6.2, loc="upper right", ncol=2, handlelength=1.6, labelspacing=0.3, columnspacing=0.9, borderaxespad=0.2); panel_label(b, "b")      # the limits leave headroom above the largest value, so that the legend covers no point
     c = fig.add_subplot(gs[1, :]); cmap = LinearSegmentedColormap.from_list("seq", ["#ffffff"] + SEQ); labs = []; M = np.full((2 * len(ROWS), len(RUNGS)), np.nan)
     for i, (pl, m) in enumerate(ROWS):
         for j, (prec, pn) in enumerate((("jwst", "JWST Errors"), ("tier1", "Tier-1 σ"))):
@@ -50,7 +50,7 @@ def main():
     for i in range(2, len(labs), 2): c.axhline(i - 0.5, color="white", lw=2.0)
     for s in c.spines.values(): s.set_visible(False)
     c.set_title("Posterior Probability That the Abundance Exceeds 10$^{-4}$ (Labels Scored Present)", fontsize=7.5, loc="left", pad=4); panel_label(c, "c")
-    out = os.path.join(V3, "jhss", "figures", "fig_ladder.png"); fig.savefig(out, bbox_inches="tight", pad_inches=0.03); print("wrote", out); save(fig, "fig_ladder.png")
+    out = os.path.join(V3, "jhss", "figures", "fig_ladder.png"); fig.savefig(out, bbox_inches="tight", pad_inches=0.06); print("wrote", out); save(fig, "fig_ladder.png")
 
 
 if __name__ == "__main__":
