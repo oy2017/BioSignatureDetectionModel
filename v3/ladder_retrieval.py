@@ -100,6 +100,15 @@ class Deadline:
     def __gt__(self, it): return time.time() < self.t
 
 
+def _marker(tag): return os.path.join(OUT, "samples", tag + ".running")
+
+
+def _running(tag):
+    """True if another process is at work on this run: it left a marker with its process number, and that process is alive."""
+    try: os.kill(int(open(_marker(tag)).read().split()[0]), 0); return True
+    except Exception: return False
+
+
 def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="", prior_run=None):
     """One retrieval. prior_run = (calls, minutes, segments) of a run of the same case that ended at a cap: the run is then continued from its saved
     state by nestle_resume.resume (same loop and stopping rule as nestle, new random stream) instead of started again; maxcall counts all segments."""
@@ -107,7 +116,11 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
     import nestle
     def _alarm(signum, frame): raise TimeoutError(f"timeout after {timeout + 3600} s")
     signal.signal(signal.SIGALRM, _alarm); signal.alarm(int(timeout) + 3600); t0 = time.time(); tag = f"{pl}_{prec}_{rung}" + (f"_sim{sim[0]}" if sim else "") + suffix; out = dict(planet=pl, precision=prec, rung=rung, sim=sim[0] if sim else -1, npoints=npoints)
+    fast = os.environ.get("LADDER_FAST") == "1"          # fast_absorption: the same opacity arithmetic with the repeated work taken out; bit-identical spectra (checks/fast_absorption_check.py)
     try:
+        open(_marker(tag), "w").write(str(os.getpid()))
+        if fast:
+            import fast_absorption; fast_absorption.enable()
         r, obs, sig, meas, edges = target(pl, prec)
         if sim: obs = sim[1]
         tm, names, lo, hi, put, free = setup(r, rung); k_off = names.index("offset"); best = [-np.inf, None]
@@ -133,7 +146,7 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
         # times the remaining prior volume, would raise log Z by less than 0.5; it then adds the live points. dlogz_end is that bound at the end of the run
         # (below 0.5 for a run that stopped by the rule), and live_share is the share of the posterior weight carried by the final live points.
         zd = float(res.weights[:-npoints].sum()); dlogz_end = float(np.log1p(np.exp(res.logl[-npoints:].max() - res.niter / npoints - res.logz) / max(zd, 1e-300))); live_share = float(w[-npoints:].sum())
-        out.update(dlogz_end=dlogz_end, live_share=live_share, niter=int(res.niter), segments=(int(prior_run[2]) + 1) if prior_run else 1)
+        out.update(dlogz_end=dlogz_end, live_share=live_share, niter=int(res.niter), segments=(int(prior_run[2]) + 1) if prior_run else 1, fast=int(fast), numba=int("numba" in sys.modules))
         out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60 + (prior_run[1] if prior_run else 0), logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=1 if res.ncall >= maxcall else (2 if time.time() - t0 >= timeout else 0))      # 1: call cap; 2: time cap (not converged)
         for k, n in enumerate(names):
             s = res.samples[:, k]; q = lambda f: float(np.interp(f, np.cumsum(w[np.argsort(s)]), np.sort(s))); out.update({f"{n}_med": q(0.5), f"{n}_lo": q(0.16), f"{n}_hi": q(0.84), f"{n}_best": float(best[1][k])})
@@ -141,6 +154,8 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
         np.savez_compressed(npz, samples=res.samples.astype(np.float32), weights=w, logl=res.logl, logvol=res.logvol, names=np.array(names), best=best[1], y_best=yb, obs=obs, sig=sig, meas=meas, lo=lo, hi=hi)
     except Exception as e:
         signal.alarm(0); out.update(minutes=(time.time() - t0) / 60, error=str(e)[:160])
+    try: os.remove(_marker(tag))
+    except OSError: pass
     return out
 
 
@@ -170,7 +185,9 @@ def main():
         for prec in (["tier1"] if a.sim else a.prec):
             for rung in a.rungs:
                 for s in sims:
-                    if (pl, prec, rung, s[0] if s else -1, NP(rung)) not in done: jobs.append((pl, prec, rung, s))
+                    if (pl, prec, rung, s[0] if s else -1, NP(rung)) in done: continue
+                    if _running(f"{pl}_{prec}_{rung}" + (f"_sim{s[0]}" if s else "") + a.suffix): print("  left out, another process is running it:", pl, prec, rung, s[0] if s else -1, flush=True); continue
+                    jobs.append((pl, prec, rung, s))
     def prio(j):          # WASP-39 b first, its combined rungs (the longest) before its single ones; then the other planets' single rungs, their combined rungs at Tier-1, and those at JWST errors
         comb = j[2] in ("L5", "L6"); return (0, 0 if comb else 1) if j[0] == "WASP-39b" else (1, 0 if not comb else (1 if j[1] == "tier1" else 2))
     if a.order == "priority": jobs.sort(key=prio)
