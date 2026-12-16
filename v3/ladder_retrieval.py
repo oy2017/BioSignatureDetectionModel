@@ -99,7 +99,9 @@ class Deadline:
     def __gt__(self, it): return time.time() < self.t
 
 
-def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix=""):
+def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="", prior_run=None):
+    """One retrieval. prior_run = (calls, minutes, segments) of a run of the same case that ended at a cap: the run is then continued from its saved
+    state by nestle_resume.resume (same loop and stopping rule as nestle, new random stream) instead of started again; maxcall counts all segments."""
     import signal
     import nestle
     def _alarm(signum, frame): raise TimeoutError(f"timeout after {timeout + 3600} s")
@@ -118,18 +120,24 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
             if not np.isfinite(ll): return -1e10
             if ll > best[0]: best[0], best[1] = ll, np.array(x)
             return ll
-        res = nestle.sample(loglike, lambda u: lo + u * (hi - lo), len(lo), method="multi", npoints=npoints, maxcall=maxcall, maxiter=Deadline(t0 + timeout), rstate=np.random.RandomState(seed)); signal.alarm(0)
+        prior = lambda u: lo + u * (hi - lo); npz = os.path.join(OUT, "samples", tag + ".npz")
+        if prior_run:
+            import nestle_resume
+            z = np.load(npz); loglike(np.asarray(z["best"], float)); st = nestle_resume.state_from_result(z["samples"], z["logl"], z["logvol"], npoints, lo, hi, prior_run[0])
+            res = nestle_resume.resume(loglike, prior, st, npoints, maxcall, Deadline(t0 + timeout), np.random.RandomState(seed + 1000 * int(prior_run[2])))
+        else: res = nestle.sample(loglike, prior, len(lo), method="multi", npoints=npoints, maxcall=maxcall, maxiter=Deadline(t0 + timeout), rstate=np.random.RandomState(seed))
+        signal.alarm(0)
         w = res.weights / res.weights.sum(); yb = spectrum(tm, put, best[1], k_off, edges); chi2 = float(np.sum(((obs - yb)[meas] / sig[meas]) ** 2))
         # How far the run was from nestle's own stopping rule when it ended. nestle stops when the evidence still to come, bounded by the best live point
         # times the remaining prior volume, would raise log Z by less than 0.5; it then adds the live points. dlogz_end is that bound at the end of the run
         # (below 0.5 for a run that stopped by the rule), and live_share is the share of the posterior weight carried by the final live points.
         zd = float(res.weights[:-npoints].sum()); dlogz_end = float(np.log1p(np.exp(res.logl[-npoints:].max() - res.niter / npoints - res.logz) / max(zd, 1e-300))); live_share = float(w[-npoints:].sum())
-        out.update(dlogz_end=dlogz_end, live_share=live_share, niter=int(res.niter))
-        out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60, logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=1 if res.ncall >= maxcall else (2 if time.time() - t0 >= timeout else 0))      # 1: call cap; 2: time cap (not converged)
+        out.update(dlogz_end=dlogz_end, live_share=live_share, niter=int(res.niter), segments=(int(prior_run[2]) + 1) if prior_run else 1)
+        out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60 + (prior_run[1] if prior_run else 0), logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=1 if res.ncall >= maxcall else (2 if time.time() - t0 >= timeout else 0))      # 1: call cap; 2: time cap (not converged)
         for k, n in enumerate(names):
             s = res.samples[:, k]; q = lambda f: float(np.interp(f, np.cumsum(w[np.argsort(s)]), np.sort(s))); out.update({f"{n}_med": q(0.5), f"{n}_lo": q(0.16), f"{n}_hi": q(0.84), f"{n}_best": float(best[1][k])})
             if n in free: out[f"{n}_p_present"] = float(w[s > THRESH].sum())
-        np.savez_compressed(os.path.join(OUT, "samples", tag + ".npz"), samples=res.samples.astype(np.float32), weights=w, logl=res.logl, logvol=res.logvol, names=np.array(names), best=best[1], y_best=yb, obs=obs, sig=sig, meas=meas, lo=lo, hi=hi)
+        np.savez_compressed(npz, samples=res.samples.astype(np.float32), weights=w, logl=res.logl, logvol=res.logvol, names=np.array(names), best=best[1], y_best=yb, obs=obs, sig=sig, meas=meas, lo=lo, hi=hi)
     except Exception as e:
         signal.alarm(0); out.update(minutes=(time.time() - t0) / 60, error=str(e)[:160])
     return out
@@ -147,8 +155,14 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--planets", nargs="*", default=["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]); ap.add_argument("--rungs", nargs="*", default=["L0", "L1", "L2", "L3", "L4", "L5"]); ap.add_argument("--prec", nargs="*", default=["tier1", "jwst"])
     ap.add_argument("--jobs", type=int, default=9); ap.add_argument("--npoints", type=int, default=200); ap.add_argument("--maxcall", type=int, default=60000); ap.add_argument("--timeout", type=int, default=6 * 3600)
     ap.add_argument("--npoints-combined", type=int, default=0, help="live points for L5 and L6 (0: as --npoints)"); ap.add_argument("--suffix", default="", help="added to the sample file names (tests)"); ap.add_argument("--order", default="quick", choices=["quick", "given", "priority"])
-    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
-    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; old = old[~(old.capped > 0)] if (a.redo_capped and "capped" in old) else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
+    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--resume-capped", action="store_true", help="continue the runs that ended at a cap from their saved state (those saved without likelihoods are run again)"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
+    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; capped = old[old.capped > 0] if "capped" in old else old.iloc[:0]; old = old[~(old.capped > 0)] if ((a.redo_capped or a.resume_capped) and "capped" in old) else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
+    last = {}          # the last capped run of each case that can be continued: saved with its likelihoods, and no later run of the case finished
+    for r in (capped.itertuples() if a.resume_capped else []):
+        key = (r.planet, r.precision, r.rung, int(r.sim), int(r.npoints)); f = os.path.join(OUT, "samples", f"{r.planet}_{r.precision}_{r.rung}" + (f"_sim{int(r.sim)}" if r.sim >= 0 else "") + a.suffix + ".npz")
+        if key in done or not os.path.exists(f) or "logl" not in np.load(f).files: continue
+        nit = getattr(r, "niter", np.nan); seg = getattr(r, "segments", np.nan); ndead = len(np.load(f)["logl"]) - int(r.npoints)
+        if nit == nit and ndead in (int(nit), int(nit) - 1): last[key] = (int(r.ncall), float(r.minutes), int(seg) if seg == seg else 1)          # the saved file is the one this row describes (nestle counts one iteration more when it stops at the time cap)
     jobs = []; NP = lambda rung: a.npoints_combined if (a.npoints_combined and rung in ("L5", "L6")) else a.npoints
     for pl in a.planets:
         sims = simulated(pl, a.sim_from, "jwst", a.sim) if a.sim else [None]
@@ -160,8 +174,8 @@ def main():
         comb = j[2] in ("L5", "L6"); return (0, 0 if comb else 1) if j[0] == "WASP-39b" else (1, 0 if not comb else (1 if j[1] == "tier1" else 2))
     if a.order == "priority": jobs.sort(key=prio)
     if a.order == "quick": jobs.sort(key=lambda j: (j[1] != "tier1", len(RUNGS[j[2]])))            # the quick runs first; "given": planets, then precisions, then rungs as listed
-    print(len(jobs), "runs", flush=True)
-    for res in Parallel(n_jobs=a.jobs, return_as="generator_unordered")(delayed(retrieve)(pl, prec, rung, NP(rung), a.maxcall, SEED + zlib.crc32(f"{pl}|{prec}|{rung}|{s[0] if s else -1}".encode()) % 100000, a.timeout, s, a.suffix) for pl, prec, rung, s in jobs):
+    print(len(jobs), "runs,", sum((pl, prec, rung, s[0] if s else -1, NP(rung)) in last for pl, prec, rung, s in jobs), "of them continued from a capped run", flush=True)
+    for res in Parallel(n_jobs=a.jobs, return_as="generator_unordered")(delayed(retrieve)(pl, prec, rung, NP(rung), a.maxcall, SEED + zlib.crc32(f"{pl}|{prec}|{rung}|{s[0] if s else -1}".encode()) % 100000, a.timeout, s, a.suffix, last.get((pl, prec, rung, s[0] if s else -1, NP(rung)))) for pl, prec, rung, s in jobs):
         old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(); pd.concat([old, pd.DataFrame([res])], ignore_index=True).to_csv(out, index=False)
         print(res["planet"], res["precision"], res["rung"], res.get("sim"), round(res.get("minutes", 0), 1), res.get("logz"), res.get("chi2_per_bin"), res.get("H2O_med"), res.get("error", ""), flush=True)
 
