@@ -25,6 +25,7 @@ Usage: OMP_NUM_THREADS=1 python ladder_retrieval.py --planets WASP-39b --rungs L
 Writes results/ladder/ladder.csv (one row per run) and results/ladder/samples/<planet>_<precision>_<rung>[_sim<k>].npz.
 """
 import argparse
+import json
 import os
 import sys
 import time
@@ -155,7 +156,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--planets", nargs="*", default=["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]); ap.add_argument("--rungs", nargs="*", default=["L0", "L1", "L2", "L3", "L4", "L5"]); ap.add_argument("--prec", nargs="*", default=["tier1", "jwst"])
     ap.add_argument("--jobs", type=int, default=9); ap.add_argument("--npoints", type=int, default=200); ap.add_argument("--maxcall", type=int, default=60000); ap.add_argument("--timeout", type=int, default=6 * 3600)
     ap.add_argument("--npoints-combined", type=int, default=0, help="live points for L5 and L6 (0: as --npoints)"); ap.add_argument("--suffix", default="", help="added to the sample file names (tests)"); ap.add_argument("--order", default="quick", choices=["quick", "given", "priority"])
-    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--resume-capped", action="store_true", help="continue the runs that ended at a cap from their saved state (those saved without likelihoods are run again)"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
+    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--resume-capped", action="store_true", help="continue the runs that ended at a cap from their saved state (those saved without likelihoods are run again)"); ap.add_argument("--dry-run", action="store_true", help="list the runs that would be made, and stop"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
     out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; capped = old[old.capped > 0] if "capped" in old else old.iloc[:0]; old = old[~(old.capped > 0)] if ((a.redo_capped or a.resume_capped) and "capped" in old) else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
     last = {}          # the last capped run of each case that can be continued: saved with its likelihoods, and no later run of the case finished
     for r in (capped.itertuples() if a.resume_capped else []):
@@ -175,7 +176,11 @@ def main():
     if a.order == "priority": jobs.sort(key=prio)
     if a.order == "quick": jobs.sort(key=lambda j: (j[1] != "tier1", len(RUNGS[j[2]])))            # the quick runs first; "given": planets, then precisions, then rungs as listed
     print(len(jobs), "runs,", sum((pl, prec, rung, s[0] if s else -1, NP(rung)) in last for pl, prec, rung, s in jobs), "of them continued from a capped run", flush=True)
+    if a.dry_run:
+        for pl, prec, rung, s in jobs: print(" ", pl, prec, rung, s[0] if s else -1, NP(rung), "continued from" if (pl, prec, rung, s[0] if s else -1, NP(rung)) in last else "new", last.get((pl, prec, rung, s[0] if s else -1, NP(rung)), ""))
+        return
     for res in Parallel(n_jobs=a.jobs, return_as="generator_unordered")(delayed(retrieve)(pl, prec, rung, NP(rung), a.maxcall, SEED + zlib.crc32(f"{pl}|{prec}|{rung}|{s[0] if s else -1}".encode()) % 100000, a.timeout, s, a.suffix, last.get((pl, prec, rung, s[0] if s else -1, NP(rung)))) for pl, prec, rung, s in jobs):
+        with open(out[:-4] + "_rows.jsonl", "a") as fh: fh.write(json.dumps(res, default=float) + "\n")          # append-only copy of every result: the csv is rewritten whole, and two queues writing it at once could drop a row
         old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(); pd.concat([old, pd.DataFrame([res])], ignore_index=True).to_csv(out, index=False)
         print(res["planet"], res["precision"], res["rung"], res.get("sim"), round(res.get("minutes", 0), 1), res.get("logz"), res.get("chi2_per_bin"), res.get("H2O_med"), res.get("error", ""), flush=True)
 
