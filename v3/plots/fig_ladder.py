@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from style import INK, INK2, MUTED, GRID, SERIES, SEQ, WIDTH, panel_label, save, plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 V3 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, V3); import ladder_rows  # noqa: E402
 RUNGS = ["L0", "L1", "L2", "L2t", "L3", "L4", "L5", "L6"]
 RLAB = ["L0\nBaseline", "L1\nRadius", "L2\nAbundance\nPrior", "L2t\nTemperature\nPrior", "L3\nAerosols", "L4\nAbsorbers", "L5\nL1 to L4", "L6\nL5 + L2t"]
 NAME = {"WASP-39b": "WASP-39 b", "TOI-270d": "TOI-270 d", "K2-18b": "K2-18 b", "GJ1214b": "GJ 1214 b"}; GAS = {"CH4": "CH$_4$", "H2O": "H$_2$O", "CO2": "CO$_2$"}
@@ -17,7 +18,7 @@ PUB = (-3.69, -1.13)      # published log H2O of WASP-39 b from retrievals whose
 
 
 def main():
-    R = pd.read_csv(os.path.join(V3, "results", "ladder", "ladder.csv")); R = R[(R["sim"].fillna(-1) < 0) & R.logz.notna()]
+    R = ladder_rows.load(); R = R[R["sim"] < 0]      # one row per case: the last attempt that did not stop at a cap
     def row(pl, prec, g):
         r = R[(R.planet == pl) & (R.precision == prec) & (R.rung == g)]; return None if r.empty else r.iloc[-1]
     fig = plt.figure(figsize=(WIDTH, WIDTH * 0.92), constrained_layout=True); gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.15], width_ratios=[1.25, 1])

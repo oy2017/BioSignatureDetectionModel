@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 V3 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, V3)
+import ladder_rows  # noqa: E402
 OUT = os.path.join(V3, "results", "ladder"); MOLS = ["CH4", "H2O", "CO2", "NH3"]; GAS = {"CH4": "CH₄", "H2O": "H₂O", "CO2": "CO₂", "NH3": "NH₃", "CO": "CO", "SO2": "SO₂", "H2S": "H₂S", "Na": "Na", "K": "K"}
 PLANETS = ["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]; NAME = {"WASP-39b": "WASP-39 b", "TOI-270d": "TOI-270 d", "K2-18b": "K2-18 b", "GJ1214b": "GJ 1214 b"}
 PREC = [("jwst", "JWST errors"), ("tier1", "Tier-1 σ")]
@@ -37,7 +38,7 @@ def category(p_true, q=Q):
 
 
 def load():
-    R = pd.read_csv(os.path.join(OUT, "ladder.csv")); R["sim"] = R["sim"].fillna(-1).astype(int); R = R[R.logz.notna()]      # a run that ended in an error has no result and is listed as missing
+    R = ladder_rows.load()      # one row per case: the last attempt that did not stop at a cap (ladder_rows.py); a run that ended in an error has no result and is listed as missing
     L = pd.read_csv(os.path.join(V3, "results", "jwst_panel", "label_sources.csv")); L = L[L.reduction.isin(PLANETS)]
     lab = {(r.reduction, r.molecule): r.label_in_code for r in L.itertuples()}
     return R, lab
@@ -119,7 +120,11 @@ def main():
 
 def supplement(real, sim, lab, row, missing):
     out = ["## S15. The reference retrieval relaxed one assumption at a time\n"]
-    out.append("This section gives every run of the retrieval ladder of the main text. The baseline (L0) is the reference retrieval as it was run on the real spectra: CH₄, H₂O, CO₂ and NH₃ free over 10⁻⁹ to 10⁻² in a hydrogen-helium atmosphere, an isothermal temperature between 0.7 and 1.05 of the catalogue's equilibrium temperature, a grey cloud top between 5 × 10² and 10⁶ Pa, the radius fixed and a depth offset free. Each rung changes what Table S28 lists. Every run used nested sampling with 200 live points on the measured bins, once with the spectrum's JWST errors and once with Ariel's Tier-1 σ in the likelihood. The numbers are those of `results/ladder/ladder.csv`, written by `ladder_retrieval.py`, and of `results/ladder/ladder_summary.txt`, written by `checks/ladder_tables.py`." + (f" [[TODO: {len(missing)} runs had not finished when this was written.]]" if missing else "") + "\n")
+    col = lambda c: real[c].fillna(0) if c in real else pd.Series(0, index=real.index)
+    ncont = int((col("segments") > 1).sum()); nfast = int((col("fast") > 0).sum()); ncap = int((real.capped > 0).sum()); how = ""
+    if ncont: how += f" {ncont} of the runs reached a limit of time before the stopping rule and were continued from their saved state (dead points, live points and iteration count) with the same loop and the same stopping rule (`nestle_resume.py`; on a likelihood with a known evidence and on one of these retrievals, a continued run agrees with an uninterrupted one within the sampler's own error, `checks/nestle_resume_check.py`)."
+    if nfast: how += f" {nfast} of the runs computed the molecular opacity sum with a replacement that performs TauREx's arithmetic in the same order without its repeated look-ups (`fast_absorption.py`); on 880 test models across the four planets and every rung its spectra equal TauREx's to the last bit (`checks/fast_absorption_check.py`)."
+    out.append("This section gives every run of the retrieval ladder of the main text. The baseline (L0) is the reference retrieval as it was run on the real spectra: CH₄, H₂O, CO₂ and NH₃ free over 10⁻⁹ to 10⁻² in a hydrogen-helium atmosphere, an isothermal temperature between 0.7 and 1.05 of the catalogue's equilibrium temperature, a grey cloud top between 5 × 10² and 10⁶ Pa, the radius fixed and a depth offset free. Each rung changes what Table S28 lists. Every run used nested sampling on the measured bins (nestle, multi-ellipsoid bounds, stopped when the remaining evidence would raise ln Z by less than 0.5), with 200 live points on the baseline and the single-change rungs and 100 on the combined rungs L5 and L6, once with the spectrum's JWST errors and once with Ariel's Tier-1 σ in the likelihood." + how + " The numbers are those of `results/ladder/ladder.csv`, written by `ladder_retrieval.py`, and of `results/ladder/ladder_summary.txt`, written by `checks/ladder_tables.py`; where a run was made more than once, the tables use the last attempt that reached the stopping rule (`ladder_rows.py`)." + (f" [[TODO: {len(missing)} runs had not finished when this was written.]]" if missing else "") + (f" [[TODO: {ncap} of the runs listed stopped at a cap and had not reached the stopping rule when this was written.]]" if ncap else "") + "\n")
     out.append("**Table S28.** The rungs of the ladder. Rungs L2t and L6 were added after the expectations were recorded and before any rung ran.\n")
     out.append(table(["Rung", "Change from the baseline"], [
         ["L0", "None"], ["L1", "Planetary radius free between 0.8 and 1.2 of the catalogue value"], ["L2", "Abundance prior of every free gas widened to 10⁻¹² to 10⁻⁰·³"],
