@@ -44,6 +44,11 @@ def load():
     return R, lab
 
 
+def truth(src="WASP-39b_jwst_L5"):
+    """The parameters of the model from which the simulated spectra were drawn: the best fit saved by the source run."""
+    z = np.load(os.path.join(OUT, "samples", src + ".npz"), allow_pickle=True); return dict(zip([str(n) for n in z["names"]], z["best"].astype(float)))
+
+
 def main():
     R, lab = load(); real = R[R.sim < 0]; sim = R[R.sim >= 0]
     def row(pl, prec, rung):
@@ -74,9 +79,10 @@ def main():
     S = pd.DataFrame(rows_long); S.to_csv(os.path.join(OUT, "ladder_summary.csv"), index=False)
     # the simulated-spectrum test (AG13)
     if len(sim):
-        T.append("== Simulated spectra (Tier-1 noise drawn on the best-fitting relaxed model of WASP-39 b), H2O")
+        tr = truth(); T.append(f"== Simulated spectra (Tier-1 noise drawn on the best fit of L5 to WASP-39 b at JWST errors; truth log H2O = {tr['H2O']:.2f}, T = {tr['T']:.0f} K), H2O")
         for g, s in sim.groupby("rung"):
-            p = s.H2O_p_present.to_numpy(); T.append(f"  retrieved with {g}: {len(p)} draws; p_present > 0.5 in {int((p > 0.5).sum())}, > 0.95 in {int((p > 0.95).sum())}, < 0.05 in {int((p < 0.05).sum())}; median of the posterior medians {np.median(s.H2O_med):.2f}")
+            p = s.H2O_p_present.to_numpy(); cov = int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())
+            T.append(f"  retrieved with {g}: {len(p)} draws ({int((s.capped > 0).sum())} stopped at a cap); p_present > 0.5 in {int((p > 0.5).sum())}, > 0.95 in {int((p > 0.95).sum())}, < 0.05 in {int((p < 0.05).sum())}; posterior medians: median {np.median(s.H2O_med):.2f}, range {s.H2O_med.min():.2f} to {s.H2O_med.max():.2f}; truth inside the 16th to 84th percentiles in {cov}; median above the truth in {int((s.H2O_med > tr['H2O']).sum())}; median T {np.median(s.T_med):.0f} K")
         T.append("")
     # expectations
     T.append("== Expectations AG9 to AG15 (REVISION_EXPECTATIONS.md, written before the ladder ran)")
@@ -173,11 +179,11 @@ def supplement(real, sim, lab, row, missing):
         out.append("**Table S30.** The added absorbers on the rungs that include them: posterior median of the logarithm of the abundance with its 16th to 84th percentiles. An interval that spans most of the prior means that the gas is not constrained.\n")
         out.append(table(["Planet, errors", "Rung"] + [GAS[m] for m in extra], rows) + "\n")
     if len(sim):
-        rows = []
+        rows = []; tr = truth()
         for g, s in sim.groupby("rung"):
-            p = s.H2O_p_present.to_numpy(); rows.append([g, len(p), int((p > 0.5).sum()), int((p > 0.95).sum()), int((p < 0.05).sum()), mn(float(np.median(s.H2O_med)))])
-        out.append("**Table S31.** Spectra simulated from the best-fitting relaxed model of WASP-39 b with Tier-1 noise, retrieved with the relaxed and the baseline models: the number of noise draws in which the posterior probability that H₂O exceeds 10⁻⁴ is above 0.5, above 0.95 and below 0.05, and the median over draws of the posterior median.\n")
-        out.append(table(["Retrieved with", "Draws", "Above 0.5", "Above 0.95", "Below 0.05", "Median log H₂O"], rows, [":--"] + ["--:"] * 5) + "\n")
+            p = s.H2O_p_present.to_numpy(); rows.append([g, len(p), int((p > 0.5).sum()), int((p > 0.95).sum()), int((p < 0.05).sum()), mn(float(np.median(s.H2O_med))), f"{mn(float(s.H2O_med.min()))} to {mn(float(s.H2O_med.max()))}", int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())])
+        out.append(f"**Table S31.** Spectra simulated from the best fit of the combined rung L5 to WASP-39 b at JWST errors (log H₂O = {mn(tr['H2O'])}, T = {tr['T']:.0f} K) with Tier-1 noise, retrieved with L5 and with the baseline: the number of noise draws in which the posterior probability that H₂O exceeds 10⁻⁴ is above 0.5, above 0.95 and below 0.05; the median and the range over draws of the posterior median; and the number of draws in which the simulated value lies between the 16th and 84th percentiles of the posterior.\n")
+        out.append(table(["Retrieved with", "Draws", "Above 0.5", "Above 0.95", "Below 0.05", "Median log H₂O", "Range of medians", "Truth inside 16th to 84th"], rows, [":--"] + ["--:"] * 7) + "\n")
     open(os.path.join(V3, "jhss", "r2_supplement_ladder.md"), "w").write("\n".join(out)); print("wrote jhss/r2_supplement_ladder.md")
 
 
