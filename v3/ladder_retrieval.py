@@ -219,11 +219,16 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
     return out
 
 
+SIM_FIRST = {"L5": 0, "L6": 100}          # number of the first simulated spectrum of each source rung: the rows and files of the two sets are told apart by it
+
+
 def simulated(pl, src_rung, src_prec, n):
-    """n Tier-1 spectra from the best-fitting model of a finished run: its binned spectrum on the measured bins plus Tier-1 noise; filled bins at the measured mean."""
+    """n Tier-1 spectra from the best-fitting model of a finished run: its binned spectrum on the measured bins plus Tier-1 noise; filled bins at the measured mean.
+    The spectra from L5 are numbered from 0 (AG13) and those from L6 from 100 (added on 17 December 2026, after the ladder's results were seen). The noise
+    draws are the same for both sources: spectrum 100 + k carries the noise of spectrum k."""
     z = np.load(os.path.join(OUT, "samples", f"{pl}_{src_prec}_{src_rung}.npz")); _, _, sig, meas, _ = target(pl, "tier1"); rng = np.random.default_rng(SEED + 9100); out = []
     for k in range(n):
-        y = z["y_best"].copy(); y[meas] += rng.normal(0, 1, meas.sum()) * sig[meas]; y[~meas] = y[meas].mean(); out.append((k, y))
+        y = z["y_best"].copy(); y[meas] += rng.normal(0, 1, meas.sum()) * sig[meas]; y[~meas] = y[meas].mean(); out.append((SIM_FIRST[src_rung] + k, y))
     return out
 
 
