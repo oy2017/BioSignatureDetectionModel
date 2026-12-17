@@ -14,6 +14,7 @@ valid nested-sampling run, not the bit-identical one. checks/nestle_resume_check
 with a known evidence.
 """
 import math
+import time
 
 import numpy as np
 import nestle
@@ -26,9 +27,16 @@ def state_from_result(samples, logl, logvol, npoints, lo, hi, ncall):
                 live_u=np.clip((samples[N:] - lo) / span, 1e-12, 1 - 1e-12), live_logl=np.asarray(logl[N:], float), ncall=int(ncall))
 
 
-def resume(loglikelihood, prior_transform, state, npoints, maxcall, maxiter, rstate, dlogz=0.5, reevaluate=True):
+def resume(loglikelihood, prior_transform, state, npoints, maxcall, maxiter, rstate, dlogz=0.5, reevaluate=True, pool=None, queue_size=1, pool_loglikelihood=None, checkpoint=None, every=1800.0):
     """Run nestle's loop on from `state`. With reevaluate, the live points' likelihoods are computed again at their stored positions (needed when
-    the positions were stored at lower precision than the likelihoods; costs n calls). Returns a nestle.Result; niter is the number of dead points."""
+    the positions were stored at lower precision than the likelihoods; costs n calls). Returns a nestle.Result; niter is the number of dead points.
+
+    pool, queue_size: nestle's own parallel evaluation (the `pool` and `queue_size` arguments of nestle.sample). The sampler keeps queue_size proposals
+    under evaluation in `pool` (an object with submit(), such as a concurrent.futures executor) and takes them in the order proposed; a proposal made
+    under an earlier likelihood bound is uniform within the same ellipsoids and is accepted only if it exceeds the present bound, and the queue is
+    emptied whenever the ellipsoids are rebuilt. pool_loglikelihood is the function handed to the pool (it must be importable by the pool's processes).
+    checkpoint: called as checkpoint(samples, logl, logvol, ncall) about every `every` seconds with the run's state in the form nestle returns at a cap
+    (dead points, then the live points), so that a run that is stopped from outside can be continued by state_from_result and resume."""
     saved_v = [np.array(v) for v in state["dead_v"]]; saved_logl = list(state["dead_logl"]); saved_logvol = list(state["dead_logvol"]); saved_logwt = [a + b for a, b in zip(saved_logvol, saved_logl)]
     N = len(saved_logl); ncall = state["ncall"]
     h = 0.0; logz = -1e300
@@ -36,11 +44,13 @@ def resume(loglikelihood, prior_transform, state, npoints, maxcall, maxiter, rst
         logz_new = np.logaddexp(logz, logwt); h = math.exp(logwt - logz_new) * ll + math.exp(logz - logz_new) * (h + logz) - logz_new; logz = logz_new
     active_u = np.array(state["live_u"], float); active_v = np.array([prior_transform(u) for u in active_u]); active_logl = np.array(state["live_logl"], float)
     if reevaluate: active_logl = np.array([loglikelihood(v) for v in active_v], float); ncall += npoints
-    sampler = nestle.MultiEllipsoidSampler(loglikelihood, prior_transform, active_u, rstate, {}, 1, nestle.FakePool())
+    sampler = nestle.MultiEllipsoidSampler(pool_loglikelihood or loglikelihood, prior_transform, active_u, rstate, {}, queue_size if pool is not None else 1, pool if pool is not None else nestle.FakePool())
     logvol = math.log(1.0 - math.exp(-1.0 / npoints)) - N / npoints
     sampler.update(math.exp(-N / npoints) / npoints)
-    it = N; since_update = 0; update_interval = max(1, round(0.6 * npoints))
+    it = N; since_update = 0; update_interval = max(1, round(0.6 * npoints)); tlast = time.time()
     while it < maxiter:
+        if checkpoint is not None and time.time() - tlast >= every:          # here len(saved_v) == it: the state of a run stopped after `it` iterations
+            checkpoint(np.array(saved_v + list(active_v)), np.array(saved_logl + list(active_logl)), np.array(saved_logvol + [saved_logvol[-1]] * npoints), ncall); tlast = time.time()
         worst = np.argmin(active_logl); logwt = logvol + active_logl[worst]
         logz_new = np.logaddexp(logz, logwt); h = math.exp(logwt - logz_new) * active_logl[worst] + math.exp(logz - logz_new) * (h + logz) - logz_new; logz = logz_new
         saved_v.append(np.array(active_v[worst])); saved_logwt.append(logwt); saved_logvol.append(logvol); saved_logl.append(active_logl[worst])
@@ -52,7 +62,7 @@ def resume(loglikelihood, prior_transform, state, npoints, maxcall, maxiter, rst
         if np.logaddexp(logz, np.max(active_logl) - it / npoints) - logz < dlogz: break
         if ncall > maxcall: break
         it += 1
-    ndead = len(saved_v); logvol = -ndead / npoints - math.log(npoints)
+    sampler.empty_queue(); ndead = len(saved_v); logvol = -ndead / npoints - math.log(npoints)
     for i in range(npoints):
         logwt = logvol + active_logl[i]; logz_new = np.logaddexp(logz, logwt); h = math.exp(logwt - logz_new) * active_logl[i] + math.exp(logz - logz_new) * (h + logz) - logz_new; logz = logz_new
         saved_v.append(np.array(active_v[i])); saved_logwt.append(logwt); saved_logl.append(active_logl[i]); saved_logvol.append(logvol)
