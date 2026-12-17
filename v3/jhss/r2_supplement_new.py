@@ -193,9 +193,9 @@ def expectations(out):
         else: tally["pending"] = tally.get("pending", 0) + 1; o = "[[TODO: outcome not yet recorded]]"
         rows.append([f"AG{n}", group(n), exp[n], o])
     out.append("## S16. The expectations recorded for the second revision and their outcomes\n")
-    out.append("Nineteen expectations were recorded for the new runs of the second revision, in `REVISION_EXPECTATIONS.md` of the repository. They were committed on 13 December 2026, before the runs, and pushed to the public repository on 14 December, after most of the runs had finished. They are the author's own record and not a registration with an independent registry. Table S32 quotes each as it was recorded, with its outcome. The quotations keep the wording of the record: a gas is a molecule, the broader population is the combined population of the main text, and the vote on the broad population is its broad-population vote. "
+    out.append("Nineteen expectations were recorded for the new runs of the second revision, in `REVISION_EXPECTATIONS.md` of the repository. They were committed on 13 December 2026, before the runs, and pushed to the public repository on 14 December, after most of the runs had finished. They are the author's own record and not a registration with an independent registry. Table S33 quotes each as it was recorded, with its outcome. The quotations keep the wording of the record: a gas is a molecule, the broader population is the combined population of the main text, and the vote on the broad population is its broad-population vote. "
                + f"Of the 19, {tally.get('met', 0)} were met, {tally.get('in part', 0)} in part and {tally.get('not met', 0)} not met" + (f"; {tally['pending']} had no outcome when this was written.\n" if tally.get("pending") else ".\n"))
-    out.append("**Table S32.** The expectations AG1 to AG19 and their outcomes.\n"); out.append(table(["No.", "Experiment", "Expectation as recorded", "Outcome"], rows, [":--", ":--", ":--", ":--"]))
+    out.append("**Table S33.** The expectations AG1 to AG19 and their outcomes.\n"); out.append(table(["No.", "Experiment", "Expectation as recorded", "Outcome"], rows, [":--", ":--", ":--", ":--"]))
     print("expectations AG1 to AG19:", tally)
 
 
