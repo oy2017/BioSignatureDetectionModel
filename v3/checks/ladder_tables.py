@@ -79,10 +79,15 @@ def main():
     S = pd.DataFrame(rows_long); S.to_csv(os.path.join(OUT, "ladder_summary.csv"), index=False)
     # the simulated-spectrum test (AG13)
     if len(sim):
-        tr = truth(); T.append(f"== Simulated spectra (Tier-1 noise drawn on the best fit of L5 to WASP-39 b at JWST errors; truth log H2O = {tr['H2O']:.2f}, T = {tr['T']:.0f} K), H2O")
-        for g, s in sim.groupby("rung"):
-            p = s.H2O_p_present.to_numpy(); cov = int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())
-            T.append(f"  retrieved with {g}: {len(p)} draws ({int((s.capped > 0).sum())} stopped at a cap); p_present > 0.5 in {int((p > 0.5).sum())}, > 0.95 in {int((p > 0.95).sum())}, < 0.05 in {int((p < 0.05).sum())}; posterior medians: median {np.median(s.H2O_med):.2f}, range {s.H2O_med.min():.2f} to {s.H2O_med.max():.2f}; truth inside the 16th to 84th percentiles in {cov}; median above the truth in {int((s.H2O_med > tr['H2O']).sum())}; median T {np.median(s.T_med):.0f} K")
+        for src, part in (("L5", sim[sim.sim < 100]), ("L6", sim[sim.sim >= 100])):
+            if part.empty: continue
+            tr = truth(f"WASP-39b_jwst_{src}"); T.append(f"== Simulated spectra (Tier-1 noise drawn on the best fit of {src} to WASP-39 b at JWST errors; truth log H2O = {tr['H2O']:.2f}, T = {tr['T']:.0f} K), H2O" + ("" if src == "L5" else "; set added on 17 December 2026, not one of the recorded expectations"))
+            for g, s in part.groupby("rung"):
+                p = s.H2O_p_present.to_numpy(); cov = int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())
+                T.append(f"  retrieved with {g}: {len(p)} draws ({int((s.capped > 0).sum())} stopped at a cap); p_present > 0.5 in {int((p > 0.5).sum())}, > 0.95 in {int((p > 0.95).sum())}, < 0.05 in {int((p < 0.05).sum())}; posterior medians: median {np.median(s.H2O_med):.2f}, range {s.H2O_med.min():.2f} to {s.H2O_med.max():.2f}; truth inside the 16th to 84th percentiles in {cov}; median above the truth in {int((s.H2O_med > tr['H2O']).sum())}, by more than a decade in {int((s.H2O_med > tr['H2O'] + 1).sum())}; median T {np.median(s.T_med):.0f} K")
+            if src == "L6":
+                s0 = part[part.rung == "L0"]; s6 = part[part.rung == "L6"]
+                if min(len(s0), len(s6)) >= 20: T.append(f"  expected of the added set: baseline p_present < 0.05 in at least 15 ({int((s0.H2O_p_present < 0.05).sum())}) and median of medians within half a decade of -5.0 ({np.median(s0.H2O_med):.2f}); L6 p_present > 0.5 in at least 15 ({int((s6.H2O_p_present > 0.5).sum())}) and median more than a decade above the truth in at least 10 ({int((s6.H2O_med > tr['H2O'] + 1).sum())})")
         T.append("")
     # expectations
     T.append("== Expectations AG9 to AG15 (REVISION_EXPECTATIONS.md, written before the ladder ran)")
@@ -100,7 +105,7 @@ def main():
     a, lo, hi = g("WASP-39b", "jwst", "L5", "CO2_med"), g("WASP-39b", "jwst", "L5", "CO2_lo"), g("WASP-39b", "jwst", "L5", "CO2_hi")
     say("AG12", None if a is None else (abs(a + 4.5) <= 1 and (hi - lo) < 2), f"CO2 at L5, JWST: median {a}, 16th to 84th percentile {lo} to {hi} (expected: bounded, within one decade of -4.5)")
     if len(sim):
-        p5 = sim[sim.rung.isin(["L5", "L6"])].H2O_p_present.to_numpy(); p0 = sim[sim.rung == "L0"].H2O_p_present.to_numpy()
+        s5 = sim[sim.sim < 100]; p5 = s5[s5.rung == "L5"].H2O_p_present.to_numpy(); p0 = s5[s5.rung == "L0"].H2O_p_present.to_numpy()
         say("AG13", None if min(len(p5), len(p0)) < 20 else ((p5 > 0.5).sum() >= 15 and (p5 > 0.95).sum() < 10 and (p0 < 0.5).sum() >= 15), f"relaxed model: {int((p5 > 0.5).sum())} of {len(p5)} above 0.5, {int((p5 > 0.95).sum())} above 0.95; baseline: {int((p0 < 0.5).sum())} of {len(p0)} below 0.5")
     else: say("AG13", None, "no simulated spectra retrieved yet")
     v = {pl: (g(pl, "jwst", "L0", "CH4_p_present"), g(pl, "jwst", "L5", "CH4_p_present")) for pl in ("TOI-270d", "K2-18b", "GJ1214b")}
@@ -179,11 +184,14 @@ def supplement(real, sim, lab, row, missing):
         out.append("**Table S30.** The added absorbers on the rungs that include them: posterior median of the logarithm of the abundance with its 16th to 84th percentiles. An interval that spans most of the prior means that the gas is not constrained.\n")
         out.append(table(["Planet, errors", "Rung"] + [GAS[m] for m in extra], rows) + "\n")
     if len(sim):
-        rows = []; tr = truth()
-        for g, s in sim.groupby("rung"):
-            p = s.H2O_p_present.to_numpy(); rows.append([g, len(p), int((p > 0.5).sum()), int((p > 0.95).sum()), int((p < 0.05).sum()), mn(float(np.median(s.H2O_med))), f"{mn(float(s.H2O_med.min()))} to {mn(float(s.H2O_med.max()))}", int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())])
-        out.append(f"**Table S31.** Spectra simulated from the best fit of the combined rung L5 to WASP-39 b at JWST errors (log H₂O = {mn(tr['H2O'])}, T = {tr['T']:.0f} K) with Tier-1 noise, retrieved with L5 and with the baseline: the number of noise draws in which the posterior probability that H₂O exceeds 10⁻⁴ is above 0.5, above 0.95 and below 0.05; the median and the range over draws of the posterior median; and the number of draws in which the simulated value lies between the 16th and 84th percentiles of the posterior.\n")
-        out.append(table(["Retrieved with", "Draws", "Above 0.5", "Above 0.95", "Below 0.05", "Median log H₂O", "Range of medians", "Truth inside 16th to 84th"], rows, [":--"] + ["--:"] * 7) + "\n")
+        for num, src, part in (("S31", "L5", sim[sim.sim < 100]), ("S32", "L6", sim[sim.sim >= 100])):
+            if part.empty: continue
+            rows = []; tr = truth(f"WASP-39b_jwst_{src}")
+            for g, s in part.groupby("rung"):
+                p = s.H2O_p_present.to_numpy(); rows.append([g, len(p), int((p > 0.5).sum()), int((p > 0.95).sum()), int((p < 0.05).sum()), mn(float(np.median(s.H2O_med))), f"{mn(float(s.H2O_med.min()))} to {mn(float(s.H2O_med.max()))}", int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())])
+            out.append(f"**Table {num}.** Spectra simulated from the best fit of the combined rung {src} to WASP-39 b at JWST errors (log H₂O = {mn(tr['H2O'])}, T = {tr['T']:.0f} K) with Tier-1 noise, retrieved with {src} and with the baseline: the number of noise draws in which the posterior probability that H₂O exceeds 10⁻⁴ is above 0.5, above 0.95 and below 0.05; the median and the range over draws of the posterior median; and the number of draws in which the simulated value lies between the 16th and 84th percentiles of the posterior."
+                       + ("" if src == "L5" else " This set was added after the ladder's results on the real spectra were seen and is not one of the recorded expectations; its noise draws are those of Table S31.") + "\n")
+            out.append(table(["Retrieved with", "Draws", "Above 0.5", "Above 0.95", "Below 0.05", "Median log H₂O", "Range of medians", "Truth inside 16th to 84th"], rows, [":--"] + ["--:"] * 7) + "\n")
     open(os.path.join(V3, "jhss", "r2_supplement_ladder.md"), "w").write("\n".join(out)); print("wrote jhss/r2_supplement_ladder.md")
 
 
