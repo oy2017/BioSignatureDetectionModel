@@ -14,7 +14,10 @@ def init(pl, prec, rung, obs, fast):
     if fast:
         import fast_absorption; fast_absorption.enable()
     r, o, sig, meas, edges = L.target(pl, prec); tm, names, lo, hi, put, free = L.setup(r, rung)
-    _P.update(L=L, tm=tm, put=put, k=names.index("offset"), edges=edges, obs=o if obs is None else obs, sig=sig)
+    _P.update(L=L, tm=tm, put=put, k=names.index("offset"), edges=edges, obs=o if obs is None else obs, sig=sig, lo=lo, hi=hi)
+
+
+def prior(u): return _P["lo"] + u * (_P["hi"] - _P["lo"])
 
 
 def loglike(x):

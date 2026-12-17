@@ -117,6 +117,7 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
     def _alarm(signum, frame): raise TimeoutError(f"timeout after {timeout + 3600} s")
     signal.signal(signal.SIGALRM, _alarm); signal.alarm(int(timeout) + 3600); t0 = time.time(); tag = f"{pl}_{prec}_{rung}" + (f"_sim{sim[0]}" if sim else "") + suffix; out = dict(planet=pl, precision=prec, rung=rung, sim=sim[0] if sim else -1, npoints=npoints)
     pool_n = int(os.environ.get("LADDER_POOL", "0")); ex = None          # processes that evaluate proposals at once in a continued run (0 or 1: none)
+    sampler = os.environ.get("LADDER_SAMPLER", "nestle")
     fast = os.environ.get("LADDER_FAST") == "1"          # fast_absorption: the same opacity arithmetic with the repeated work taken out; bit-identical spectra (checks/fast_absorption_check.py)
     try:
         open(_marker(tag), "w").write(str(os.getpid()))
@@ -157,6 +158,26 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
             i = int(np.argmax(res.logl))          # with a pool the likelihood is not computed in this process: the best point is the accepted point of highest likelihood
             if res.logl[i] > best[0]: best[0], best[1] = float(res.logl[i]), np.array(res.samples[i])
             if ex: ex.shutdown(wait=False, cancel_futures=True); ex = None
+        elif sampler == "dynesty":
+            # dynesty (Speagle 2020) with multi-ellipsoid bounds and random-slice sampling, for a run in which nestle's rejection step stops accepting
+            # (checks/dynesty_check.py). Same prior, likelihood, live points and stopping rule. The new points are made in the pool's processes, each with
+            # its own copy of the model (ladder_pool.py); dynesty saves its state every LADDER_CKPT_S seconds and a stopped run goes on from it.
+            import concurrent.futures as cf
+            import multiprocessing as mp
+            import dynesty
+            import ladder_pool
+            ladder_pool._P.update(L=sys.modules[__name__], tm=tm, put=put, k=k_off, edges=edges, obs=obs, sig=sig, lo=lo, hi=hi); save = npz[:-4] + ".dynesty.save"; kw = {}
+            if pool_n > 1: ex = cf.ProcessPoolExecutor(pool_n, mp_context=mp.get_context("spawn"), initializer=ladder_pool.init, initargs=(pl, prec, rung, sim[1] if sim else None, fast)); kw = dict(pool=ex, queue_size=pool_n)
+            every = float(os.environ.get("LADDER_CKPT_S", "1800")); slices = int(os.environ.get("LADDER_SLICES", "0")) or None
+            if os.path.exists(save):
+                t0 = float(open(save + ".t0").read()); sm = dynesty.NestedSampler.restore(save, pool=ex); sm.run_nested(resume=True, checkpoint_file=save, checkpoint_every=every, print_progress=False)
+            else:
+                open(save + ".t0", "w").write(str(t0)); sm = dynesty.NestedSampler(ladder_pool.loglike, ladder_pool.prior, len(lo), nlive=npoints, bound="multi", sample="rslice", slices=slices, rstate=np.random.default_rng(seed), **kw)
+                sm.run_nested(dlogz=0.5, maxcall=maxcall, print_progress=False, checkpoint_file=save, checkpoint_every=every)
+            r_ = sm.results; lz = float(r_.logz[-1])
+            res = nestle.Result([("niter", len(r_.logl) - npoints), ("ncall", int(np.sum(r_.ncall))), ("logz", lz), ("logzerr", float(r_.logzerr[-1])), ("h", float(r_.information[-1])), ("samples", np.array(r_.samples)), ("weights", np.exp(np.array(r_.logwt) - lz)), ("logvol", np.array(r_.logvol)), ("logl", np.array(r_.logl))])
+            i = int(np.argmax(res.logl)); best[0], best[1] = float(res.logl[i]), np.array(res.samples[i]); out.update(sampler=f"dynesty {dynesty.__version__} rslice", slices=int(slices or 3 + len(lo)))
+            if ex: ex.shutdown(wait=False, cancel_futures=True); ex = None
         else: res = nestle.sample(loglike, prior, len(lo), method="multi", npoints=npoints, maxcall=maxcall, maxiter=Deadline(t0 + timeout), rstate=np.random.RandomState(seed))
         signal.alarm(0)
         w = res.weights / res.weights.sum(); yb = spectrum(tm, put, best[1], k_off, edges); chi2 = float(np.sum(((obs - yb)[meas] / sig[meas]) ** 2))
@@ -164,13 +185,15 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
         # times the remaining prior volume, would raise log Z by less than 0.5; it then adds the live points. dlogz_end is that bound at the end of the run
         # (below 0.5 for a run that stopped by the rule), and live_share is the share of the posterior weight carried by the final live points.
         zd = float(res.weights[:-npoints].sum()); dlogz_end = float(np.log1p(np.exp(res.logl[-npoints:].max() - res.niter / npoints - res.logz) / max(zd, 1e-300))); live_share = float(w[-npoints:].sum())
-        out.update(dlogz_end=dlogz_end, live_share=live_share, niter=int(res.niter), segments=(int(prior_run[2]) + 1) if prior_run else 1, fast=int(fast), numba=int("numba" in sys.modules), pool=pool_n if prior_run else 0)
+        out.update(dlogz_end=dlogz_end, live_share=live_share, niter=int(res.niter), segments=(int(prior_run[2]) + 1) if prior_run else 1, fast=int(fast), numba=int("numba" in sys.modules), pool=pool_n if (prior_run or sampler == "dynesty") else 0)
         out.update(ncall=int(res.ncall), minutes=(time.time() - t0) / 60 + (prior_run[1] if prior_run else 0), logz=float(res.logz), logzerr=float(res.logzerr), chi2=chi2, nbins=int(meas.sum()), ndim=len(lo), chi2_per_bin=chi2 / int(meas.sum()), capped=1 if res.ncall >= maxcall else (2 if time.time() - t0 >= timeout else 0))      # 1: call cap; 2: time cap (not converged)
         for k, n in enumerate(names):
             s = res.samples[:, k]; q = lambda f: float(np.interp(f, np.cumsum(w[np.argsort(s)]), np.sort(s))); out.update({f"{n}_med": q(0.5), f"{n}_lo": q(0.16), f"{n}_hi": q(0.84), f"{n}_best": float(best[1][k])})
             if n in free: out[f"{n}_p_present"] = float(w[s > THRESH].sum())
         np.savez_compressed(npz, samples=res.samples.astype(np.float32), weights=w, logl=res.logl, logvol=res.logvol, names=np.array(names), best=best[1], y_best=yb, obs=obs, sig=sig, meas=meas, lo=lo, hi=hi)
         if prior_run and os.path.exists(npz[:-4] + ".ckpt.npz"): os.remove(npz[:-4] + ".ckpt.npz")
+        for f in (npz[:-4] + ".dynesty.save", npz[:-4] + ".dynesty.save.t0"):
+            if sampler == "dynesty" and os.path.exists(f) and not out["capped"]: os.replace(f, f + ".done")          # kept: the run's whole history, for the check of separate modes
     except Exception as e:
         signal.alarm(0); out.update(minutes=(time.time() - t0) / 60, error=str(e)[:160])
         if ex: ex.shutdown(wait=False, cancel_futures=True)
