@@ -123,7 +123,7 @@ def main():
     open(os.path.join(OUT, "ladder_summary.txt"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
     supplement(real, sim, lab, row, missing)
     # the table of the main text: WASP-39 b, every rung, both precisions
-    mn = lambda v, d=2: f"{v:.{d}f}".replace("-", "−"); what = {"L0": "Nothing (baseline)", "L1": "Radius", "L2": "Abundance prior", "L2t": "Temperature prior", "L3": "Aerosols", "L4": "Absorbers", "L5": "L1 to L4 together", "L6": "L5 with L2t"}; rows = []
+    what = {"L0": "Nothing (baseline)", "L1": "Radius", "L2": "Abundance prior", "L2t": "Temperature prior", "L3": "Aerosols", "L4": "Absorbers", "L5": "L1 to L4 together", "L6": "L5 with L2t"}; rows = []
     bj = row("WASP-39b", "jwst", "L0")
     for g in what:
         j = row("WASP-39b", "jwst", g); t = row("WASP-39b", "tier1", g)
