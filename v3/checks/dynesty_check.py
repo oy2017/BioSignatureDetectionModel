@@ -15,6 +15,10 @@ for dynesty; P(x1 > 0.72) 0.074 and 0.081 (truth 0.079). The mean of x1, which m
 number of live points in each of two separated peaks drifts, and the share of each peak in one run is uncertain (it is right on average). A posterior
 from this sampler is therefore examined for separated modes before its numbers are used; for a single connected mode the drift does not arise.
 checks/sampler_bias_check.py compares the samplers in 15 dimensions and sets the number of slices.
+On a real case (K2-18 b, Tier-1 sigma, baseline rung, 7 parameters; dynesty with 100 live points and four processes, killed after a checkpoint and
+restored, which then ran to dynesty's default rule, dlogz 0.11, because the restore did not pass the rule on; since corrected): ln Z -83.55 +- 0.23
+against nestle's -82.72 +- 0.22 with 200 live points; medians of T 238.9 and 241.7 K, log H2O -7.96 and -7.82, log CH4 -5.18 and -5.09; probability
+that CH4 exceeds 1e-4, 0.12 and 0.17; chi-squared per bin of the best sample 1.403 and 1.409; 137,744 calls against 7,025.
 
 Usage: python checks/dynesty_check.py [K]
 """

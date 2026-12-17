@@ -170,7 +170,7 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
             if pool_n > 1: ex = cf.ProcessPoolExecutor(pool_n, mp_context=mp.get_context("spawn"), initializer=ladder_pool.init, initargs=(pl, prec, rung, sim[1] if sim else None, fast)); kw = dict(pool=ex, queue_size=pool_n)
             every = float(os.environ.get("LADDER_CKPT_S", "1800")); slices = int(os.environ.get("LADDER_SLICES", "0")) or None
             if os.path.exists(save):
-                t0 = float(open(save + ".t0").read()); sm = dynesty.NestedSampler.restore(save, pool=ex); sm.run_nested(resume=True, checkpoint_file=save, checkpoint_every=every, print_progress=False)
+                t0 = float(open(save + ".t0").read()); sm = dynesty.NestedSampler.restore(save, pool=ex); sm.run_nested(resume=True, dlogz=0.5, maxcall=maxcall, checkpoint_file=save, checkpoint_every=every, print_progress=False)          # dynesty does not keep the stopping rule of the first call
             else:
                 open(save + ".t0", "w").write(str(t0)); sm = dynesty.NestedSampler(ladder_pool.loglike, ladder_pool.prior, len(lo), nlive=npoints, bound="multi", sample="rslice", slices=slices, rstate=np.random.default_rng(seed), **kw)
                 sm.run_nested(dlogz=0.5, maxcall=maxcall, print_progress=False, checkpoint_file=save, checkpoint_every=every)
