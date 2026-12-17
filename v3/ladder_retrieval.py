@@ -109,6 +109,17 @@ def _running(tag):
     except Exception: return False
 
 
+def _finished(key, suffix=""):
+    """True if the append-only copy of the results holds a row of this case, with this number of live points, that reached the stopping rule."""
+    f = os.path.join(OUT, "ladder_rows.jsonl")
+    if suffix or not os.path.exists(f): return False
+    for line in open(f):
+        try: r = json.loads(line)
+        except ValueError: continue
+        if all(r.get(k) == v for k, v in key.items()) and r.get("logz") == r.get("logz") and r.get("logz") is not None and not r.get("capped"): return True
+    return False
+
+
 def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="", prior_run=None):
     """One retrieval. prior_run = (calls, minutes, segments) of a run of the same case that ended at a cap: the run is then continued from its saved
     state by nestle_resume.resume (same loop and stopping rule as nestle, new random stream) instead of started again; maxcall counts all segments."""
@@ -119,8 +130,14 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
     pool_n = int(os.environ.get("LADDER_POOL", "0")); ex = None          # processes that evaluate proposals at once in a continued run (0 or 1: none)
     sampler = os.environ.get("LADDER_SAMPLER", "nestle")
     fast = os.environ.get("LADDER_FAST") == "1"          # fast_absorption: the same opacity arithmetic with the repeated work taken out; bit-identical spectra (checks/fast_absorption_check.py)
+    # two queues may share one list of runs (the second started with --reverse): a run that another live process has claimed, or that has a finished row, is skipped
+    try: fd = os.open(_marker(tag), os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, str(os.getpid()).encode()); os.close(fd)
+    except FileExistsError:
+        if _running(tag): signal.alarm(0); return dict(out, skipped="claimed by another process")
+        open(_marker(tag), "w").write(str(os.getpid()))          # a marker left by a process that no longer exists
+    if prior_run is None and _finished(out, suffix):
+        signal.alarm(0); os.remove(_marker(tag)); return dict(out, skipped="finished by another process")
     try:
-        open(_marker(tag), "w").write(str(os.getpid()))
         if fast:
             import fast_absorption; fast_absorption.enable()
         r, obs, sig, meas, edges = target(pl, prec)
@@ -214,7 +231,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--planets", nargs="*", default=["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]); ap.add_argument("--rungs", nargs="*", default=["L0", "L1", "L2", "L3", "L4", "L5"]); ap.add_argument("--prec", nargs="*", default=["tier1", "jwst"])
     ap.add_argument("--jobs", type=int, default=9); ap.add_argument("--npoints", type=int, default=200); ap.add_argument("--maxcall", type=int, default=60000); ap.add_argument("--timeout", type=int, default=6 * 3600)
     ap.add_argument("--npoints-combined", type=int, default=0, help="live points for L5 and L6 (0: as --npoints)"); ap.add_argument("--suffix", default="", help="added to the sample file names (tests)"); ap.add_argument("--order", default="quick", choices=["quick", "given", "priority"])
-    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--resume-capped", action="store_true", help="continue the runs that ended at a cap from their saved state (those saved without likelihoods are run again)"); ap.add_argument("--dry-run", action="store_true", help="list the runs that would be made, and stop"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
+    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--resume-capped", action="store_true", help="continue the runs that ended at a cap from their saved state (those saved without likelihoods are run again)"); ap.add_argument("--reverse", action="store_true", help="take the runs from the end of the list: for a second queue that shares the list with a first one"); ap.add_argument("--dry-run", action="store_true", help="list the runs that would be made, and stop"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
     out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; capped = old[old.capped > 0] if "capped" in old else old.iloc[:0]; old = old[~(old.capped > 0)] if ((a.redo_capped or a.resume_capped) and "capped" in old) else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
     last = {}          # the last capped run of each case that can be continued: saved with its likelihoods, and no later run of the case finished
     for r in (capped.itertuples() if a.resume_capped else []):
@@ -235,11 +252,13 @@ def main():
         comb = j[2] in ("L5", "L6"); return (0, 0 if comb else 1) if j[0] == "WASP-39b" else (1, 0 if not comb else (1 if j[1] == "tier1" else 2))
     if a.order == "priority": jobs.sort(key=prio)
     if a.order == "quick": jobs.sort(key=lambda j: (j[1] != "tier1", len(RUNGS[j[2]])))            # the quick runs first; "given": planets, then precisions, then rungs as listed
+    if a.reverse: jobs.reverse()
     print(len(jobs), "runs,", sum((pl, prec, rung, s[0] if s else -1, NP(rung)) in last for pl, prec, rung, s in jobs), "of them continued from a capped run", flush=True)
     if a.dry_run:
         for pl, prec, rung, s in jobs: print(" ", pl, prec, rung, s[0] if s else -1, NP(rung), "continued from" if (pl, prec, rung, s[0] if s else -1, NP(rung)) in last else "new", last.get((pl, prec, rung, s[0] if s else -1, NP(rung)), ""))
         return
     for res in Parallel(n_jobs=a.jobs, return_as="generator_unordered")(delayed(retrieve)(pl, prec, rung, NP(rung), a.maxcall, SEED + zlib.crc32(f"{pl}|{prec}|{rung}|{s[0] if s else -1}".encode()) % 100000, a.timeout, s, a.suffix, last.get((pl, prec, rung, s[0] if s else -1, NP(rung)))) for pl, prec, rung, s in jobs):
+        if res.get("skipped"): print("  skipped,", res["skipped"] + ":", res["planet"], res["precision"], res["rung"], res.get("sim"), flush=True); continue
         with open(out[:-4] + "_rows.jsonl", "a") as fh: fh.write(json.dumps(res, default=float) + "\n")          # append-only copy of every result: the csv is rewritten whole, and two queues writing it at once could drop a row
         old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(); pd.concat([old, pd.DataFrame([res])], ignore_index=True).to_csv(out, index=False)
         print(res["planet"], res["precision"], res["rung"], res.get("sim"), round(res.get("minutes", 0), 1), res.get("logz"), res.get("chi2_per_bin"), res.get("H2O_med"), res.get("error", ""), flush=True)
