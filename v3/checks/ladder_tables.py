@@ -116,6 +116,14 @@ def main():
     say("AG15", (cross["L2"][0] <= cross["L3"][0]) if full else None, "scored labels that cross p = 0.5 from the baseline, by single relaxation: " + ", ".join(f"{k} {n} of {t}" for k, (n, t) in cross.items()) + " (expected: the wide abundance prior, L2, moves no more labels than the aerosol rung, L3)")
     open(os.path.join(OUT, "ladder_summary.txt"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
     supplement(real, sim, lab, row, missing)
+    # the table of the main text: WASP-39 b, every rung, both precisions
+    mn = lambda v, d=2: f"{v:.{d}f}".replace("-", "−"); what = {"L0": "Nothing (baseline)", "L1": "Radius", "L2": "Abundance prior", "L2t": "Temperature prior", "L3": "Aerosols", "L4": "Absorbers", "L5": "L1 to L4 together", "L6": "L5 with L2t"}; rows = []
+    bj = row("WASP-39b", "jwst", "L0")
+    for g in what:
+        j = row("WASP-39b", "jwst", g); t = row("WASP-39b", "tier1", g)
+        if j is None or t is None: continue
+        rows.append([g, what[g], "0" if g == "L0" else f"{j.logz - bj.logz:+.0f}".replace("-", "−"), f"{j.chi2_per_bin:.1f}", f"{j.T_med:.0f}", f"{mn(j.H2O_med)} ({mn(j.H2O_lo)} to {mn(j.H2O_hi)})", f"{j.H2O_p_present:.2f}", f"{t.chi2_per_bin:.2f}", f"{mn(t.H2O_med)} ({mn(t.H2O_lo)} to {mn(t.H2O_hi)})", f"{t.H2O_p_present:.2f}"])
+    open(os.path.join(os.path.dirname(OUT.rstrip("/")), "..", "jhss", "r2_table_ladder.md"), "w").write(table(["Rung", "Relaxed", "Δ ln Z", "χ² per bin", "T (K)", "log H₂O", "p", "χ² per bin, Tier-1", "log H₂O, Tier-1", "p, Tier-1"], rows) + "\n")
 
 
 def supplement(real, sim, lab, row, missing):
@@ -128,7 +136,7 @@ def supplement(real, sim, lab, row, missing):
     if nfast: how += f" {nfast} of the runs computed the molecular opacity sum with a replacement that performs TauREx's arithmetic in the same order without its repeated look-ups (`fast_absorption.py`); on 880 test models across the four planets and every rung its spectra equal TauREx's to the last bit (`checks/fast_absorption_check.py`)."
     dyn = real[real["sampler"].fillna("").astype(str).str.startswith("dynesty")] if "sampler" in real else real.iloc[:0]
     if len(dyn):
-        which = ", ".join(f"{lab[r.planet] if r.planet in lab else r.planet}, {'JWST errors' if r.precision == 'jwst' else 'Tier-1 σ'}, {r.rung}" for r in dyn.itertuples()); sl = ", ".join(sorted({str(int(v)) for v in dyn["slices"].dropna()}))
+        which = ", ".join(f"{NAME.get(r.planet, r.planet)}, {'JWST errors' if r.precision == 'jwst' else 'Tier-1 σ'}, {r.rung}" for r in dyn.itertuples()); sl = ", ".join(sorted({str(int(v)) for v in dyn["slices"].dropna()}))
         how += (f" In {len(dyn)} run{'s' if len(dyn) > 1 else ''} ({which}) nestle's rejection step stopped accepting: after 2,140 iterations it accepted about one proposal in 2,500. The run was made again from the start with dynesty 3.2.0"
                 f" (multi-ellipsoid bounds, random-slice sampling with {sl} slices for each new point) under the same prior, likelihood, number of live points and stopping rule. On a 15-dimensional correlated Gaussian with a known evidence this"
                 " sampler returns the posterior widths to within 1 % and a ln Z that is 0.29 ± 0.14 too high (`checks/sampler_bias_check.py`); on a retrieval of this ladder that nestle also completed (K2-18 b, Tier-1 σ, L0) its medians lie within 3 K and 0.14 dex of nestle's"
