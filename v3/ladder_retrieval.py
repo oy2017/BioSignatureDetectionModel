@@ -129,6 +129,7 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
     signal.signal(signal.SIGALRM, _alarm); signal.alarm(int(timeout) + 3600); t0 = time.time(); tag = f"{pl}_{prec}_{rung}" + (f"_sim{sim[0]}" if sim else "") + suffix; out = dict(planet=pl, precision=prec, rung=rung, sim=sim[0] if sim else -1, npoints=npoints)
     pool_n = int(os.environ.get("LADDER_POOL", "0")); ex = None          # processes that evaluate proposals at once in a continued run (0 or 1: none)
     sampler = os.environ.get("LADDER_SAMPLER", "nestle")
+    safe = os.environ.get("LADDER_SAFE") == "1"          # a new run saves its state as it goes and is continued from it if started again (see below)
     fast = os.environ.get("LADDER_FAST") == "1"          # fast_absorption: the same opacity arithmetic with the repeated work taken out; bit-identical spectra (checks/fast_absorption_check.py)
     # two queues may share one list of runs (the second started with --reverse): a run that another live process has claimed, or that has a finished row, is skipped
     try: fd = os.open(_marker(tag), os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, str(os.getpid()).encode()); os.close(fd)
@@ -153,7 +154,19 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
             if not np.isfinite(ll): return -1e10
             if ll > best[0]: best[0], best[1] = ll, np.array(x)
             return ll
-        prior = lambda u: lo + u * (hi - lo); npz = os.path.join(OUT, "samples", tag + ".npz")
+        prior = lambda u: lo + u * (hi - lo); npz = os.path.join(OUT, "samples", tag + ".npz"); res = None
+        if safe and prior_run is None and sampler == "nestle":
+            # A new run that can survive a stop from outside (LADDER_SAFE=1, added on 18 December 2026 after a restart of the machine ended nine runs that had
+            # saved nothing): nestle runs the first SAFE_FIRST calls, its state is saved as a checkpoint, and the run goes on by nestle_resume.resume, which
+            # saves the state every LADDER_CKPT_S seconds. Started again, the run goes on from the last checkpoint. This is the path of a run stopped at a
+            # cap and continued (checks/nestle_resume_check.py: stopped at 2,000 calls and continued, on the two-peak likelihood and on a real case).
+            ck0 = npz[:-4] + ".ckpt.npz"; c0 = np.load(ck0) if os.path.exists(ck0) else None
+            if c0 is not None and int(c0["base_ncall"]) == 0: prior_run = (0, 0.0, 0)
+            else:
+                res = nestle.sample(loglike, prior, len(lo), method="multi", npoints=npoints, maxcall=SAFE_FIRST, rstate=np.random.RandomState(seed))
+                if res.ncall > SAFE_FIRST:          # stopped at the cap, as expected: save and go on (a run that reached the stopping rule within the first calls is finished)
+                    np.savez_compressed(ck0[:-4] + ".tmp.npz", samples=res.samples, logl=res.logl, logvol=res.logvol, best=best[1], ncall=res.ncall, minutes=(time.time() - t0) / 60, segments=1, base_ncall=0); os.replace(ck0[:-4] + ".tmp.npz", ck0)
+                    prior_run = (0, 0.0, 0); res = None; t0 = time.time()
         if prior_run:
             import nestle_resume
             ck = npz[:-4] + ".ckpt.npz"; base = int(prior_run[0]); src = npz
@@ -195,7 +208,7 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
             res = nestle.Result([("niter", len(r_.logl) - npoints), ("ncall", int(np.sum(r_.ncall))), ("logz", lz), ("logzerr", float(r_.logzerr[-1])), ("h", float(r_.information[-1])), ("samples", np.array(r_.samples)), ("weights", np.exp(np.array(r_.logwt) - lz)), ("logvol", np.array(r_.logvol)), ("logl", np.array(r_.logl))])
             i = int(np.argmax(res.logl)); best[0], best[1] = float(res.logl[i]), np.array(res.samples[i]); out.update(sampler=f"dynesty {dynesty.__version__} rslice", slices=int(slices or 3 + len(lo)))
             if ex: ex.shutdown(wait=False, cancel_futures=True); ex = None
-        else: res = nestle.sample(loglike, prior, len(lo), method="multi", npoints=npoints, maxcall=maxcall, maxiter=Deadline(t0 + timeout), rstate=np.random.RandomState(seed))
+        elif res is None: res = nestle.sample(loglike, prior, len(lo), method="multi", npoints=npoints, maxcall=maxcall, maxiter=Deadline(t0 + timeout), rstate=np.random.RandomState(seed))
         signal.alarm(0)
         w = res.weights / res.weights.sum(); yb = spectrum(tm, put, best[1], k_off, edges); chi2 = float(np.sum(((obs - yb)[meas] / sig[meas]) ** 2))
         # How far the run was from nestle's own stopping rule when it ended. nestle stops when the evidence still to come, bounded by the best live point
@@ -219,6 +232,7 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
     return out
 
 
+SAFE_FIRST = 2000          # calls of the first segment of a run made with LADDER_SAFE=1
 SIM_FIRST = {"L5": 0, "L6": 100}          # number of the first simulated spectrum of each source rung: the rows and files of the two sets are told apart by it
 
 
