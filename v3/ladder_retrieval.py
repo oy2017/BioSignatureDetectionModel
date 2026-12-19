@@ -116,8 +116,16 @@ def _finished(key, suffix=""):
     for line in open(f):
         try: r = json.loads(line)
         except ValueError: continue
-        if all(r.get(k) == v for k, v in key.items()) and r.get("logz") == r.get("logz") and r.get("logz") is not None and not r.get("capped"): return True
+        if all(r.get(k) == v for k, v in key.items()) and r.get("logz") == r.get("logz") and r.get("logz") is not None and not r.get("capped") and _same_sampler(r.get("sampler"), r.get("slices")): return True
     return False
+
+
+def _same_sampler(sampler, slices):
+    """With LADDER_SAMPLER=dynesty a finished run counts only if it was made with dynesty and LADDER_SLICES slices: the combined rungs that nestle finished
+    are made again with slice sampling (18 December 2026), and their earlier rows stay in the files. With nestle, any finished run counts."""
+    if os.environ.get("LADDER_SAMPLER", "nestle") != "dynesty": return True
+    try: return str(sampler).startswith("dynesty") and int(slices) == int(os.environ.get("LADDER_SLICES", "0"))
+    except (TypeError, ValueError): return False
 
 
 def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="", prior_run=None):
@@ -236,22 +244,35 @@ SAFE_FIRST = 2000          # calls of the first segment of a run made with LADDE
 SIM_FIRST = {"L5": 0, "L6": 100}          # number of the first simulated spectrum of each source rung: the rows and files of the two sets are told apart by it
 
 
-def simulated(pl, src_rung, src_prec, n):
-    """n Tier-1 spectra from the best-fitting model of a finished run: its binned spectrum on the measured bins plus Tier-1 noise; filled bins at the measured mean.
-    The spectra from L5 are numbered from 0 (AG13) and those from L6 from 100 (added on 17 December 2026, after the ladder's results were seen). The noise
-    draws are the same for both sources: spectrum 100 + k carries the noise of spectrum k."""
-    z = np.load(os.path.join(OUT, "samples", f"{pl}_{src_prec}_{src_rung}.npz")); _, _, sig, meas, _ = target(pl, "tier1"); rng = np.random.default_rng(SEED + 9100); out = []
+def _sim_file(src_rung): return os.path.join(OUT, f"simulated_from_{src_rung}.npz")
+
+
+def freeze_simulated(pl, src_rung, src_prec, n):
+    """Writes the n simulated Tier-1 spectra of a source run to results/ladder/simulated_from_<rung>.npz, once: the best-fitting model of the finished run
+    (its binned spectrum on the measured bins) plus Tier-1 noise, filled bins at the measured mean. The spectra from L5 are numbered from 0 (AG13) and those
+    from L6 from 100 (added on 17 December 2026, after the ladder's results were seen). The noise draws are the same for both sources: spectrum 100 + k
+    carries the noise of spectrum k. The file also keeps the source's best-fitting parameters, which are the simulated values."""
+    if os.path.exists(_sim_file(src_rung)): raise SystemExit(_sim_file(src_rung) + " exists")
+    z = np.load(os.path.join(OUT, "samples", f"{pl}_{src_prec}_{src_rung}.npz")); _, _, sig, meas, _ = target(pl, "tier1"); rng = np.random.default_rng(SEED + 9100); ys = []
     for k in range(n):
-        y = z["y_best"].copy(); y[meas] += rng.normal(0, 1, meas.sum()) * sig[meas]; y[~meas] = y[meas].mean(); out.append((SIM_FIRST[src_rung] + k, y))
-    return out
+        y = z["y_best"].copy(); y[meas] += rng.normal(0, 1, meas.sum()) * sig[meas]; y[~meas] = y[meas].mean(); ys.append(y)
+    np.savez_compressed(_sim_file(src_rung), ids=SIM_FIRST[src_rung] + np.arange(n), spectra=np.array(ys), planet=pl, source=f"{pl}_{src_prec}_{src_rung}", names=z["names"], best=z["best"], y_best=z["y_best"])
+
+
+def simulated(pl, src_rung, src_prec, n):
+    """The first n simulated spectra of a source run, read from the file freeze_simulated wrote, so that every run of a set sees the same spectra
+    whatever is later done to the source run's file."""
+    z = np.load(_sim_file(src_rung)); assert str(z["source"]) == f"{pl}_{src_prec}_{src_rung}" and len(z["ids"]) >= n
+    return [(int(i), np.array(y)) for i, y in zip(z["ids"][:n], z["spectra"][:n])]
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--planets", nargs="*", default=["WASP-39b", "TOI-270d", "K2-18b", "GJ1214b"]); ap.add_argument("--rungs", nargs="*", default=["L0", "L1", "L2", "L3", "L4", "L5"]); ap.add_argument("--prec", nargs="*", default=["tier1", "jwst"])
     ap.add_argument("--jobs", type=int, default=9); ap.add_argument("--npoints", type=int, default=200); ap.add_argument("--maxcall", type=int, default=60000); ap.add_argument("--timeout", type=int, default=6 * 3600)
     ap.add_argument("--npoints-combined", type=int, default=0, help="live points for L5 and L6 (0: as --npoints)"); ap.add_argument("--suffix", default="", help="added to the sample file names (tests)"); ap.add_argument("--order", default="quick", choices=["quick", "given", "priority"])
-    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--resume-capped", action="store_true", help="continue the runs that ended at a cap from their saved state (those saved without likelihoods are run again)"); ap.add_argument("--reverse", action="store_true", help="take the runs from the end of the list: for a second queue that shares the list with a first one"); ap.add_argument("--dry-run", action="store_true", help="list the runs that would be made, and stop"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--sims", nargs="*", type=int, help="only these simulated spectra, by number"); ap.add_argument("--csv", default="ladder.csv"); a = ap.parse_args()
-    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; capped = old[old.capped > 0] if "capped" in old else old.iloc[:0]; old = old[~(old.capped > 0)] if ((a.redo_capped or a.resume_capped) and "capped" in old) else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
+    ap.add_argument("--redo-capped", action="store_true", help="run again the runs that ended at a cap of calls or of time"); ap.add_argument("--resume-capped", action="store_true", help="continue the runs that ended at a cap from their saved state (those saved without likelihoods are run again)"); ap.add_argument("--reverse", action="store_true", help="take the runs from the end of the list: for a second queue that shares the list with a first one"); ap.add_argument("--dry-run", action="store_true", help="list the runs that would be made, and stop"); ap.add_argument("--sim", type=int, default=0); ap.add_argument("--sim-from", default="L5"); ap.add_argument("--sims", nargs="*", type=int, help="only these simulated spectra, by number"); ap.add_argument("--csv", default="ladder.csv"); ap.add_argument("--freeze-sim", action="store_true", help="write the simulated spectra of --sim-from to their file, and stop"); a = ap.parse_args()
+    if a.freeze_sim: freeze_simulated(a.planets[0], a.sim_from, "jwst", a.sim or 20); print("written:", _sim_file(a.sim_from)); return
+    out = os.path.join(OUT, a.csv); old = pd.read_csv(out) if os.path.exists(out) else pd.DataFrame(columns=["planet", "precision", "rung", "sim", "npoints"]); old = old[old.logz.notna()] if "logz" in old else old; capped = old[old.capped > 0] if "capped" in old else old.iloc[:0]; old = old[~(old.capped > 0)] if ((a.redo_capped or a.resume_capped) and "capped" in old) else old; old = old[[_same_sampler(r.get("sampler"), r.get("slices")) for _, r in old.iterrows()]] if len(old) else old; done = set(zip(old.planet, old.precision, old.rung, old.sim.astype(int), old.npoints.astype(int)))      # a run that ended in an error is run again
     last = {}          # the last capped run of each case that can be continued: saved with its likelihoods, and no later run of the case finished
     for r in (capped.itertuples() if a.resume_capped else []):
         key = (r.planet, r.precision, r.rung, int(r.sim), int(r.npoints)); f = os.path.join(OUT, "samples", f"{r.planet}_{r.precision}_{r.rung}" + (f"_sim{int(r.sim)}" if r.sim >= 0 else "") + a.suffix + ".npz")
