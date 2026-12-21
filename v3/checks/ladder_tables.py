@@ -1,6 +1,8 @@
 """The retrieval ladder (REVISION2_PLAN.md, E2): tables, the outcome of expectations AG9 to AG15, and the supplement section.
 
-Reads results/ladder/ladder.csv (ladder_retrieval.py) and the scored labels of results/jwst_panel/label_sources.csv.
+Reads results/ladder/ladder.csv (ladder_retrieval.py) and the scored labels of results/jwst_panel/label_sources.csv. The combined rungs L5 and L6 are
+taken from their dynesty runs and nestle's runs of them are the comparison of Table S33 (ladder_rows.py); results/ladder/modes_check.jsonl
+(checks/modes_check.py --all) and results/ladder/ladder_seed2.csv (the repeats with another seed) are read for the supplement's account of the sampler.
 Writes results/ladder/ladder_summary.txt (every run, the category of each scored label at each rung, the expectations),
 results/ladder/ladder_summary.csv (one row per planet, precision, rung and molecule) and jhss/r2_supplement_ladder.md (Supplementary
 Section S15, placed by jhss/r2_supplement_new.py). Runs that have not finished are reported as missing and nothing is filled in for them.
@@ -45,8 +47,8 @@ def load():
 
 
 def truth(src="WASP-39b_jwst_L5"):
-    """The parameters of the model from which the simulated spectra were drawn: the best fit saved by the source run."""
-    z = np.load(os.path.join(OUT, "samples", src + ".npz"), allow_pickle=True); return dict(zip([str(n) for n in z["names"]], z["best"].astype(float)))
+    """The parameters of the model from which the simulated spectra were drawn: the best fit of the source run, as frozen with the spectra (simulated_from_<rung>.npz)."""
+    z = np.load(os.path.join(OUT, "simulated_from_" + src.split("_")[-1] + ".npz"), allow_pickle=True); assert str(z["source"]) == src, (str(z["source"]), src); return dict(zip([str(n) for n in z["names"]], z["best"].astype(float)))
 
 
 def main():
@@ -57,6 +59,7 @@ def main():
     T = []; rows_long = []
     T.append(f"Retrieval ladder: {len(real)} runs on the real spectra and {len(sim)} on simulated spectra in results/ladder/ladder.csv. A label's category at q = {Q}: p_true > q confidently recoverable, p_true < 1 - q confidently misclassified, otherwise unresolved; p_true is P(log abundance > -4) for a label scored present and 1 minus it for one scored absent.")
     missing = [(pl, p, g) for pl in PLANETS for p, _ in PREC for g in ["L0", "L1", "L2", "L2t", "L3", "L4", "L5", "L6"] if row(pl, p, g) is None] + [("WASP-39b", p, g) for p, _ in PREC for g in ("L3a", "L3m") if row("WASP-39b", p, g) is None]
+    nd = R[R.rung.isin(ladder_rows.COMBINED) & ~ladder_rows.is_dynesty(R)]; T.append(f"Combined-rung cases still given from a nestle run, their dynesty run not done ({len(nd)}): " + (", ".join(f"{r.planet} {r.precision} {r.rung}" + (f" sim {r.sim}" if r.sim >= 0 else "") for r in nd.itertuples()) or "none"))
     T.append(f"Missing runs ({len(missing)}): " + (", ".join(f"{a} {b} {c}" for a, b, c in missing) if missing else "none")); capped = real[real.capped > 0]
     T.append(f"Runs that stopped at the call cap (1) or the time cap (2), not converged ({len(capped)}): " + (", ".join(f"{r.planet} {r.precision} {r.rung} ({int(r.capped)})" for r in capped.itertuples()) if len(capped) else "none")); T.append("")
     for pl in PLANETS:
@@ -140,22 +143,37 @@ def main():
 def supplement(real, sim, lab, row, missing):
     out = ["## S15. The reference retrieval relaxed one assumption at a time\n"]
     col = lambda c: real[c].fillna(0) if c in real else pd.Series(0, index=real.index)
-    ncont = int((col("segments") > 1).sum()); nfast = int((col("fast") > 0).sum()); ncap = int((real.capped > 0).sum()); how = ""
-    if ncont: how += f" {ncont} of the runs reached a limit of time before the stopping rule and were continued from their saved state (dead points, live points and iteration count) with the same loop and the same stopping rule (`nestle_resume.py`; on a likelihood with a known evidence and on one of these retrievals, a continued run agrees with an uninterrupted one within the sampler's own error, `checks/nestle_resume_check.py`)."
-    npool = int((col("pool") > 1).sum())
-    if npool: how += f" In {npool} of the continued runs several proposals were evaluated at once with the sampler's own queue."
+    dyn = ladder_rows.is_dynesty(real); single = real[~real.rung.isin(ladder_rows.COMBINED)]; comb = real[real.rung.isin(ladder_rows.COMBINED)]; ncap = int((real.capped > 0).sum()); how = ""
+    ncont = int((col("segments")[~dyn] > 1).sum()); nfast = int((col("fast") > 0).sum()); npool = int((col("pool")[dyn] > 1).sum()); P = ladder_rows.pairs(); Pr = [x for x in P if x[0].sim < 0]; Ps = [x for x in P if x[0].sim >= 0]
+    left = comb[~dyn[comb.index]]          # combined rungs whose dynesty run does not exist yet
+    how += (f" The sampler was set by the kind of rung. The baseline and the single-change rungs ({int(single['ndim'].min())} to {int(single['ndim'].max())} free parameters) used nestle (multi-ellipsoid bounds, each new point drawn uniformly within them) with 200 live points."
+            f" The combined rungs L5 and L6 ({int(comb['ndim'].min())} to {int(comb['ndim'].max())} free parameters) used dynesty 3.2.0 (multi-ellipsoid bounds, each new point found by random-slice sampling with {ladder_rows.SLICES} slices) with 100 live points and the same prior,"
+            " likelihood and stopping rule, on the measured and on the simulated spectra alike, because a uniform draw within ellipsoids is accepted ever more rarely as the number of parameters grows."
+            f" nestle was also run on the combined rungs with 100 live points: it reached the stopping rule in {len(Pr)} of the {len(comb)} on the measured spectra, and Table S33 sets its results beside dynesty's for those"
+            + (f" and for {len(Ps)} of the simulated spectra" if Ps else "") + ".")
+    lefts = sim[sim.rung.isin(ladder_rows.COMBINED) & ~ladder_rows.is_dynesty(sim)] if len(sim) else sim
+    if len(left) or len(lefts): how += f" [[TODO: {len(left)} of the combined rungs on the measured spectra and {len(lefts)} on the simulated spectra had no dynesty run when this was written and are given from nestle's.]]"
+    how += (" On a 15-dimensional correlated Gaussian with a known evidence and 100 live points, dynesty at this setting returns the posterior widths to within 1 % and a ln Z that is 0.29 ± 0.14 too high, and nestle a ln Z that is 2.39 ± 0.09 too high"
+            " (`checks/sampler_bias_check.py`). Differences of ln Z of a few units are therefore not interpreted, between a single-change rung and a combined one least of all; the differences the text relies on are of tens to hundreds.")
+    mc = os.path.join(OUT, "modes_check.jsonl")
+    if os.path.exists(mc):
+        import json
+        M = [json.loads(x) for x in open(mc) if x.strip()]; split = [m for m in M if m["two_groups"] > 0]; far = [m for m in split if m["group_dlnl"] > 20]; near = [m for m in split if m["group_dlnl"] <= 20]
+        nm = lambda t: (lambda a: f"{NAME.get(a[0], a[0])}, {'JWST errors' if a[1] == 'jwst' else 'Tier-1 σ'}, {a[2]}" + (f", simulated spectrum {a[3][3:]}" if len(a) > 3 and a[3].startswith("sim") else "") + (", second seed" if a[-1] == "seed2" else ""))(t.split("_"))
+        how += (f" Slice sampling keeps the shares of separate solutions less well than a uniform draw does (`checks/dynesty_check.py`), so each of the {len(M)} dynesty runs was checked for separate solutions (`checks/modes_check.py`)."
+                f" In {len(M) - len(split)} the live points never divided in two groups of 15 or more." + (f" In {len(far)} ({'; '.join(nm(m['tag']) for m in far)}) they did for a time, and the smaller group lay more than 20 units of ln L below the final posterior, so it has no share in it." if far else "")
+                + (" In " + str(len(near)) + " the smaller group reached within a few units of ln L of the final posterior: " + "; ".join(f"{nm(m['tag'])} (median log H₂O {mn(m['group_h2o'])} in the smaller group and {mn(m['main_h2o'])} in the other, {m['group_dlnl']:.1f} units apart)" for m in near) + "." if near else ""))
+    s2 = os.path.join(OUT, "ladder_seed2.csv")
+    if os.path.exists(s2):
+        R2 = ladder_rows.load("ladder_seed2.csv"); bits = []
+        for r2 in R2.itertuples():
+            r1 = row(r2.planet, r2.precision, r2.rung)
+            if r1 is not None: bits.append(f"{NAME[r2.planet]}, {'JWST errors' if r2.precision == 'jwst' else 'Tier-1 σ'}, {r2.rung}: ln Z {mn(r1.logz)} and {mn(r2.logz)}; probability that the abundance exceeds 10⁻⁴ " + ", ".join(f"{GAS[m]} {r1[m + '_p_present']:.2f} and {getattr(r2, m + '_p_present'):.2f}" for m in MOLS))
+        if bits: how += " Where two solutions lay that close, the run was repeated with another seed, and the tables give the first run: " + "; ".join(bits) + "."
+    if ncont: how += f" {ncont} of the nestle runs reached a limit of time before the stopping rule and were continued from their saved state (dead points, live points and iteration count) with the same loop and the same stopping rule (`nestle_resume.py`; on a likelihood with a known evidence and on one of these retrievals, a continued run agrees with an uninterrupted one within the sampler's own error, `checks/nestle_resume_check.py`)."
+    if npool: how += f" {npool} of the dynesty runs evaluated four proposals at once on four processes."
     if nfast: how += f" {nfast} of the runs computed the molecular opacity sum with a replacement that performs TauREx's arithmetic in the same order without its repeated look-ups (`fast_absorption.py`); on 880 test models across the four planets and every rung its spectra equal TauREx's to the last bit (`checks/fast_absorption_check.py`)."
-    dyn = real[real["sampler"].fillna("").astype(str).str.startswith("dynesty")] if "sampler" in real else real.iloc[:0]
-    if len(dyn):
-        which = ", ".join(f"{NAME.get(r.planet, r.planet)}, {'JWST errors' if r.precision == 'jwst' else 'Tier-1 σ'}, {r.rung}" for r in dyn.itertuples()); sl = ", ".join(sorted({str(int(v)) for v in dyn["slices"].dropna()}))
-        how += (f" In {len(dyn)} run{'s' if len(dyn) > 1 else ''} ({which}) nestle's rejection step stopped accepting: after 2,140 iterations it accepted about one proposal in 2,500. The run was made again from the start with dynesty 3.2.0"
-                f" (multi-ellipsoid bounds, random-slice sampling with {sl} slices for each new point) under the same prior, likelihood, number of live points and stopping rule. On a 15-dimensional correlated Gaussian with a known evidence this"
-                " sampler returns the posterior widths to within 1 % and a ln Z that is 0.29 ± 0.14 too high (`checks/sampler_bias_check.py`); on a retrieval of this ladder that nestle also completed (K2-18 b, Tier-1 σ, L0) its medians lie within 3 K and 0.14 dex of nestle's"
-                " and its ln Z is −83.55 ± 0.23 against −82.72 ± 0.22 (`checks/dynesty_check.py`). Slice sampling keeps the shares of separate modes less well than rejection sampling does, so the run was checked for separate modes:"
-                " its posterior is one connected region, and the two groups of live points that existed for a time earlier in the run lay 170 units of ln L below it (`checks/modes_check.py`).")
-    how += (" The evidence of the combined rungs carries a bias of the sampler: with 100 live points on a 15-dimensional correlated Gaussian of known evidence, nestle's ln Z is 2.39 ± 0.09 too high (`checks/sampler_bias_check.py`), and 0.6 too high"
-            " on a 6-dimensional problem with two peaks (`checks/nestle_resume_check.py`). Differences of ln Z of a few units between rungs are therefore not interpreted; the differences the text relies on are of tens to hundreds.")
-    out.append("This section gives every run of the retrieval ladder of the main text. The baseline (L0) is the reference retrieval as it was run on the real spectra: CH₄, H₂O, CO₂ and NH₃ free over 10⁻⁹ to 10⁻² in a hydrogen-helium atmosphere, an isothermal temperature between 0.7 and 1.05 of the catalogue's equilibrium temperature, a grey cloud top between 5 × 10² and 10⁶ Pa, the radius fixed and a depth offset free. Each rung changes what Table S28 lists. Every run used nested sampling on the measured bins (nestle, multi-ellipsoid bounds, stopped when the remaining evidence would raise ln Z by less than 0.5), with 200 live points on the baseline and the single-change rungs and 100 on the combined rungs L5 and L6, once with the spectrum's JWST errors and once with Ariel's Tier-1 σ in the likelihood." + how + " The numbers are those of `results/ladder/ladder.csv`, written by `ladder_retrieval.py`, and of `results/ladder/ladder_summary.txt`, written by `checks/ladder_tables.py`; where a run was made more than once, the tables use the last attempt that reached the stopping rule (`ladder_rows.py`)." + (f" [[TODO: {len(missing)} runs had not finished when this was written.]]" if missing else "") + (f" [[TODO: {ncap} of the runs listed stopped at a cap and had not reached the stopping rule when this was written.]]" if ncap else "") + "\n")
+    out.append("This section gives every run of the retrieval ladder of the main text. The baseline (L0) is the reference retrieval as it was run on the real spectra: CH₄, H₂O, CO₂ and NH₃ free over 10⁻⁹ to 10⁻² in a hydrogen-helium atmosphere, an isothermal temperature between 0.7 and 1.05 of the catalogue's equilibrium temperature, a grey cloud top between 5 × 10² and 10⁶ Pa, the radius fixed and a depth offset free. Each rung changes what Table S28 lists. Every run used nested sampling on the measured bins, stopped when the remaining evidence would raise ln Z by less than 0.5, once with the spectrum's JWST errors and once with Ariel's Tier-1 σ in the likelihood." + how + " The numbers are those of `results/ladder/ladder.csv`, written by `ladder_retrieval.py`, and of `results/ladder/ladder_summary.txt`, written by `checks/ladder_tables.py`; where a run was made more than once, the tables use the last attempt with the rung's sampler that reached the stopping rule (`ladder_rows.py`)." + (f" [[TODO: {len(missing)} runs had not finished when this was written.]]" if missing else "") + (f" [[TODO: {ncap} of the runs listed stopped at a cap and had not reached the stopping rule when this was written.]]" if ncap else "") + "\n")
     out.append("**Table S28.** The rungs of the ladder. Rungs L2t and L6 were added after the expectations were recorded and before any rung ran.\n")
     out.append(table(["Rung", "Change from the baseline"], [
         ["L0", "None"], ["L1", "Planetary radius free between 0.8 and 1.2 of the catalogue value"], ["L2", "Abundance prior of every free gas widened to 10⁻¹² to 10⁻⁰·³"],
@@ -192,6 +210,17 @@ def supplement(real, sim, lab, row, missing):
             out.append(f"**Table {num}.** Spectra simulated from the best fit of the combined rung {src} to WASP-39 b at JWST errors (log H₂O = {mn(tr['H2O'])}, T = {tr['T']:.0f} K) with Tier-1 noise, retrieved with {src} and with the baseline: the number of noise draws in which the posterior probability that H₂O exceeds 10⁻⁴ is above 0.5, above 0.95 and below 0.05; the median and the range over draws of the posterior median; and the number of draws in which the simulated value lies between the 16th and 84th percentiles of the posterior."
                        + ("" if src == "L5" else " This set was added after the ladder's results on the real spectra were seen and is not one of the recorded expectations; its noise draws are those of Table S31.") + "\n")
             out.append(table(["Retrieved with", "Draws", "Above 0.5", "Above 0.95", "Below 0.05", "Median log H₂O", "Range of medians", "Truth inside 16th to 84th"], rows, [":--"] + ["--:"] * 7) + "\n")
+    P = ladder_rows.pairs()
+    if P:
+        rows = []; dz = []; dp = []; dm = []
+        for a_, b_ in sorted(P, key=lambda x: (x[0].sim >= 0, PLANETS.index(x[0].planet), x[0].precision != "jwst", x[0].rung, x[0].sim)):
+            case = f"{NAME[a_.planet]}, {'JWST errors' if a_.precision == 'jwst' else 'Tier-1 σ'}, {a_.rung}" + (f", simulated spectrum {int(a_.sim)}" if a_.sim >= 0 else "")
+            for k, (r, who) in enumerate(((a_, "nestle"), (b_, "dynesty"))):
+                rows.append([case if k == 0 else "", who, f"{int(r.ncall):,}", f"{mn(r.logz)} ± {mn(r.logzerr)}", mn(r.chi2_per_bin), f"{r.T_med:.0f}"] + [f"{mn(r[m + '_med'])} ({mn(r[m + '_lo'])} to {mn(r[m + '_hi'])}); {mn(r[m + '_p_present'])}" for m in MOLS])
+            dz.append(b_.logz - a_.logz); dp.append(max(abs(b_[m + "_p_present"] - a_[m + "_p_present"]) for m in MOLS)); dm.append(sum((a_[m + "_p_present"] > 0.5) != (b_[m + "_p_present"] > 0.5) for m in MOLS))
+        out.append(f"**Table S33.** The two samplers on the {len(P)} combined-rung runs that both completed (columns as in Table S29, with the number of likelihood calls and ln Z in place of Δ ln Z). dynesty's ln Z minus nestle's has a median of {mn(float(np.median(dz)))} (range {mn(min(dz))} to {mn(max(dz))});"
+                   f" the largest difference in the probability that an abundance exceeds 10⁻⁴ is {max(dp):.2f}, and {sum(dm)} of the {4 * len(P)} probabilities lie on different sides of 0.5.\n")
+        out.append(table(["Run", "Sampler", "Likelihood calls", "ln Z", "χ² per bin", "T (K)"] + [GAS[m] for m in MOLS], rows, [":--", ":--", "--:", "--:", "--:", "--:"] + [":--"] * 4) + "\n")
     open(os.path.join(V3, "jhss", "r2_supplement_ladder.md"), "w").write("\n".join(out)); print("wrote jhss/r2_supplement_ladder.md")
 
 

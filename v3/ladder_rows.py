@@ -7,13 +7,24 @@ the append-only copy of every result written since 15 December 2026, kept becaus
 load() reads both, drops the rows that ended in an error, removes rows that appear in both files, and keeps for each case (planet, precision, rung,
 simulated spectrum) the last row that did not stop at a cap; if every attempt stopped at a cap, the last attempt is kept and its `capped` column says so.
 "Last" is the order of writing: the csv first, in file order, then the rows found only in the jsonl.
+
+The sampler is set by the kind of rung (ladder_rest.py, REVISION_EXPECTATIONS.md, note of 18 December 2026): the baseline and the single-change rungs
+use nestle, the combined rungs L5 and L6 use dynesty's random-slice sampling with 45 slices. For a combined rung load() therefore keeps the last
+dynesty row with 45 slices that did not stop at a cap, and falls back on the rule above (with the column `sampler` showing it) only while that run does
+not exist. pairs() returns, for every combined case that nestle also finished, nestle's row beside the dynesty row: the comparison of the two samplers.
 """
 import json
 import os
 
 import pandas as pd
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "ladder"); KEY = ["planet", "precision", "rung", "sim"]
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "ladder"); KEY = ["planet", "precision", "rung", "sim"]; COMBINED = ("L5", "L6"); SLICES = 45
+
+
+def is_dynesty(R):
+    """True for the rows made with the sampler of the combined rungs: dynesty, random slices, SLICES slices."""
+    s = R["sampler"].fillna("").astype(str).str.startswith("dynesty") if "sampler" in R else pd.Series(False, index=R.index)
+    return s & (pd.to_numeric(R["slices"], errors="coerce") == SLICES if "slices" in R else False)
 
 
 def every_row(csv="ladder.csv"):
@@ -25,10 +36,21 @@ def every_row(csv="ladder.csv"):
 
 
 def load(csv="ladder.csv"):
-    R = every_row(csv); keep = []
-    for _, x in R.groupby(KEY, sort=False):
+    R = every_row(csv); keep = []; d = is_dynesty(R)
+    for k, x in R.groupby(KEY, sort=False):
+        if k[2] in COMBINED and (d[x.index] & (x.capped == 0)).any(): x = x[d[x.index]]
         ok = x[x.capped == 0]; keep.append((ok if len(ok) else x).index[-1])
     return R.loc[sorted(keep)].reset_index(drop=True)
+
+
+def pairs(csv="ladder.csv"):
+    """(nestle row, dynesty row) for every combined case that both samplers finished: nestle's last run at 100 live points that did not stop at a cap."""
+    R = every_row(csv); d = is_dynesty(R); out = []
+    for k, x in R.groupby(KEY, sort=False):
+        if k[2] not in COMBINED: continue
+        a = x[~d[x.index] & (x.capped == 0) & (x.npoints == 100) & ~x["sampler"].fillna("").astype(str).str.startswith("dynesty")] if "sampler" in x else x.iloc[:0]; b = x[d[x.index] & (x.capped == 0)]
+        if len(a) and len(b): out.append((a.iloc[-1], b.iloc[-1]))
+    return out
 
 
 if __name__ == "__main__":

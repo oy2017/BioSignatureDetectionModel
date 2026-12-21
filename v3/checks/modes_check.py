@@ -24,6 +24,7 @@ Result of 17 December 2026 for WASP-39b_jwst_L5 (dynesty, random slices, 45 slic
   bounds: 372 made; one ellipsoid in all but 14 (two ellipsoids, used between iterations 980 and 4,286); one ellipsoid from there to the end.
 
 Usage: python checks/modes_check.py WASP-39b_jwst_L5 [M]
+       python checks/modes_check.py --all
 """
 import os
 import sys
@@ -41,7 +42,7 @@ def joins(X, w=None, label=""):
         c = fcluster(Z, t * (1 - 1e-9), "distance"); sh = np.sort([w[c == k].sum() for k in np.unique(c)])[::-1]; out.append((t / med, len(sh), float(1 - sh[0])))
     print(f"{label:34s} {n:5d} points; longest join {d.max() / med:5.1f} x the median; joins longer than 5 x the median: {int((d > 5 * med).sum())}"
           + ("; share outside the largest piece when cut there: " + ", ".join(f"{s:.4f} ({k} pieces at {r:.1f} x)" for r, k, s in out) if out else ""))
-    return out
+    return dict(longest_join=float(d.max() / med), long_joins=int((d > 5 * med).sum()), share_outside=float(max((s for _, _, s in out), default=0.0)))
 
 
 def gap(Y):
@@ -52,10 +53,12 @@ def gap(Y):
     return max(g)
 
 
-def main():
-    tag = sys.argv[1]; M = int(sys.argv[2]) if len(sys.argv) > 2 else 3000; z = np.load(os.path.join(S, tag + ".npz"), allow_pickle=True); X = z["samples"].astype(float); w = z["weights"] / z["weights"].sum(); lv = z["logvol"]; ll = z["logl"]
+def check(tag, M=3000):
+    """Prints the check of one run and returns its summary: the joins of the posterior, and the largest second group of live points with the
+    difference between the highest ln L of the final live points and the highest ln L found in that group (how far below the posterior it lay)."""
+    z = np.load(os.path.join(S, tag + ".npz"), allow_pickle=True); X = z["samples"].astype(float); w = z["weights"] / z["weights"].sum(); lv = z["logvol"]; ll = z["logl"]
     print(f"{tag}: {len(X)} saved points, {X.shape[1]} parameters; effective posterior points {1 / np.sum(w ** 2):.0f}")
-    rs = np.random.RandomState(0); i = rs.choice(len(X), M, p=w); u = np.unique(i); joins(X[u], np.bincount(i, minlength=len(X))[u].astype(float), "posterior (distinct points drawn)")
+    rs = np.random.RandomState(0); i = rs.choice(len(X), M, p=w); u = np.unique(i); out = dict(tag=tag, ndim=int(X.shape[1]), n_eff=float(1 / np.sum(w ** 2)), **joins(X[u], np.bincount(i, minlength=len(X))[u].astype(float), "posterior (distinct points drawn)")); out.update(two_groups=0, group_points=0, group_dlnl=None, group_h2o=None, main_h2o=None)
     f = os.path.join(S, tag + ".dynesty.save.done")
     if os.path.exists(f):
         import dynesty
@@ -69,6 +72,9 @@ def main():
             print(f"iteration {j} (ln X = {-j / n:.1f}, threshold ln L {ll[min(j, N - 1)]:.1f}): widest empty interval {g[0]:.3f} of the range, {g[2]} points on the smaller side")
             if g[2] < 15: continue
             mu = U[a].mean(0); sd = U[a].std(0); _, lab = kmeans2((U[a] - mu) / sd, 2, seed=3, minit="++"); cen = np.array([((U[a] - mu) / sd)[lab == k].mean(0) for k in (0, 1)])
+            small = int(np.argmin([(lab == 0).sum(), (lab == 1).sum()])); out["two_groups"] += 1
+            if (lab == small).sum() >= out["group_points"]:
+                th = lo + U[a] * (hi - lo); h = names.index("H2O"); out.update(group_points=int((lab == small).sum()), group_iteration=int(j), group_dlnl=float(ll[-n:].max() - ll[a][lab == small].max()), group_h2o=float(np.median(th[lab == small][:, h])), main_h2o=float(np.median(th[lab != small][:, h])))
             for k in (0, 1): print(f"    group {k}: {int((lab == k).sum())} points, ln L up to {ll[a][lab == k].max():.1f}; medians " + ", ".join(f"{nm} {v:.2f}" for nm, v in zip(names, np.median((lo + U[a] * (hi - lo))[lab == k], 0))))
             for jj in range(j + 100, min(j + 1100, N), 100):
                 b = np.where((it <= jj) & (death >= jj))[0]; l = ((((U[b] - mu) / sd)[:, None, :] - cen[None]) ** 2).sum(-1).argmin(1)
@@ -80,6 +86,21 @@ def main():
         for lx in (-5, -10, -15, -20, -30, -40):
             j = int(np.searchsorted(-lv, -lx))
             if j < len(X) - 100: a = np.argsort(ll)[j:j + 100]; joins(X[np.sort(a)], None, f"about alive at ln X = {lx}")
+    return out
+
+
+def main():
+    """One tag: the check of that run. --all: every finished dynesty run (<tag>.dynesty.save.done) that results/ladder/modes_check.jsonl does not hold yet;
+    the summaries are appended to that file, which checks/ladder_tables.py reads."""
+    import json
+    J = os.path.join(V3, "results", "ladder", "modes_check.jsonl"); have = {json.loads(s)["tag"] for s in open(J)} if os.path.exists(J) else set()
+    if sys.argv[1] == "--all":
+        import glob
+        tags = sorted(os.path.basename(f)[:-len(".dynesty.save.done")] for f in glob.glob(os.path.join(S, "*.dynesty.save.done")) if not f.endswith(".t0.done")); tags = [t for t in tags if t not in have and os.path.exists(os.path.join(S, t + ".npz"))]
+    else: tags = [sys.argv[1]]
+    for t in tags:
+        r = check(t, int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] != "--all" else 3000); print()
+        if t not in have: open(J, "a").write(json.dumps(r) + "\n")
 
 
 if __name__ == "__main__":
