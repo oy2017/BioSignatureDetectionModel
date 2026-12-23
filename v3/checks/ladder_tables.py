@@ -191,7 +191,7 @@ def supplement(real, sim, lab, row, missing):
         why = []
         for c in bad:
             a_, b_ = c["first"], c["second"]; other = "nestle" if c["kind"] == "nestle" else "the second seed"
-            if c["dp"] > ladder_rows.DP: why.append(f"{case_name(c['key'])}, where the probabilities differ by up to {c['dp']:.2f} between the two seeds")
+            if c["dp"] > ladder_rows.DP: why.append(f"{case_name(c['key'])}, where the probabilities differ by up to {c['dp']:.2f} between the two {'seeds' if c['kind'] == 'seed' else 'samplers'}")
             else: why.append(f"{case_name(c['key'])}, where the probability for {' and '.join(GAS[m] for m in c['cats'])} is {' and '.join(f'{b_[m + PP]:.3f}' for m in c['cats'])} from {other} and {' and '.join(f'{a_[m + PP]:.3f}' for m in c['cats'])} from dynesty, on the two sides of the threshold")
         if bad: rep2 += f" The rule applies in {len(bad)}: " + "; ".join(why) + ". Table S33 lists every one of these runs."
         nobig = [c for c in bad if c["big"] is None]
