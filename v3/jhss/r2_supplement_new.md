@@ -564,7 +564,7 @@ The combined-rung runs of the simulated spectra (Tables S31 and S32) were first 
 
 ## S16. The expectations recorded for the second revision and their outcomes
 
-Nineteen expectations were recorded for the new runs of the second revision, in `REVISION_EXPECTATIONS.md` of the repository. They were committed on 13 December 2026, before the runs, and pushed to the public repository on 14 December, after most of the runs had finished. They are the author's own record and not a registration with an independent registry. Table S33 quotes each as it was recorded, with its outcome. The quotations keep the wording of the record: a gas is a molecule, the broader population is the combined population of the main text, and the vote on the broad population is its broad-population vote. Of the 19, 7 were met, 3 in part and 9 not met.
+Nineteen expectations were recorded for the new runs of the second revision, in `REVISION_EXPECTATIONS.md` of the repository. They were committed on 13 December 2026, before the runs, and pushed to the public repository on 14 December, after most of the runs had finished. They are the author's own record and not a registration with an independent registry. Table S35 quotes each as it was recorded, with its outcome. The quotations keep the wording of the record: a gas is a molecule, the broader population is the combined population of the main text, and the vote on the broad population is its broad-population vote. Of the 19, 7 were met, 3 in part and 9 not met.
 
 **Table S35.** The expectations AG1 to AG19 and their outcomes.
 
