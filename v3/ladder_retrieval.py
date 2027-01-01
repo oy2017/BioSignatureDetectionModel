@@ -241,7 +241,8 @@ def retrieve(pl, prec, rung, npoints, maxcall, seed, timeout, sim=None, suffix="
 
 
 SAFE_FIRST = 2000          # calls of the first segment of a run made with LADDER_SAFE=1
-SIM_FIRST = {"L5": 0, "L6": 100}          # number of the first simulated spectrum of each source rung: the rows and files of the two sets are told apart by it
+SIM_FIRST = {"L5": 0, "L6": 100, "L6w": 200}          # number of the first simulated spectrum of each source: the rows and files of the sets are told apart by it
+SIM_CHANGED = {"L6w": ("L6", {"H2O": -2.49})}          # a set whose simulated planet is that of another set with some values replaced: L6w is the planet of the set from L6 with the water of the WASP-39 b benchmark of Radica et al. (2026), log H2O = -2.49 (control added on 31 December 2026)
 
 
 def _sim_file(src_rung): return os.path.join(OUT, f"simulated_from_{src_rung}.npz")
@@ -250,10 +251,19 @@ def _sim_file(src_rung): return os.path.join(OUT, f"simulated_from_{src_rung}.np
 def freeze_simulated(pl, src_rung, src_prec, n):
     """Writes the n simulated Tier-1 spectra of a source run to results/ladder/simulated_from_<rung>.npz, once: the best-fitting model of the finished run
     (its binned spectrum on the measured bins) plus Tier-1 noise, filled bins at the measured mean. The spectra from L5 are numbered from 0 (AG13) and those
-    from L6 from 100 (added on 17 December 2026, after the ladder's results were seen). The noise draws are the same for both sources: spectrum 100 + k
-    carries the noise of spectrum k. The file also keeps the source's best-fitting parameters, which are the simulated values."""
+    from L6 from 100 (added on 17 December 2026, after the ladder's results were seen), and those of the control L6w from 200 (SIM_CHANGED). The noise
+    draws are the same for every source: spectra 100 + k and 200 + k carry the noise of spectrum k. The file also keeps the source's best-fitting parameters, which are the simulated values."""
     if os.path.exists(_sim_file(src_rung)): raise SystemExit(_sim_file(src_rung) + " exists")
-    z = np.load(os.path.join(OUT, "samples", f"{pl}_{src_prec}_{src_rung}.npz")); _, _, sig, meas, _ = target(pl, "tier1"); rng = np.random.default_rng(SEED + 9100); ys = []
+    r, _, sig, meas, edges = target(pl, "tier1"); rng = np.random.default_rng(SEED + 9100); ys = []
+    if src_rung in SIM_CHANGED:
+        # the simulated planet of the base set (read from its frozen file) with the listed values replaced; its spectrum is computed by the base rung's
+        # model, after a check that this model returns the base set's own spectrum from the base set's values
+        base, changed = SIM_CHANGED[src_rung]; z0 = np.load(_sim_file(base)); names = [str(x) for x in z0["names"]]; best = z0["best"].astype(float).copy()
+        tm, nm, _, _, put, _ = setup(r, base); assert nm == names and str(z0["planet"]) == pl
+        y0 = spectrum(tm, put, best, nm.index("offset"), edges); assert np.max(np.abs(y0 - z0["y_best"])) < 1e-9, np.max(np.abs(y0 - z0["y_best"]))
+        for g, v in changed.items(): best[names.index(g)] = v
+        z = dict(names=z0["names"], best=best, y_best=spectrum(tm, put, best, nm.index("offset"), edges))
+    else: z = np.load(os.path.join(OUT, "samples", f"{pl}_{src_prec}_{src_rung}.npz"))
     for k in range(n):
         y = z["y_best"].copy(); y[meas] += rng.normal(0, 1, meas.sum()) * sig[meas]; y[~meas] = y[meas].mean(); ys.append(y)
     np.savez_compressed(_sim_file(src_rung), ids=SIM_FIRST[src_rung] + np.arange(n), spectra=np.array(ys), planet=pl, source=f"{pl}_{src_prec}_{src_rung}", names=z["names"], best=z["best"], y_best=z["y_best"])
