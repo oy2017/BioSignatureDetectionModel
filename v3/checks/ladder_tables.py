@@ -49,6 +49,24 @@ def share_above(tag, thr):
     z = np.load(os.path.join(OUT, "samples", tag + ".npz"), allow_pickle=True); w = z["weights"] / z["weights"].sum(); return float(w[z["logl"] > thr].sum()), float(z["logl"].max())
 
 
+def sim_runs(src):
+    """The combined-rung runs of a simulated set, indexed by spectrum: those with 100 live points and those with 400 (empty while there is none)."""
+    S0 = ladder_rows.load(rule=False); ids = list(ladder_rows.SETS[src]); return S0[(S0.rung == src) & S0.sim.isin(ids)].set_index("sim").sort_index(), ladder_rows.sim_big(src).set_index("sim").sort_index()
+
+
+def sim_stats(src):
+    """What the runs with 100 and with 400 live points of a simulated set share and where they differ, over the spectra that have both (H2O)."""
+    a, b = sim_runs(src); k = [i for i in b.index if i in a.index]; pa = a.loc[k, "H2O" + PP].to_numpy(float); pb = b.loc[k, "H2O" + PP].to_numpy(float); d = np.abs(pa - pb)
+    return dict(n=len(k), done=len(b) == len(ladder_rows.SETS[src]), ids=k, pa=pa, pb=pb, far=[i for i, x in zip(k, d) if x > ladder_rows.DP], dmax_rest=float(max([x for x in d if x <= ladder_rows.DP], default=np.nan)),
+                half=[i for i, x, y in zip(k, pa, pb) if (x > 0.5) != (y > 0.5)], q=[i for i, x, y in zip(k, pa, pb) if (x > Q) != (y > Q)], na=int((pa > Q).sum()), nb=int((pb > Q).sum()),
+                dmed=float(np.max(np.abs(a.loc[k, "H2O_med"].to_numpy(float) - b.loc[k, "H2O_med"].to_numpy(float)))) if k else np.nan, dz=float(np.median(b.loc[k, "logz"].to_numpy(float) - a.loc[k, "logz"].to_numpy(float))) if k else np.nan)
+
+
+def near_truth(tag, value, half=0.5):
+    """The share of a run's posterior within `half` decades of a simulated log H2O, and the highest ln L it kept."""
+    z = np.load(os.path.join(OUT, "samples", tag + ".npz"), allow_pickle=True); w = z["weights"] / z["weights"].sum(); x = z["samples"][:, [str(n) for n in z["names"]].index("H2O")]; return float(w[np.abs(x - value) <= half].sum()), float(z["logl"].max())
+
+
 def load():
     R = ladder_rows.load()      # one row per case: the last attempt that did not stop at a cap (ladder_rows.py); a run that ended in an error has no result and is listed as missing
     L = pd.read_csv(os.path.join(V3, "results", "jwst_panel", "label_sources.csv")); L = L[L.reduction.isin(PLANETS)]
@@ -107,6 +125,13 @@ def main():
             if src == "L6":
                 s0 = part[part.rung == "L0"]; s6 = part[part.rung == "L6"]
                 if min(len(s0), len(s6)) >= 20: T.append(f"  expected of the added set: baseline p_present < 0.05 in at least 15 ({int((s0.H2O_p_present < 0.05).sum())}) and median of medians within half a decade of -5.0 ({np.median(s0.H2O_med):.2f}); L6 p_present > 0.5 in at least 15 ({int((s6.H2O_p_present > 0.5).sum())}) and median more than a decade above the truth in at least 10 ({int((s6.H2O_med > tr['H2O'] + 1).sum())})")
+        for src in ladder_rows.SETS:
+            a_, b_ = sim_runs(src); st = sim_stats(src)
+            if not st["n"]: continue
+            T.append(f"== Simulated set from {src}, retrieved with {src}: runs with 400 live points ({len(b_)} of {len(a_)} done) beside the runs with 100; the tables give the set from the runs with " + ("400" if st["done"] else "100 until all are done") + " (REVISION_EXPECTATIONS.md, notes of 24 and 29 December 2026)")
+            T.append(f"  {'spectrum':>8s}{'p, 400':>9s}{'median':>8s}{'ln Z':>9s}{'p, 100':>9s}{'median':>8s}{'ln Z':>9s}")
+            for i in st["ids"]: T.append(f"  {i:8d}{b_.loc[i, 'H2O' + PP]:9.3f}{b_.loc[i, 'H2O_med']:8.2f}{b_.loc[i, 'logz']:9.2f}{a_.loc[i, 'H2O' + PP]:9.3f}{a_.loc[i, 'H2O_med']:8.2f}{a_.loc[i, 'logz']:9.2f}")
+            T.append(f"  p_present differs by more than {ladder_rows.DP} in {len(st['far'])} ({', '.join(map(str, st['far'])) or 'none'}), by at most {st['dmax_rest']:.3f} in the others; on different sides of 0.5: {len(st['half'])}; of {Q}: {len(st['q'])} ({', '.join(map(str, st['q'])) or 'none'}); above {Q}: {st['nb']} with 400 live points, {st['na']} with 100 (same spectra); largest difference of the medians {st['dmed']:.2f}; median of ln Z(400) - ln Z(100) {st['dz']:+.2f}")
         T.append("")
     # expectations
     T.append("== Expectations AG9 to AG15 (REVISION_EXPECTATIONS.md, written before the ladder ran)")
@@ -125,7 +150,7 @@ def main():
     say("AG12", None if a is None else (abs(a + 4.5) <= 1 and (hi - lo) < 2), f"CO2 at L5, JWST: median {a}, 16th to 84th percentile {lo} to {hi} (expected: bounded, within one decade of -4.5)")
     if len(sim):
         s5 = sim[sim.sim < 100]; p5 = s5[s5.rung == "L5"].H2O_p_present.to_numpy(); p0 = s5[s5.rung == "L0"].H2O_p_present.to_numpy()
-        say("AG13", None if min(len(p5), len(p0)) < 20 else ((p5 > 0.5).sum() >= 15 and (p5 > 0.95).sum() < 10 and (p0 < 0.5).sum() >= 15), f"relaxed model: {int((p5 > 0.5).sum())} of {len(p5)} above 0.5, {int((p5 > 0.95).sum())} above 0.95; baseline: {int((p0 < 0.5).sum())} of {len(p0)} below 0.5")
+        say("AG13", None if min(len(p5), len(p0)) < 20 else ((p5 > 0.5).sum() >= 15 and (p5 > 0.95).sum() < 10 and (p0 < 0.5).sum() >= 15), f"relaxed model ({'runs with 400 live points' if sim_stats('L5')['done'] else 'runs with 100 live points, those with 400 not all done'}): {int((p5 > 0.5).sum())} of {len(p5)} above 0.5, {int((p5 > 0.95).sum())} above 0.95; baseline: {int((p0 < 0.5).sum())} of {len(p0)} below 0.5")
     else: say("AG13", None, "no simulated spectra retrieved yet")
     v = {pl: (g(pl, "jwst", "L0", "CH4_p_present"), g(pl, "jwst", "L5", "CH4_p_present")) for pl in ("TOI-270d", "K2-18b", "GJ1214b")}
     gj = [g("GJ1214b", "jwst", r_, "CH4_p_present") for r_ in ("L0", "L1", "L2", "L3", "L4", "L5")]
@@ -176,10 +201,12 @@ def supplement(real, sim, lab, row, missing):
         import json
         M = [json.loads(x) for x in open(mc) if x.strip()]; split = [m for m in M if m["two_groups"] > 0]; far = [m for m in split if m["group_dlnl"] > 10]; near = [m for m in split if m["group_dlnl"] <= 10]
         ruled = {"_".join(c["key"][:3]) for c in ladder_rows.repeats() if c["apply"]}; nr = [m for m in near if "_".join(m["tag"].split("_")[:3]) in ruled and "sim" not in m["tag"]]; near = [m for m in near if m not in nr]
+        mixed = [m for m in near if (m["group_h2o"] > -4) != (m["main_h2o"] > -4)]; same = [m for m in near if m not in mixed]; assert all(m["group_h2o"] > -4 and m["main_h2o"] > -4 for m in same)
         nm = lambda t: (lambda a: f"{NAME.get(a[0], a[0])}, {'JWST errors' if a[1] == 'jwst' else 'Tier-1 σ'}, {a[2]}" + (f", simulated spectrum {a[3][3:]}" if len(a) > 3 and a[3].startswith("sim") else "") + (", second seed" if a[-1] == "seed2" else "") + (", 400 live points" if a[-1] == "n400" else ""))(t.split("_"))
         how += (f" Slice sampling keeps the shares of separate solutions less well than a uniform draw does (`checks/dynesty_check.py`), so each of the {len(M)} dynesty runs was checked for separate solutions (`checks/modes_check.py`)."
                 f" In {len(M) - len(split)} the live points never divided in two groups of 15 or more." + (f" In {len(far)} ({'; '.join(nm(m['tag']) for m in far)}) they did for a time, and the smaller group lay more than 10 units of ln L below the final posterior, so it has no share in it." if far else "")
-                + (" In " + str(len(near)) + " runs of simulated spectra the smaller group reached within a few units of ln L of the final posterior: " + "; ".join(f"{nm(m['tag'])} (median log H₂O {mn(m['group_h2o'])} in the smaller group and {mn(m['main_h2o'])} in the other, {m['group_dlnl']:.1f} units apart)" for m in near) + "; in each of them H₂O is abundant in both groups, so the count of Table S31 or S32 does not depend on their shares." if near else "")
+                + (" In " + str(len(same)) + " runs of simulated spectra the smaller group reached within a few units of ln L of the final posterior with H₂O above 10⁻⁴ in both groups: " + "; ".join(f"{nm(m['tag'])} (median log H₂O {mn(m['group_h2o'])} in the smaller group and {mn(m['main_h2o'])} in the other, {m['group_dlnl']:.1f} units apart)" for m in same) + "; the counts of Tables S31 and S32 do not depend on the shares of these groups." if same else "")
+                + (" In " + str(len(mixed)) + " more the two groups lie on the two sides of 10⁻⁴: " + "; ".join(f"{nm(m['tag'])} (median log H₂O {mn(m['group_h2o'])} in the smaller group and {mn(m['main_h2o'])} in the other, {m['group_dlnl']:.1f} units apart)" for m in mixed) + "; there the probability that H₂O exceeds 10⁻⁴ rests on the shares of the two groups, and Table S34 gives it as the run returned it." if mixed else "")
                 + (f" The other {len(nr)} are runs of {' and '.join(sorted({NAME[m['tag'].split('_')[0]] + ' at ' + ('JWST errors' if m['tag'].split('_')[1] == 'jwst' else 'the Tier-1 σ') for m in nr}))}, the case of the next paragraph." if nr else ""))
     C = [c for c in ladder_rows.repeats() if c["dp"] is not None]; allc = ladder_rows.repeats(); rep2 = ""
     if C:
@@ -219,6 +246,26 @@ def supplement(real, sim, lab, row, missing):
     if nfast: how += f" {nfast} of the runs computed the molecular opacity sum with a replacement that performs TauREx's arithmetic in the same order without its repeated look-ups (`fast_absorption.py`); on 880 test models across the four planets and every rung its spectra equal TauREx's to the last bit (`checks/fast_absorption_check.py`)."
     out.append("This section gives every run of the retrieval ladder of the main text. The baseline (L0) is the reference retrieval as it was run on the real spectra: CH₄, H₂O, CO₂ and NH₃ free over 10⁻⁹ to 10⁻² in a hydrogen-helium atmosphere, an isothermal temperature between 0.7 and 1.05 of the catalogue's equilibrium temperature, a grey cloud top between 5 × 10² and 10⁶ Pa, the radius fixed and a depth offset free. Each rung changes what Table S28 lists. Every run used nested sampling on the measured bins, stopped when the remaining evidence would raise ln Z by less than 0.5, once with the spectrum's JWST errors and once with Ariel's Tier-1 σ in the likelihood." + how + " The numbers are those of `results/ladder/ladder.csv`, written by `ladder_retrieval.py`, and of `results/ladder/ladder_summary.txt`, written by `checks/ladder_tables.py`; where a run was made more than once, the tables use the last attempt with the rung's sampler that reached the stopping rule, or the run with 400 live points where the rule below calls for one (`ladder_rows.py`)." + (f" [[TODO: {len(missing)} runs had not finished when this was written.]]" if missing else "") + (f" [[TODO: {ncap} of the runs listed stopped at a cap and had not reached the stopping rule when this was written.]]" if ncap else "") + "\n")
     if rep2: out.append(rep2 + "\n")
+    simtxt = ""; done = {src: False for src in ladder_rows.SETS}
+    if len(sim):
+        st = {src: sim_stats(src) for src in ladder_rows.SETS}; done = {src: st[src]["done"] for src in st}; a5, b5 = sim_runs("L5"); a6, b6 = sim_runs("L6"); t5 = truth("WASP-39b_jwst_L5")["H2O"]; lst = lambda v: ("spectrum " if len(v) == 1 else "spectra ") + ", ".join(map(str, v[:-1])) + (" and " if len(v) > 1 else "") + str(v[-1])
+        def both(x):          # what the two settings share and where they differ, for a set whose runs with 400 live points are all done
+            return (f"Over the 20 spectra the probability differs between the two runs by more than {ladder_rows.DP} in {len(x['far'])}" + (f" ({lst(x['far'])})" if x["far"] else "") + f" and by at most {x['dmax_rest']:.2f} in the others, and the posterior medians differ by at most {x['dmed']:.1f} decades."
+                    + (" No probability lies on different sides of 0.5" if not x["half"] else f" {len(x['half'])} lie on different sides of 0.5 ({lst(x['half'])})") + (f", and {len(x['q'])} lie on different sides of {Q} ({lst(x['q'])}), so that {x['nb']} of the 20 are above {Q} with 400 live points and {x['na']} with 100." if x["q"] else f", and none on different sides of {Q}: {x['nb']} of the 20 are above it in both."))
+        if 13 in b5.index and 106 in b6.index:
+            n13a, l13a = near_truth("WASP-39b_tier1_L5_sim13", t5); n13b, l13b = near_truth("WASP-39b_tier1_L5_sim13_n400", t5)
+            # the first three sentences restate the second note of 23 December 2026 in REVISION_EXPECTATIONS.md (the count of 5 and the range of the excess are that note's)
+            simtxt = ("The combined-rung runs of the simulated spectra (Tables S31 and S32) were first made once each with 100 live points, so the rule above did not cover them. In 5 of the 20 runs of the set simulated from L5, the simulated model itself had a higher likelihood than any point the sampler had kept (by 1.0 to 3.8 in ln L)."
+                      " A check recorded on 23 December 2026, before it was run, took the spectrum with the largest such excess (spectrum 13) and one spectrum of the set simulated from L6 (spectrum 106) and ran each again with 400 live points. Its criterion: a set stands as run if the probability that H₂O exceeds 10⁻⁴ is within 0.2 of the run with 100 live points and the posterior median of log H₂O is within one decade of it; otherwise every combined-rung run of that set is made again with 400 live points and the set is reported from those."
+                      f" Spectrum 106 met it: the probability is {b6.loc[106, 'H2O' + PP]:.3f} with 400 live points and {a6.loc[106, 'H2O' + PP]:.3f} with 100, and the median {mn(b6.loc[106, 'H2O_med'])} and {mn(a6.loc[106, 'H2O_med'])}."
+                      f" Spectrum 13 did not: the probability is {b5.loc[13, 'H2O' + PP]:.3f} with 400 live points and {a5.loc[13, 'H2O' + PP]:.3f} with 100 (medians {mn(b5.loc[13, 'H2O_med'])} and {mn(a5.loc[13, 'H2O_med'])}). The larger run found a best fit {l13b - l13a:.1f} higher in ln L and has {n13b:.2f} of its posterior within half a decade of the simulated log H₂O, where the smaller run has {n13a:.3f}: the smaller run had missed the region of the simulated model.")
+            if done["L5"]: simtxt += " The other 19 combined-rung runs of the set simulated from L5 were therefore made again with 400 live points, and Table S31, the main text and expectation AG13 use the 20 runs with 400 live points. " + both(st["L5"])
+            else: simtxt += f" [[TODO: {len(b5)} of the 20 runs of the set simulated from L5 with 400 live points had finished when this was written; Table S31 gives the runs with 100 live points until all have.]]"
+            simtxt += " Because single runs with 100 live points moved across the 0.95 line in this way, the set simulated from L6 was also run again with 400 live points, although its check had passed and the criterion did not require it (recorded on 29 December 2026, before any of those runs)."
+            if done["L6"]: simtxt += " Table S32 and the main text use its 20 runs with 400 live points. " + both(st["L6"])
+            else: simtxt += f" [[TODO: {len(b6)} of the 20 runs of the set simulated from L6 with 400 live points had finished when this was written; Table S32 gives the runs with 100 live points until all have.]]"
+            simtxt += " Table S34 lists both runs of every simulated spectrum. The baseline runs of the simulated spectra (nestle, 200 live points, 7 free parameters) were not part of the check and stand."
+    if simtxt: out.append(simtxt + "\n")
     out.append("**Table S28.** The rungs of the ladder. Rungs L2t and L6 were added after the expectations were recorded and before any rung ran.\n")
     out.append(table(["Rung", "Change from the baseline"], [
         ["L0", "None"], ["L1", "Planetary radius free between 0.8 and 1.2 of the catalogue value"], ["L2", "Abundance prior of every free gas widened to 10⁻¹² to 10⁻⁰·³"],
@@ -250,9 +297,11 @@ def supplement(real, sim, lab, row, missing):
         for num, src, part in (("S31", "L5", sim[sim.sim < 100]), ("S32", "L6", sim[sim.sim >= 100])):
             if part.empty: continue
             rows = []; tr = truth(f"WASP-39b_jwst_{src}")
-            for g, s in part.groupby("rung"):
-                p = s.H2O_p_present.to_numpy(); rows.append([g, len(p), int((p > 0.5).sum()), int((p > 0.95).sum()), int((p < 0.05).sum()), mn(float(np.median(s.H2O_med))), f"{mn(float(s.H2O_med.min()))} to {mn(float(s.H2O_med.max()))}", int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())])
+            groups = list(part.groupby("rung")) + ([(src + ", 100 live points", sim_runs(src)[0])] if done[src] else [])
+            for g, s in groups:
+                p = s.H2O_p_present.to_numpy(); rows.append([g + (", 400 live points" if g == src and done[src] else ""), len(p), int((p > 0.5).sum()), int((p > 0.95).sum()), int((p < 0.05).sum()), mn(float(np.median(s.H2O_med))), f"{mn(float(s.H2O_med.min()))} to {mn(float(s.H2O_med.max()))}", int(((s.H2O_lo <= tr["H2O"]) & (s.H2O_hi >= tr["H2O"])).sum())])
             out.append(f"**Table {num}.** Spectra simulated from the best fit of the combined rung {src} to WASP-39 b at JWST errors (log H₂O = {mn(tr['H2O'])}, T = {tr['T']:.0f} K) with Tier-1 noise, retrieved with {src} and with the baseline: the number of noise draws in which the posterior probability that H₂O exceeds 10⁻⁴ is above 0.5, above 0.95 and below 0.05; the median and the range over draws of the posterior median; and the number of draws in which the simulated value lies between the 16th and 84th percentiles of the posterior."
+                       + (f" The text uses the runs of {src} with 400 live points; the runs with 100 live points were made first (see the text above and Table S34)." if done[src] else "")
                        + ("" if src == "L5" else " This set was added after the ladder's results on the real spectra were seen and is not one of the recorded expectations; its noise draws are those of Table S31.") + "\n")
             out.append(table(["Retrieved with", "Draws", "Above 0.5", "Above 0.95", "Below 0.05", "Median log H₂O", "Range of medians", "Truth inside 16th to 84th"], rows, [":--"] + ["--:"] * 7) + "\n")
     P = ladder_rows.pairs()
@@ -268,6 +317,15 @@ def supplement(real, sim, lab, row, missing):
         out.append(f"**Table S33.** Independent runs of the combined rungs: every run on the measured spectra, and the {len(Ps)} simulated spectra that both samplers completed (columns as in Table S29, with the number of likelihood calls and ln Z in place of Δ ln Z; 100 live points unless stated). Over the {len(P)} pairs of nestle and dynesty, dynesty's ln Z minus nestle's has a median of {mn(float(np.median(dz)))} (range {mn(min(dz))} to {mn(max(dz))});"
                    f" the largest difference in the probability that an abundance exceeds 10⁻⁴ is {max(dp):.2f}, and {sum(dm)} of the {4 * len(P)} probabilities lie on different sides of 0.5.\n")
         out.append(table(["Run", "Sampler", "Likelihood calls", "ln Z", "χ² per bin", "T (K)"] + [GAS[m] for m in MOLS], rows, [":--", ":--", "--:", "--:", "--:", "--:"] + [":--"] * 4) + "\n")
+    if len(sim) and any(len(sim_runs(src)[1]) for src in ladder_rows.SETS):
+        rows = []; cell = lambda r: [f"{r['H2O' + PP]:.3f}", f"{mn(r.H2O_med)} ({mn(r.H2O_lo)} to {mn(r.H2O_hi)})", f"{mn(r.logz)} ± {mn(r.logzerr)}"]; nleft = 0
+        for src in ladder_rows.SETS:
+            a_, b_ = sim_runs(src); nleft += len(a_) - len(b_)
+            for i in a_.index: rows.append([int(i), src] + (cell(b_.loc[i]) if i in b_.index else ["", "", ""]) + cell(a_.loc[i]))
+        t5, t6 = truth("WASP-39b_jwst_L5")["H2O"], truth("WASP-39b_jwst_L6")["H2O"]
+        out.append(f"**Table S34.** The combined-rung runs of the simulated spectra with 400 and with 100 live points (dynesty, random-slice sampling with {ladder_rows.SLICES} slices): the posterior probability that H₂O exceeds 10⁻⁴ (p), the posterior median of log H₂O with its 16th to 84th percentiles, and ln Z. Spectra 0 to 19 were simulated from the best fit of L5 (log H₂O = {mn(t5)}) and retrieved with L5; spectra 100 to 119 from the best fit of L6 (log H₂O = {mn(t6)}) and retrieved with L6."
+                   + (f" [[TODO: {nleft} of the runs with 400 live points had not finished when this was written.]]" if nleft else "") + "\n")
+        out.append(table(["Spectrum", "Rung", "p, 400", "log H₂O, 400", "ln Z, 400", "p, 100", "log H₂O, 100", "ln Z, 100"], rows, ["--:", ":--", "--:", ":--", "--:", "--:", ":--", "--:"]) + "\n")
     open(os.path.join(V3, "jhss", "r2_supplement_ladder.md"), "w").write("\n".join(out)); print("wrote jhss/r2_supplement_ladder.md")
 
 

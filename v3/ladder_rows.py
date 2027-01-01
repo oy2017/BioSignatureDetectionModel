@@ -17,6 +17,11 @@ Every combined-rung case on a measured spectrum has two independent runs with 10
 under two seeds where it did not (ladder_seed2.csv). repeats() sets them side by side and applies the rule recorded on 21 December 2026
 (REVISION_EXPECTATIONS.md): where the two runs put a scored label in different categories at q = 0.95, or differ by more than 0.2 in the posterior
 probability that any of CH4, H2O, CO2 or NH3 exceeds 1e-4, the case is run again with 400 live points (ladder_n400.csv) and load() gives that run.
+
+The combined-rung runs of the two simulated sets were made once with 100 live points. After a check on one spectrum of each (REVISION_EXPECTATIONS.md,
+second note of 23 December and notes of 24 and 29 December 2026) both sets are run again with 400 live points (ladder_n400.csv). load() gives a set from
+its runs with 400 live points once all 20 exist, and from the runs with 100 live points until then; sim_big() returns the runs with 400 live points and
+load(rule=False) the runs with 100, so that the two can be listed side by side.
 """
 import json
 import os
@@ -25,6 +30,7 @@ import pandas as pd
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "ladder"); KEY = ["planet", "precision", "rung", "sim"]; COMBINED = ("L5", "L6"); SLICES = 45
 MOLS = ["CH4", "H2O", "CO2", "NH3"]; Q = 0.95; DP = 0.2          # the rule for two runs of one case that do not agree
+SETS = {"L5": range(0, 20), "L6": range(100, 120)}          # the simulated sets: the combined rung they were drawn from and are retrieved with, and their spectra
 
 
 def is_dynesty(R):
@@ -51,10 +57,20 @@ def load(csv="ladder.csv", rule=True):
         for c in repeats():
             if c["apply"] and c["big"] is not None:
                 i = S.index[(S[KEY] == [c["first"][k] for k in KEY]).all(axis=1)][0]; S = pd.concat([S.drop(index=i), c["big"].to_frame().T], ignore_index=True)
+        for src, ids in SETS.items():          # a simulated set is given from its runs with 400 live points once all of them exist
+            B = sim_big(src)
+            if len(B) == len(ids): S = pd.concat([S[~((S.rung == src) & S.sim.isin(list(ids)))], B], ignore_index=True)
         for col in S.columns:
             if col not in ("planet", "precision", "rung", "sampler"): S[col] = pd.to_numeric(S[col], errors="coerce")
         S["sim"] = S["sim"].astype(int)
     return S
+
+
+def sim_big(src):
+    """The runs with 400 live points of the combined rung of a simulated set (ladder_n400.csv), one row per spectrum; empty while there is none."""
+    if not os.path.exists(os.path.join(OUT, "ladder_n400.csv")): return pd.DataFrame(columns=KEY)
+    R = every_row("ladder_n400.csv"); x = R[(R.rung == src) & R.sim.isin(list(SETS[src])) & is_dynesty(R) & (R.capped == 0) & (R.npoints == 400)]
+    return x.drop_duplicates(subset=KEY, keep="last").sort_values("sim").reset_index(drop=True)
 
 
 def category(p_true, q=Q):
